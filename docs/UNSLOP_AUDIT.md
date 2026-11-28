@@ -319,3 +319,36 @@ and page background; left as is to keep the nickname row untouched).
 AnimatedSwitcher on Profile tab panes (would duplicate keys mid-swap).
 
 Shots and recording: `/workspace/homizi-unslop-shots/smooth/` on the box.
+
+### Smooth motion on every page (28 Nov 2026, second step)
+
+Deep approved taking the same motion to every page of the preview (homizi-app
+stays as it was). Still motion only: no palette, background, layout or copy
+change; colours only through `HomiziColors`; one Back button per page.
+
+Applied centrally, so new screens inherit it:
+
+| Motion | How it reaches every page |
+| --- | --- |
+| Animated route | `HomiziPageTransitionsBuilder` in the theme: spring rise + fade, 480 ms in / 380 ms out, with a stagger scope (`HomiziStagger(count: 7)`) around every page. Used by every `MaterialPage` and `MaterialPageRoute`, so go_router and `Navigator.push` both animate. |
+| Staggered entrance | `homiziStaggered([...])` / `HomiziAutoItem` claim the next slot of the page's scope in build order. 176 `ListView` / `SingleChildScrollView` lists across about 125 files. Rows built after the entrance (scrolled into view later), sheets and dialogs show as is, so nothing replays or jumps. |
+| Press scale | Theme-level `ButtonStyle.foregroundBuilder` (`homiziButtonForeground`) for filled, outlined, text and icon buttons; `HomiziPressScale` around 59 tappable cards and rows. |
+| Glass bar | `HomiziAppBar` replaces `AppBar` on 113 app bars (solid to translucent as the page scrolls, hairline in `HomiziColors.line`, blur only when scrolled). `HomiziHomeBar` uses it too, so Profile now has the glass bar (`extendBodyBehindAppBar`, top padding added so the layout is unchanged). |
+| Parallax | `HomiziInlineParallax` (no controller needed) on the photos in match detail, tenant explain (two) and listing posted; Home and listing detail keep theirs. |
+| State changes | `HomiziStateSwitcher` (fade + 10 px rise, 280 ms) on Profile tab panes, Host onboarding steps, Registration finish, Tenant flow steps and Seeker preview tabs; loading, empty and error views already settle in; search wizard and profile create already switched. |
+
+Reduced motion (`MediaQuery.disableAnimations`) is respected by every piece.
+
+**Not covered.** The Premium paywall and its confirmation are not in this
+tree (they live in the unmerged homizi-premium work, and no new screens were
+allowed). `ListView.separated` lists and `ListTile` rows are not staggered or
+press-scaled. Sheets and dialogs have no stagger scope by design. See-through
+glass shows only where content scrolls under the bar (Home, listing detail,
+Profile); other bars go from solid to translucent with a hairline. The host
+public profile has only a small avatar, so it has no parallax.
+
+**Tests.** 710 passed / 146 failed against 708 / 144 before. The 146 are the
+preview's existing failures plus two login tests (`login_qa_test` "creates a
+qa mailbox", `auth_provider_settings_test` "opening Google times out") that
+hang on this box's network; they hang the same way on the untouched 049e220
+tree, so they are not caused by this pass.
