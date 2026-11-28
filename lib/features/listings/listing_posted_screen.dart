@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:homizi/core/l10n/translate.dart';
+import 'package:homizi/core/motion/homizi_app_bar.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/routing/route_paths.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/core/widgets/homizi_back.dart';
@@ -35,7 +37,7 @@ class ListingPostedScreen extends StatelessWidget {
     return Scaffold(
       key: const Key('listing-posted'),
       backgroundColor: HomiziColors.white,
-      appBar: AppBar(
+      appBar: HomiziAppBar(
         automaticallyImplyLeading: false,
         leading: const HomiziBackButton(),
         title: Text(homiziText(context, 'Listing saved')),
@@ -46,16 +48,18 @@ class ListingPostedScreen extends StatelessWidget {
           constraints: const BoxConstraints(maxWidth: 480),
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
-            children: [
+            children: homiziStaggered([
               ClipRRect(
                 borderRadius: BorderRadius.circular(20),
-                child: Image.asset(
-                  draft.photos.isEmpty
-                      ? 'assets/images/real/living.webp'
-                      : assetForPhoto(draft.photos.first),
-                  height: 180,
-                  width: double.infinity,
-                  fit: BoxFit.cover,
+                child: HomiziInlineParallax(
+                  child: Image.asset(
+                    draft.photos.isEmpty
+                        ? 'assets/images/real/living.webp'
+                        : assetForPhoto(draft.photos.first),
+                    height: 180,
+                    width: double.infinity,
+                    fit: BoxFit.cover,
+                  ),
                 ),
               ),
               const SizedBox(height: 16),
@@ -158,7 +162,7 @@ class ListingPostedScreen extends StatelessWidget {
                 onPressed: () => HomiziBackButton.leave(context),
                 child: Text(homiziText(context, 'Home')),
               ),
-            ],
+            ]),
           ),
         ),
       ),

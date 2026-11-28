@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:homizi/core/l10n/translate.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/routing/route_paths.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/features/matching/domain/intelligent_match.dart';
@@ -21,7 +22,7 @@ class MatchHubScreen extends StatelessWidget {
       body: ListView(
         key: const Key('match-hub'),
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-        children: [
+        children: homiziStaggered([
           Container(
             width: double.infinity,
             padding: const EdgeInsets.all(16),
@@ -138,7 +139,7 @@ class MatchHubScreen extends StatelessWidget {
             onPressed: () => context.push(RoutePaths.matchCommute),
             child: Text(homiziText(context, 'Live Closer to What Matters')),
           ),
-        ],
+        ]),
       ),
     );
   }
@@ -356,7 +357,7 @@ class MatchConfirmScreen extends StatelessWidget {
       title: 'Done',
       body: ListView(
         padding: const EdgeInsets.all(24),
-        children: [
+        children: homiziStaggered([
           const Icon(Icons.check_circle, color: HomiziColors.accent, size: 64),
           const SizedBox(height: 16),
           Text(
@@ -382,7 +383,7 @@ class MatchConfirmScreen extends StatelessWidget {
             },
             child: Text(homiziText(context, nextLabel)),
           ),
-        ],
+        ]),
       ),
     );
   }

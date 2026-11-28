@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:homizi/core/l10n/translate.dart';
 import 'package:homizi/core/matching/match_bands.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/core/widgets/listing_widgets.dart';
 import 'package:homizi/features/matching/domain/intelligent_match.dart';
@@ -31,7 +32,7 @@ class TenantIntroPage extends StatelessWidget {
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
-        children: [
+        children: homiziStaggered([
           Text(
             homiziText(context, 'Smart Matching'),
             style: theme.textTheme.headlineMedium?.copyWith(
@@ -88,9 +89,11 @@ class TenantIntroPage extends StatelessWidget {
             borderRadius: BorderRadius.circular(20),
             child: const SizedBox(
               height: 220,
-              child: ListingPhoto(
-                asset: 'assets/avatars/avatar_06.webp',
-                semanticLabel: 'A tenant looking for a home',
+              child: HomiziInlineParallax(
+                child: ListingPhoto(
+                  asset: 'assets/avatars/avatar_06.webp',
+                  semanticLabel: 'A tenant looking for a home',
+                ),
               ),
             ),
           ),
@@ -116,7 +119,7 @@ class TenantIntroPage extends StatelessWidget {
               ),
             ),
           ),
-        ],
+        ]),
       ),
     );
   }
@@ -155,7 +158,7 @@ class TenantPrioritiesExplainPage extends StatelessWidget {
       bottom: TenantNextButton(label: 'Continue', onPressed: onNext),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-        children: [
+        children: homiziStaggered([
           Text(
             homiziText(
               context,
@@ -236,7 +239,7 @@ class TenantPrioritiesExplainPage extends StatelessWidget {
               color: HomiziColors.accentWash,
             ),
           ],
-        ],
+        ]),
       ),
     );
   }
@@ -333,7 +336,7 @@ class TenantHowPage extends StatelessWidget {
       bottom: TenantNextButton(label: 'See match results', onPressed: onNext),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
-        children: [
+        children: homiziStaggered([
           Text(
             homiziText(
               context,
@@ -376,9 +379,11 @@ class TenantHowPage extends StatelessWidget {
             borderRadius: BorderRadius.circular(18),
             child: const SizedBox(
               height: 160,
-              child: ListingPhoto(
-                asset: 'assets/images/real/people.webp',
-                semanticLabel: 'People finding a home together',
+              child: HomiziInlineParallax(
+                child: ListingPhoto(
+                  asset: 'assets/images/real/people.webp',
+                  semanticLabel: 'People finding a home together',
+                ),
               ),
             ),
           ),
@@ -390,7 +395,7 @@ class TenantHowPage extends StatelessWidget {
               fontWeight: FontWeight.w800,
             ),
           ),
-        ],
+        ]),
       ),
     );
   }
@@ -465,12 +470,12 @@ class _ResultList extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-      children: [
+      children: homiziStaggered([
         for (final pick in picks.take(3)) ...[
           _ResultCard(pick: pick),
           const SizedBox(height: 12),
         ],
-      ],
+      ]),
     );
   }
 }
@@ -579,7 +584,7 @@ class TenantScorePage extends StatelessWidget {
       bottom: TenantNextButton(label: 'Colour codes', onPressed: onNext),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
-        children: [
+        children: homiziStaggered([
           Text(
             homiziText(
               context,
@@ -650,7 +655,7 @@ class TenantScorePage extends StatelessWidget {
               ),
             ),
           ],
-        ],
+        ]),
       ),
     );
   }
@@ -676,7 +681,7 @@ class TenantColourPage extends StatelessWidget {
       bottom: TenantNextButton(label: 'Continue', onPressed: onNext),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
-        children: [
+        children: homiziStaggered([
           Text(
             homiziText(context, 'Easily see which matches are best for you.'),
             style: const TextStyle(
@@ -722,7 +727,7 @@ class TenantColourPage extends StatelessWidget {
               fontFamily: 'Inter',
             ),
           ),
-        ],
+        ]),
       ),
     );
   }
@@ -832,7 +837,7 @@ class TenantHappierPage extends StatelessWidget {
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-        children: [
+        children: homiziStaggered([
           Text(
             homiziText(context, 'Better Matches'),
             style: theme.textTheme.headlineMedium?.copyWith(
@@ -893,7 +898,7 @@ class TenantHappierPage extends StatelessWidget {
               ),
             ),
           ),
-        ],
+        ]),
       ),
     );
   }
@@ -917,7 +922,7 @@ class TenantJourneyHubPage extends StatelessWidget {
       bottom: TenantNextButton(label: 'Set Your Priorities', onPressed: onNext),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
-        children: [
+        children: homiziStaggered([
           Container(
             width: double.infinity,
             padding: const EdgeInsets.all(16),
@@ -991,7 +996,7 @@ class TenantJourneyHubPage extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           const TenantFeatureStrip(),
-        ],
+        ]),
       ),
     );
   }

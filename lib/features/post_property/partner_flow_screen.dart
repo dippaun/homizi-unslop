@@ -7,6 +7,7 @@ import 'package:homizi/core/l10n/translate.dart';
 import 'package:homizi/core/location/location_models.dart';
 import 'package:homizi/core/location/place_autocomplete_field.dart';
 import 'package:homizi/core/location/place_chip_field.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/routing/route_paths.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/features/auth/otp/indian_phone.dart';
@@ -387,7 +388,7 @@ class _PartnerFlowScreenState extends ConsumerState<PartnerFlowScreen> {
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 140),
-        children: [
+        children: homiziStaggered([
           if (stepper != null) ...[
             PostStepper(labels: partnerSteps, index: stepper),
             const SizedBox(height: 16),
@@ -403,7 +404,7 @@ class _PartnerFlowScreenState extends ConsumerState<PartnerFlowScreen> {
               style: const TextStyle(color: HomiziColors.inkSoft),
             ),
           ],
-        ],
+        ]),
       ),
     );
   }
@@ -733,52 +734,56 @@ class _TypeTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: selected ? HomiziColors.homiziLavender : HomiziColors.white,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(
-          color: selected ? HomiziColors.homiziPurple : HomiziColors.line,
+    return HomiziPressScale(
+      child: Material(
+        color: selected ? HomiziColors.homiziLavender : HomiziColors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(
+            color: selected ? HomiziColors.homiziPurple : HomiziColors.line,
+          ),
         ),
-      ),
-      child: InkWell(
-        key: tileKey,
-        borderRadius: BorderRadius.circular(16),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Row(
-            children: [
-              Icon(icon, color: HomiziColors.logoOrange),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      homiziText(context, title),
-                      style: const TextStyle(
-                        color: HomiziColors.ink,
-                        fontWeight: FontWeight.w800,
+        child: InkWell(
+          key: tileKey,
+          borderRadius: BorderRadius.circular(16),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Row(
+              children: [
+                Icon(icon, color: HomiziColors.logoOrange),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        homiziText(context, title),
+                        style: const TextStyle(
+                          color: HomiziColors.ink,
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
-                    ),
-                    Text(
-                      homiziText(context, detail),
-                      style: const TextStyle(
-                        color: HomiziColors.inkSoft,
-                        fontSize: 13,
+                      Text(
+                        homiziText(context, detail),
+                        style: const TextStyle(
+                          color: HomiziColors.inkSoft,
+                          fontSize: 13,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              Icon(
-                selected ? Icons.radio_button_checked : Icons.radio_button_off,
-                color: selected
-                    ? HomiziColors.homiziPurple
-                    : HomiziColors.muted,
-              ),
-            ],
+                Icon(
+                  selected
+                      ? Icons.radio_button_checked
+                      : Icons.radio_button_off,
+                  color: selected
+                      ? HomiziColors.homiziPurple
+                      : HomiziColors.muted,
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -803,45 +808,47 @@ class _DocRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: HomiziColors.white,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: HomiziColors.line),
-      ),
-      child: InkWell(
-        key: rowKey,
-        borderRadius: BorderRadius.circular(16),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Row(
-            children: [
-              Icon(
-                done ? Icons.verified : Icons.upload_file_outlined,
-                color: done ? HomiziColors.success : HomiziColors.logoOrange,
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  homiziText(context, title),
-                  style: const TextStyle(
-                    color: HomiziColors.ink,
+    return HomiziPressScale(
+      child: Material(
+        color: HomiziColors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: const BorderSide(color: HomiziColors.line),
+        ),
+        child: InkWell(
+          key: rowKey,
+          borderRadius: BorderRadius.circular(16),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Row(
+              children: [
+                Icon(
+                  done ? Icons.verified : Icons.upload_file_outlined,
+                  color: done ? HomiziColors.success : HomiziColors.logoOrange,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    homiziText(context, title),
+                    style: const TextStyle(
+                      color: HomiziColors.ink,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                Text(
+                  homiziText(
+                    context,
+                    done ? (stored ? 'Saved' : 'Added') : 'Upload',
+                  ),
+                  style: TextStyle(
+                    color: done ? HomiziColors.success : HomiziColors.inkSoft,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
-              ),
-              Text(
-                homiziText(
-                  context,
-                  done ? (stored ? 'Saved' : 'Added') : 'Upload',
-                ),
-                style: TextStyle(
-                  color: done ? HomiziColors.success : HomiziColors.inkSoft,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

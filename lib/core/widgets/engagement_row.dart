@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:homizi/core/l10n/translate.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/core/widgets/listing_widgets.dart';
 import 'package:homizi/ui/kit/real_life_icons.dart';
@@ -46,143 +47,145 @@ class EngagementRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
-      child: Material(
-        color: HomiziColors.white,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: HomiziColors.line),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-            child: SizedBox(
-              height: uniform ? 72 : null,
-              child: Row(
-                children: [
-                  PersonPhoto(
-                    name: title,
-                    photoRef: photoRef,
-                    diameter: 52,
-                    personOnly: person,
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          homiziText(context, title),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontFamily: 'PlusJakartaSans',
-                            color: HomiziColors.ink,
-                            fontWeight: FontWeight.w800,
-                            fontSize: 14,
-                          ),
-                        ),
-                        if (subtitle.trim().isNotEmpty)
-                          Text(
-                            homiziText(context, subtitle),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: HomiziColors.inkSoft,
-                              fontSize: 12,
-                            ),
-                          ),
-                        if (price.trim().isNotEmpty)
-                          Text(
-                            price,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: HomiziColors.ink,
-                              fontWeight: FontWeight.w700,
-                              fontSize: 12,
-                            ),
-                          ),
-                        if (preview != null && preview!.trim().isNotEmpty)
-                          Text(
-                            homiziText(context, preview!),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: HomiziColors.muted,
-                              fontSize: 12,
-                            ),
-                          ),
-                        if (highlights.isNotEmpty) ...[
-                          const SizedBox(height: 4),
-                          Wrap(
-                            spacing: 6,
-                            runSpacing: 4,
-                            children: [
-                              for (final item in highlights.take(4))
-                                _Highlight(icon: item.$1, label: item.$2),
-                            ],
-                          ),
-                        ],
-                      ],
+      child: HomiziPressScale(
+        child: Material(
+          color: HomiziColors.white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: const BorderSide(color: HomiziColors.line),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+              child: SizedBox(
+                height: uniform ? 72 : null,
+                child: Row(
+                  children: [
+                    PersonPhoto(
+                      name: title,
+                      photoRef: photoRef,
+                      diameter: 52,
+                      personOnly: person,
                     ),
-                  ),
-                  if ((matchLabel != null && matchLabel!.trim().isNotEmpty) ||
-                      qualities.isNotEmpty) ...[
-                    const SizedBox(width: 8),
-                    SizedBox(
-                      width: 88,
+                    const SizedBox(width: 10),
+                    Expanded(
                       child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.end,
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          if (matchLabel != null &&
-                              matchLabel!.trim().isNotEmpty)
+                          Text(
+                            homiziText(context, title),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontFamily: 'PlusJakartaSans',
+                              color: HomiziColors.ink,
+                              fontWeight: FontWeight.w800,
+                              fontSize: 14,
+                            ),
+                          ),
+                          if (subtitle.trim().isNotEmpty)
                             Text(
-                              matchLabel!.trim(),
+                              homiziText(context, subtitle),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
-                                color: HomiziColors.success,
-                                fontWeight: FontWeight.w800,
-                                fontSize: 13,
+                                color: HomiziColors.inkSoft,
+                                fontSize: 12,
                               ),
                             ),
-                          if (qualities.isNotEmpty)
+                          if (price.trim().isNotEmpty)
+                            Text(
+                              price,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: HomiziColors.ink,
+                                fontWeight: FontWeight.w700,
+                                fontSize: 12,
+                              ),
+                            ),
+                          if (preview != null && preview!.trim().isNotEmpty)
+                            Text(
+                              homiziText(context, preview!),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: HomiziColors.muted,
+                                fontSize: 12,
+                              ),
+                            ),
+                          if (highlights.isNotEmpty) ...[
+                            const SizedBox(height: 4),
                             Wrap(
-                              alignment: WrapAlignment.end,
-                              spacing: 4,
-                              runSpacing: 2,
+                              spacing: 6,
+                              runSpacing: 4,
                               children: [
-                                for (final item in qualities.take(4))
-                                  Tooltip(
-                                    message: homiziText(context, item.$2),
-                                    child: Icon(
-                                      item.$1,
-                                      size: 16,
-                                      color: HomiziColors.logoOrange,
-                                    ),
-                                  ),
+                                for (final item in highlights.take(4))
+                                  _Highlight(icon: item.$1, label: item.$2),
                               ],
                             ),
+                          ],
                         ],
                       ),
                     ),
-                  ],
-                  if (thumbnailRef != null &&
-                      thumbnailRef!.trim().isNotEmpty) ...[
-                    const SizedBox(width: 8),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(10),
-                      child: SizedBox(
-                        width: 56,
-                        height: 56,
-                        child: ListingPhoto(asset: thumbnailRef),
+                    if ((matchLabel != null && matchLabel!.trim().isNotEmpty) ||
+                        qualities.isNotEmpty) ...[
+                      const SizedBox(width: 8),
+                      SizedBox(
+                        width: 88,
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            if (matchLabel != null &&
+                                matchLabel!.trim().isNotEmpty)
+                              Text(
+                                matchLabel!.trim(),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: HomiziColors.success,
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 13,
+                                ),
+                              ),
+                            if (qualities.isNotEmpty)
+                              Wrap(
+                                alignment: WrapAlignment.end,
+                                spacing: 4,
+                                runSpacing: 2,
+                                children: [
+                                  for (final item in qualities.take(4))
+                                    Tooltip(
+                                      message: homiziText(context, item.$2),
+                                      child: Icon(
+                                        item.$1,
+                                        size: 16,
+                                        color: HomiziColors.logoOrange,
+                                      ),
+                                    ),
+                                ],
+                              ),
+                          ],
+                        ),
                       ),
-                    ),
+                    ],
+                    if (thumbnailRef != null &&
+                        thumbnailRef!.trim().isNotEmpty) ...[
+                      const SizedBox(width: 8),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(10),
+                        child: SizedBox(
+                          width: 56,
+                          height: 56,
+                          child: ListingPhoto(asset: thumbnailRef),
+                        ),
+                      ),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
           ),

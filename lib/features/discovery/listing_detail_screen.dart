@@ -7,6 +7,7 @@ import 'package:homizi/core/config/app_config_provider.dart';
 import 'package:homizi/core/format/place_label.dart';
 import 'package:homizi/core/ids/uuid_id.dart';
 import 'package:homizi/core/l10n/translate.dart';
+import 'package:homizi/core/motion/homizi_app_bar.dart';
 import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/routing/route_paths.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
@@ -267,7 +268,7 @@ class _ListingDetailScreenState extends ConsumerState<ListingDetailScreen> {
     }
     if (listing == null) {
       return Scaffold(
-        appBar: AppBar(
+        appBar: HomiziAppBar(
           automaticallyImplyLeading: false,
           leading: const HomiziBackButton(),
           title: Text(homiziText(context, 'Listing')),

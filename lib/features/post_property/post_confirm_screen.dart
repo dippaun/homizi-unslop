@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:homizi/core/l10n/translate.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/routing/route_paths.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/features/listings/domain/listing_draft.dart';
@@ -64,7 +65,7 @@ class OwnerPostedScreen extends ConsumerWidget {
       pageKey: const Key('post-owner-done'),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
-        children: [
+        children: homiziStaggered([
           const Icon(Icons.check_circle, size: 64, color: HomiziColors.success),
           const SizedBox(height: 12),
           Text(
@@ -144,7 +145,7 @@ class OwnerPostedScreen extends ConsumerWidget {
               ),
             ),
           ),
-        ],
+        ]),
       ),
     );
   }
@@ -163,7 +164,7 @@ class PartnerSuccessScreen extends ConsumerWidget {
       pageKey: const Key('post-partner-success'),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 28, 20, 24),
-        children: [
+        children: homiziStaggered([
           const Icon(
             Icons.check_circle,
             key: Key('post-success-check'),
@@ -278,7 +279,7 @@ class PartnerSuccessScreen extends ConsumerWidget {
               ),
             ),
           ),
-        ],
+        ]),
       ),
     );
   }

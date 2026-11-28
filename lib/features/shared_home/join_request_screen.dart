@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:homizi/core/l10n/translate.dart';
+import 'package:homizi/core/motion/homizi_app_bar.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/core/widgets/homizi_back.dart';
 import 'package:homizi/core/widgets/state_views.dart';
@@ -96,7 +98,7 @@ class _JoinRequestScreenState extends ConsumerState<JoinRequestScreen> {
       child: Scaffold(
         key: const Key('join-screen'),
         backgroundColor: HomiziColors.surface,
-        appBar: AppBar(
+        appBar: HomiziAppBar(
           automaticallyImplyLeading: false,
           leading: HomiziBackButton(onPressed: _back),
           title: Text(
@@ -133,7 +135,7 @@ class _JoinRequestScreenState extends ConsumerState<JoinRequestScreen> {
     return ListView(
       key: const Key('join-choose-list'),
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
-      children: [
+      children: homiziStaggered([
         Text(
           '${home.tag} · ${home.place}',
           style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700),
@@ -213,7 +215,7 @@ class _JoinRequestScreenState extends ConsumerState<JoinRequestScreen> {
                   _choosing = false;
                 }),
         ),
-      ],
+      ]),
     );
   }
 
@@ -231,7 +233,7 @@ class _JoinRequestScreenState extends ConsumerState<JoinRequestScreen> {
     return ListView(
       key: const Key('join-confirm-list'),
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
-      children: [
+      children: homiziStaggered([
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -327,7 +329,7 @@ class _JoinRequestScreenState extends ConsumerState<JoinRequestScreen> {
           busy: _busy,
           onPressed: () => _send(home, need),
         ),
-      ],
+      ]),
     );
   }
 }
@@ -359,58 +361,60 @@ class _Option extends StatelessWidget {
   Widget build(BuildContext context) {
     return Opacity(
       opacity: enabled ? 1 : 0.5,
-      child: Material(
-        color: color,
-        shape: RoundedRectangleBorder(
-          side: BorderSide(
-            color: selected ? HomiziColors.brandOrange : HomiziColors.line,
-            width: selected ? 2 : 1,
+      child: HomiziPressScale(
+        child: Material(
+          color: color,
+          shape: RoundedRectangleBorder(
+            side: BorderSide(
+              color: selected ? HomiziColors.brandOrange : HomiziColors.line,
+              width: selected ? 2 : 1,
+            ),
+            borderRadius: BorderRadius.circular(18),
           ),
-          borderRadius: BorderRadius.circular(18),
-        ),
-        child: InkWell(
-          key: optionKey,
-          borderRadius: BorderRadius.circular(18),
-          onTap: enabled ? onTap : null,
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Icon(icon, size: 36, color: HomiziColors.brandOrange),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            homiziText(context, title),
-                            style: Theme.of(context).textTheme.titleMedium
-                                ?.copyWith(fontWeight: FontWeight.w700),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(homiziText(context, body)),
-                        ],
+          child: InkWell(
+            key: optionKey,
+            borderRadius: BorderRadius.circular(18),
+            onTap: enabled ? onTap : null,
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(icon, size: 36, color: HomiziColors.brandOrange),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              homiziText(context, title),
+                              style: Theme.of(context).textTheme.titleMedium
+                                  ?.copyWith(fontWeight: FontWeight.w700),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(homiziText(context, body)),
+                          ],
+                        ),
                       ),
-                    ),
-                    Icon(
-                      selected
-                          ? Icons.radio_button_checked
-                          : Icons.chevron_right,
-                      color: selected
-                          ? HomiziColors.brandOrange
-                          : HomiziColors.inkSoft,
-                    ),
+                      Icon(
+                        selected
+                            ? Icons.radio_button_checked
+                            : Icons.chevron_right,
+                        color: selected
+                            ? HomiziColors.brandOrange
+                            : HomiziColors.inkSoft,
+                      ),
+                    ],
+                  ),
+                  if (trailing != null) ...[
+                    const SizedBox(height: 4),
+                    Align(alignment: Alignment.centerRight, child: trailing),
                   ],
-                ),
-                if (trailing != null) ...[
-                  const SizedBox(height: 4),
-                  Align(alignment: Alignment.centerRight, child: trailing),
                 ],
-              ],
+              ),
             ),
           ),
         ),

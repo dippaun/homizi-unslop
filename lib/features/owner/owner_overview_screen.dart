@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:homizi/core/l10n/translate.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/routing/route_paths.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/core/widgets/homizi_home_bar.dart';
@@ -92,7 +93,7 @@ class _OwnerOverviewScreenState extends ConsumerState<OwnerOverviewScreen> {
           ? const Center(child: CircularProgressIndicator())
           : ListView(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-              children: [
+              children: homiziStaggered([
                 const TrustBadgeSection(),
                 const SizedBox(height: 16),
                 Text(
@@ -171,7 +172,7 @@ class _OwnerOverviewScreenState extends ConsumerState<OwnerOverviewScreen> {
                   onPressed: () => context.go(RoutePaths.listings),
                   child: Text(homiziText(context, 'My listings')),
                 ),
-              ],
+              ]),
             ),
     );
   }

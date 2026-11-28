@@ -6,6 +6,8 @@ import 'package:go_router/go_router.dart';
 import 'package:homizi/core/format/inr.dart';
 import 'package:homizi/core/format/place_label.dart';
 import 'package:homizi/core/l10n/translate.dart';
+import 'package:homizi/core/motion/homizi_app_bar.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/routing/route_paths.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/core/widgets/homizi_back.dart';
@@ -57,7 +59,7 @@ class PrioritiesSavedScreen extends ConsumerWidget {
       key: const Key('priority-saved-shot'),
       child: Scaffold(
         backgroundColor: HomiziColors.white,
-        appBar: AppBar(
+        appBar: HomiziAppBar(
           automaticallyImplyLeading: false,
           backgroundColor: HomiziColors.white,
           foregroundColor: HomiziColors.ink,
@@ -130,7 +132,7 @@ class _TenantSummary extends ConsumerWidget {
     return ListView(
       key: const Key('priority-summary'),
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-      children: [
+      children: homiziStaggered([
         _Saved(where: where),
         const SizedBox(height: 16),
         Center(child: _ReadinessRing(percent: readiness)),
@@ -235,7 +237,7 @@ class _TenantSummary extends ConsumerWidget {
           onPressed: () => context.go(RoutePaths.home),
           child: Text(homiziText(context, 'Back to Home')),
         ),
-      ],
+      ]),
     );
   }
 }
@@ -251,7 +253,7 @@ class _HostSummary extends ConsumerWidget {
     return ListView(
       key: const Key('priority-summary'),
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-      children: [
+      children: homiziStaggered([
         _Saved(where: where),
         const SizedBox(height: 16),
         ShSection(
@@ -305,7 +307,7 @@ class _HostSummary extends ConsumerWidget {
           onPressed: () => context.go(RoutePaths.home),
           child: Text(homiziText(context, 'Done')),
         ),
-      ],
+      ]),
     );
   }
 }

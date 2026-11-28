@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:homizi/core/l10n/translate.dart';
 import 'package:homizi/core/media/photo_source.dart';
+import 'package:homizi/core/motion/homizi_app_bar.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/routing/route_paths.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/core/widgets/homizi_back.dart';
@@ -39,9 +41,9 @@ class RoommateMatchScreen extends StatelessWidget {
       child: Scaffold(
         key: Key(mutual ? 'roommate-match' : 'roommate-sent'),
         backgroundColor: HomiziColors.white,
-        appBar: AppBar(
+        appBar: const HomiziAppBar(
           automaticallyImplyLeading: false,
-          leading: const HomiziBackButton(),
+          leading: HomiziBackButton(),
           backgroundColor: HomiziColors.white,
           surfaceTintColor: HomiziColors.white,
         ),
@@ -51,7 +53,7 @@ class RoommateMatchScreen extends StatelessWidget {
             color: HomiziColors.white,
             child: ListView(
               padding: const EdgeInsets.all(24),
-              children: [
+              children: homiziStaggered([
                 const SizedBox(height: 12),
                 Center(
                   child: PersonPhoto(
@@ -122,7 +124,7 @@ class RoommateMatchScreen extends StatelessWidget {
                     onPressed: () => context.go(RoutePaths.roommate),
                     child: Text(homiziText(context, 'Back to roommates')),
                   ),
-              ],
+              ]),
             ),
           ),
         ),
@@ -152,15 +154,15 @@ class RoommateMaybeScreen extends StatelessWidget {
         child: Scaffold(
           key: const Key('roommate-maybe'),
           backgroundColor: HomiziColors.white,
-          appBar: AppBar(
+          appBar: const HomiziAppBar(
             automaticallyImplyLeading: false,
-            leading: const HomiziBackButton(),
+            leading: HomiziBackButton(),
             backgroundColor: HomiziColors.white,
             surfaceTintColor: HomiziColors.white,
           ),
           body: ListView(
             padding: const EdgeInsets.all(24),
-            children: [
+            children: homiziStaggered([
               const SizedBox(height: 12),
               Center(
                 child: PersonPhoto(name: name, photoRef: photo, diameter: 112),
@@ -196,7 +198,7 @@ class RoommateMaybeScreen extends StatelessWidget {
                 onPressed: () => context.go(RoutePaths.roommate),
                 child: Text(homiziText(context, 'Back to roommates')),
               ),
-            ],
+            ]),
           ),
         ),
       ),
@@ -216,9 +218,9 @@ class RoommateRequirementsSavedScreen extends ConsumerWidget {
       child: Scaffold(
         key: const Key('roommate-requirements-saved'),
         backgroundColor: HomiziColors.white,
-        appBar: AppBar(
+        appBar: const HomiziAppBar(
           automaticallyImplyLeading: false,
-          leading: const HomiziBackButton(),
+          leading: HomiziBackButton(),
           backgroundColor: HomiziColors.white,
         ),
         body: SavedSummaryCard(

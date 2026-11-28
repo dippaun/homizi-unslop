@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:homizi/core/format/ordered_range.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 
 /// A labelled shortcut that sets both ends of a [RangeSliderField].
@@ -157,29 +158,31 @@ class _PresetChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: selected
-          ? HomiziColors.logoOrange.withValues(alpha: 0.10)
-          : HomiziColors.soft,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-        side: BorderSide(
-          color: selected ? HomiziColors.logoOrange : HomiziColors.clear,
-          width: 1.5,
+    return HomiziPressScale(
+      child: Material(
+        color: selected
+            ? HomiziColors.logoOrange.withValues(alpha: 0.10)
+            : HomiziColors.soft,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: BorderSide(
+            color: selected ? HomiziColors.logoOrange : HomiziColors.clear,
+            width: 1.5,
+          ),
         ),
-      ),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(20),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          child: Text(
-            preset.label,
-            style: const TextStyle(
-              fontFamily: 'PlusJakartaSans',
-              fontWeight: FontWeight.w700,
-              fontSize: 13,
-              color: HomiziColors.ink,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(20),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            child: Text(
+              preset.label,
+              style: const TextStyle(
+                fontFamily: 'PlusJakartaSans',
+                fontWeight: FontWeight.w700,
+                fontSize: 13,
+                color: HomiziColors.ink,
+              ),
             ),
           ),
         ),

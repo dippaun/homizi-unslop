@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:homizi/core/motion/homizi_app_bar.dart';
 import 'package:homizi/core/motion/homizi_motion.dart';
-import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/core/widgets/homizi_tab_header.dart';
 
 /// Wordmark shared by every role home.
@@ -42,7 +42,12 @@ class HomiziHomeBar extends StatelessWidget implements PreferredSizeWidget {
       child: HomiziTabHeader(leading: leading, actions: actions, title: title),
     );
     if (controller == null) {
-      return Material(color: HomiziColors.white, child: header);
+      return Stack(
+        children: [
+          const Positioned.fill(child: HomiziBarGlass()),
+          Material(type: MaterialType.transparency, child: header),
+        ],
+      );
     }
     return HomiziGlass(
       controller: controller,

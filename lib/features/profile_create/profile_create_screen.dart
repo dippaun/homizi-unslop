@@ -7,6 +7,8 @@ import 'package:go_router/go_router.dart';
 import 'package:homizi/core/config/app_config.dart';
 import 'package:homizi/core/config/app_config_provider.dart';
 import 'package:homizi/core/l10n/translate.dart';
+import 'package:homizi/core/motion/homizi_app_bar.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/routing/route_paths.dart';
 import 'package:homizi/core/storage/device_string_store.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
@@ -1328,7 +1330,7 @@ class _ProfileCreateScreenState extends ConsumerState<ProfileCreateScreen> {
       return Scaffold(
         key: const Key('profile-create-saved'),
         backgroundColor: HomiziColors.white,
-        appBar: AppBar(
+        appBar: HomiziAppBar(
           automaticallyImplyLeading: false,
           backgroundColor: HomiziColors.white,
           leading: const HomiziBackButton(),
@@ -1370,7 +1372,7 @@ class _ProfileCreateScreenState extends ConsumerState<ProfileCreateScreen> {
         },
         child: Scaffold(
           backgroundColor: HomiziColors.white,
-          appBar: AppBar(
+          appBar: HomiziAppBar(
             automaticallyImplyLeading: false,
             backgroundColor: HomiziColors.white,
             surfaceTintColor: HomiziColors.white,
@@ -1422,7 +1424,7 @@ class _ProfileCreateScreenState extends ConsumerState<ProfileCreateScreen> {
                       padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
                       keyboardDismissBehavior:
                           ScrollViewKeyboardDismissBehavior.onDrag,
-                      children: [
+                      children: homiziStaggered([
                         if (!onRole) ...[
                           Text(
                             homiziText(
@@ -1510,7 +1512,7 @@ class _ProfileCreateScreenState extends ConsumerState<ProfileCreateScreen> {
                                 : _stepBody(media),
                           ),
                         ),
-                      ],
+                      ]),
                     ),
                   ),
                   if (_askRoommate)

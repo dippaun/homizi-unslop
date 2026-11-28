@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:homizi/core/l10n/translate.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/features/roles/role_flow.dart';
 import 'package:homizi/features/roles/role_onboarding_widgets.dart';
@@ -106,7 +107,7 @@ class _RoleOnboardingScreenState extends ConsumerState<RoleOnboardingScreen> {
       title: 'How will you use HOMIZI?',
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
-        children: [
+        children: homiziStaggered([
           const RoleFlowIntro(
             'Pick one way in. You can change it later from Profile.',
           ),
@@ -128,7 +129,7 @@ class _RoleOnboardingScreenState extends ConsumerState<RoleOnboardingScreen> {
                 ? null
                 : () => unawaited(_continue()),
           ),
-        ],
+        ]),
       ),
     );
   }
@@ -149,60 +150,64 @@ class _RoleCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final title = homiziText(context, option.title);
     final detail = homiziText(context, option.detail);
-    return Material(
-      color: selected ? HomiziColors.accentWash : HomiziColors.white,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-        side: BorderSide(
-          color: selected ? HomiziColors.logoOrange : HomiziColors.line,
-          width: selected ? 2 : 1,
+    return HomiziPressScale(
+      child: Material(
+        color: selected ? HomiziColors.accentWash : HomiziColors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: BorderSide(
+            color: selected ? HomiziColors.logoOrange : HomiziColors.line,
+            width: selected ? 2 : 1,
+          ),
         ),
-      ),
-      child: InkWell(
-        key: option.cardKey,
-        borderRadius: BorderRadius.circular(20),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
-          child: Row(
-            children: [
-              CircleAvatar(
-                radius: 26,
-                backgroundColor: HomiziColors.white,
-                child: Icon(option.icon, color: HomiziColors.logoOrange),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: const TextStyle(
-                        fontFamily: 'PlusJakartaSans',
-                        fontWeight: FontWeight.w800,
-                        fontSize: 16,
-                        color: HomiziColors.ink,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      detail,
-                      style: const TextStyle(
-                        fontFamily: 'Inter',
-                        fontSize: 13,
-                        height: 1.35,
-                        color: HomiziColors.inkSoft,
-                      ),
-                    ),
-                  ],
+        child: InkWell(
+          key: option.cardKey,
+          borderRadius: BorderRadius.circular(20),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+            child: Row(
+              children: [
+                CircleAvatar(
+                  radius: 26,
+                  backgroundColor: HomiziColors.white,
+                  child: Icon(option.icon, color: HomiziColors.logoOrange),
                 ),
-              ),
-              Icon(
-                selected ? Icons.check_circle : Icons.circle_outlined,
-                color: selected ? HomiziColors.logoOrange : HomiziColors.muted,
-              ),
-            ],
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: const TextStyle(
+                          fontFamily: 'PlusJakartaSans',
+                          fontWeight: FontWeight.w800,
+                          fontSize: 16,
+                          color: HomiziColors.ink,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        detail,
+                        style: const TextStyle(
+                          fontFamily: 'Inter',
+                          fontSize: 13,
+                          height: 1.35,
+                          color: HomiziColors.inkSoft,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Icon(
+                  selected ? Icons.check_circle : Icons.circle_outlined,
+                  color: selected
+                      ? HomiziColors.logoOrange
+                      : HomiziColors.muted,
+                ),
+              ],
+            ),
           ),
         ),
       ),

@@ -8,6 +8,8 @@ import 'package:homizi/core/config/app_config_provider.dart';
 import 'package:homizi/core/l10n/locale_controller.dart';
 import 'package:homizi/core/l10n/translate.dart';
 import 'package:homizi/core/layout/homizi_frame.dart';
+import 'package:homizi/core/motion/homizi_app_bar.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/routing/route_paths.dart';
 import 'package:homizi/core/storage/device_string_store.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
@@ -165,7 +167,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     return MinTouchScope(
       child: Scaffold(
         backgroundColor: HomiziColors.white,
-        appBar: AppBar(
+        appBar: HomiziAppBar(
           automaticallyImplyLeading: false,
           leading: const HomiziBackButton(),
           title: Text(homiziText(context, 'Settings')),
@@ -174,7 +176,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           variant: pageVariantFor('settings'),
           child: HomiziFrame(
             child: ListView(
-              children: [
+              children: homiziStaggered([
                 const Padding(
                   padding: EdgeInsets.fromLTRB(16, 8, 16, 12),
                   child: BrandLockup(markSize: 28),
@@ -511,7 +513,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ),
                     onTap: () => context.push(RoutePaths.moderation),
                   ),
-              ],
+              ]),
             ),
           ),
         ),

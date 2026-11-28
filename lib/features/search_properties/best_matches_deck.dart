@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:homizi/core/l10n/translate.dart';
 import 'package:homizi/core/media/photo_source.dart';
+import 'package:homizi/core/motion/homizi_app_bar.dart';
 import 'package:homizi/core/routing/route_paths.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/core/widgets/homizi_back.dart';
@@ -443,7 +444,7 @@ class _BestMatchesDeckState extends ConsumerState<BestMatchesDeck>
     return Scaffold(
       key: const Key('search-matches-screen'),
       backgroundColor: HomiziColors.white,
-      appBar: AppBar(
+      appBar: HomiziAppBar(
         automaticallyImplyLeading: false,
         leading: const HomiziBackButton(),
         title: Text(homiziText(context, 'Your best matches')),

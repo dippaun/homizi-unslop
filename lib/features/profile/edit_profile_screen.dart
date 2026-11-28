@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:homizi/core/l10n/translate.dart';
 import 'package:homizi/core/location/place_autocomplete_field.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/routing/route_paths.dart';
 import 'package:homizi/core/storage/device_string_store.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
@@ -380,7 +381,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       primaryKey: const Key('profile-edit-done'),
       onPrimary: () => Navigator.of(context).pop(_result()),
       body: ListView(
-        children: [
+        children: homiziStaggered([
           const SizedBox(height: 20),
           Center(
             child: GestureDetector(
@@ -597,7 +598,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
             onTap: () => context.push(RoutePaths.role),
           ),
           const SizedBox(height: 32),
-        ],
+        ]),
       ),
     );
   }
@@ -671,7 +672,7 @@ class ProfileContactOptionsPage extends ConsumerWidget {
       pageId: 'profile-contact',
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
-        children: [
+        children: homiziStaggered([
           ContactVerifyBadges(
             email: contact.email,
             phone: profilePhoneDisplay(
@@ -689,7 +690,7 @@ class ProfileContactOptionsPage extends ConsumerWidget {
                 : () =>
                       context.push('${RoutePaths.verifyContact}?channel=phone'),
           ),
-        ],
+        ]),
       ),
     );
   }
@@ -841,7 +842,7 @@ class _TextFieldPageState extends State<_TextFieldPage> {
       onPrimary: () => Navigator.of(context).pop(_controller.text),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
-        children: [
+        children: homiziStaggered([
           KitTextField(
             fieldKey: widget.fieldKey,
             label: widget.title,
@@ -853,7 +854,7 @@ class _TextFieldPageState extends State<_TextFieldPage> {
             autofocus: true,
             textCapitalization: widget.capitalization,
           ),
-        ],
+        ]),
       ),
     );
   }
@@ -888,7 +889,7 @@ class _ChoicePage extends StatelessWidget {
           },
           body: ListView(
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
-            children: [
+            children: homiziStaggered([
               KitChoiceField<String>(
                 label: title,
                 icon: iconForChoice(title),
@@ -903,7 +904,7 @@ class _ChoicePage extends StatelessWidget {
                 ],
                 onChanged: (value) => setLocal(() => current = value),
               ),
-            ],
+            ]),
           ),
         );
       },
@@ -934,12 +935,12 @@ class _OccupationPage extends StatelessWidget {
           },
           body: ListView(
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
-            children: [
+            children: homiziStaggered([
               OccupationPicker(
                 selected: current,
                 onSelected: (value) => setLocal(() => current = value),
               ),
-            ],
+            ]),
           ),
         );
       },
@@ -969,7 +970,7 @@ class _LanguagesPageState extends State<_LanguagesPage> {
       onPrimary: () => Navigator.of(context).pop(_selected.toList()),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
-        children: [
+        children: homiziStaggered([
           KitMultiChoice(
             label: 'Languages you know',
             icon: RealLifeIcons.language,
@@ -988,7 +989,7 @@ class _LanguagesPageState extends State<_LanguagesPage> {
                 ..addAll(next);
             }),
           ),
-        ],
+        ]),
       ),
     );
   }
@@ -1030,7 +1031,7 @@ class _CityPageState extends State<_CityPage> {
       onPrimary: () => Navigator.of(context).pop(_picked),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
-        children: [
+        children: homiziStaggered([
           PlaceAutocompleteField(
             fieldKey: const Key('profile-edit-city'),
             controller: _city,
@@ -1068,7 +1069,7 @@ class _CityPageState extends State<_CityPage> {
               }
             },
           ),
-        ],
+        ]),
       ),
     );
   }

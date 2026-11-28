@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 
 /// Material 3 theme. Component size, shape, elevation, and state layers come
@@ -76,6 +77,7 @@ abstract final class HomiziTheme {
           color: HomiziColors.ink,
         ),
       ).copyWith(
+        foregroundBuilder: homiziButtonForeground,
         overlayColor: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.pressed)) {
             return HomiziColors.inkPressed;
@@ -108,6 +110,7 @@ abstract final class HomiziTheme {
           color: HomiziColors.ink,
         ),
       ).copyWith(
+        foregroundBuilder: homiziButtonForeground,
         overlayColor: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.pressed)) {
             return HomiziColors.accentWash;
@@ -135,6 +138,7 @@ abstract final class HomiziTheme {
           fontWeight: FontWeight.w700,
         ),
       ).copyWith(
+        foregroundBuilder: homiziButtonForeground,
         side: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.focused)) {
             return const BorderSide(color: HomiziColors.ink, width: 3);
@@ -149,6 +153,7 @@ abstract final class HomiziTheme {
         hoverColor: HomiziColors.accentWash,
         minimumSize: const Size(48, 48),
       ).copyWith(
+        foregroundBuilder: homiziButtonForeground,
         side: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.focused)) {
             return const BorderSide(color: HomiziColors.ink, width: 3);
@@ -486,14 +491,17 @@ const _transitions = PageTransitionsTheme(
   },
 );
 
-/// Smooth shared-axis move. Reduced motion shows the page immediately.
-///
-/// The zoom builder is the fallback when motion is allowed so route timing
-/// stays the same as the rest of the app's tests.
+/// Spring-feel page route for every screen: the page rises 28px on a spring
+/// curve while it fades in, and the rows inside it enter one after another
+/// (see [HomiziAutoItem]). Reduced motion shows the page with a plain fade.
 class HomiziPageTransitionsBuilder extends PageTransitionsBuilder {
   const HomiziPageTransitionsBuilder();
 
-  static const _zoom = ZoomPageTransitionsBuilder();
+  @override
+  Duration get transitionDuration => const Duration(milliseconds: 480);
+
+  @override
+  Duration get reverseTransitionDuration => const Duration(milliseconds: 380);
 
   @override
   Widget buildTransitions<T>(
@@ -503,15 +511,7 @@ class HomiziPageTransitionsBuilder extends PageTransitionsBuilder {
     Animation<double> secondaryAnimation,
     Widget child,
   ) {
-    if (MediaQuery.disableAnimationsOf(context)) {
-      return FadeTransition(opacity: animation, child: child);
-    }
-    return _zoom.buildTransitions(
-      route,
-      context,
-      animation,
-      secondaryAnimation,
-      child,
-    );
+    final page = HomiziStagger(count: 7, child: child);
+    return homiziSpringTransition(context, animation, secondaryAnimation, page);
   }
 }

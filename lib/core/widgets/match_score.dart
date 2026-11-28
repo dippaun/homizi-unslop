@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:homizi/core/l10n/translate.dart';
 import 'package:homizi/core/matching/match_bands.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 
 /// Green at 70% or more, amber from 40% to 69%, red below 40%.
@@ -52,22 +53,24 @@ class MatchScoreBlock extends StatelessWidget {
   Widget build(BuildContext context) {
     final tone = matchTone(percent);
     final theme = Theme.of(context);
-    final pill = Material(
-      color: tone.background,
-      borderRadius: BorderRadius.circular(20),
-      child: InkWell(
-        onTap: onTap,
+    final pill = HomiziPressScale(
+      child: Material(
+        color: tone.background,
         borderRadius: BorderRadius.circular(20),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          child: Text(
-            homiziText(
-              context,
-              estimated ? '$percent% Match · estimated' : '$percent% Match',
-            ),
-            style: theme.textTheme.labelLarge?.copyWith(
-              color: tone.foreground,
-              fontWeight: FontWeight.w800,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(20),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            child: Text(
+              homiziText(
+                context,
+                estimated ? '$percent% Match · estimated' : '$percent% Match',
+              ),
+              style: theme.textTheme.labelLarge?.copyWith(
+                color: tone.foreground,
+                fontWeight: FontWeight.w800,
+              ),
             ),
           ),
         ),

@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:homizi/core/ids/uuid_id.dart';
 import 'package:homizi/core/l10n/translate.dart';
+import 'package:homizi/core/motion/homizi_app_bar.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/routing/route_paths.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/core/widgets/homizi_back.dart';
@@ -283,7 +285,7 @@ class _DirectChatScreenState extends ConsumerState<DirectChatScreen> {
       child: Scaffold(
         key: const Key('direct-chat-screen'),
         backgroundColor: HomiziColors.white,
-        appBar: AppBar(
+        appBar: HomiziAppBar(
           automaticallyImplyLeading: false,
           leading: const HomiziBackButton(),
           title: InkWell(
@@ -381,57 +383,59 @@ class _DirectChatScreenState extends ConsumerState<DirectChatScreen> {
                       (widget.listingId ?? '').trim().isNotEmpty)
                     Padding(
                       padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                      child: Material(
-                        key: const Key('host-listing-card'),
-                        color: HomiziColors.accentWash,
-                        borderRadius: BorderRadius.circular(16),
-                        child: InkWell(
+                      child: HomiziPressScale(
+                        child: Material(
+                          key: const Key('host-listing-card'),
+                          color: HomiziColors.accentWash,
                           borderRadius: BorderRadius.circular(16),
-                          onTap: () => context.push(
-                            RoutePaths.listing(widget.listingId!.trim()),
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.all(12),
-                            child: Row(
-                              children: [
-                                const Icon(
-                                  Icons.home_work_outlined,
-                                  color: HomiziColors.logoOrange,
-                                ),
-                                const SizedBox(width: 10),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        homiziText(
-                                          context,
-                                          (widget.listingTitle ?? '')
-                                                  .trim()
-                                                  .isEmpty
-                                              ? 'Your property'
-                                              : widget.listingTitle!.trim(),
-                                        ),
-                                        style: const TextStyle(
-                                          color: HomiziColors.ink,
-                                          fontWeight: FontWeight.w800,
-                                        ),
-                                      ),
-                                      if ((widget.place ?? '')
-                                          .trim()
-                                          .isNotEmpty)
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(16),
+                            onTap: () => context.push(
+                              RoutePaths.listing(widget.listingId!.trim()),
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.all(12),
+                              child: Row(
+                                children: [
+                                  const Icon(
+                                    Icons.home_work_outlined,
+                                    color: HomiziColors.logoOrange,
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
                                         Text(
-                                          widget.place!.trim(),
+                                          homiziText(
+                                            context,
+                                            (widget.listingTitle ?? '')
+                                                    .trim()
+                                                    .isEmpty
+                                                ? 'Your property'
+                                                : widget.listingTitle!.trim(),
+                                          ),
                                           style: const TextStyle(
-                                            color: HomiziColors.inkSoft,
-                                            fontSize: 12,
+                                            color: HomiziColors.ink,
+                                            fontWeight: FontWeight.w800,
                                           ),
                                         ),
-                                    ],
+                                        if ((widget.place ?? '')
+                                            .trim()
+                                            .isNotEmpty)
+                                          Text(
+                                            widget.place!.trim(),
+                                            style: const TextStyle(
+                                              color: HomiziColors.inkSoft,
+                                              fontSize: 12,
+                                            ),
+                                          ),
+                                      ],
+                                    ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                           ),
                         ),

@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:homizi/core/l10n/translate.dart';
+import 'package:homizi/core/motion/homizi_app_bar.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/core/widgets/homizi_back.dart';
 import 'package:homizi/features/verification/domain/kyc_rules.dart';
@@ -276,7 +278,7 @@ class _KycScreenState extends ConsumerState<KycScreen>
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: HomiziColors.white,
-      appBar: AppBar(
+      appBar: HomiziAppBar(
         automaticallyImplyLeading: false,
         leading: HomiziBackButton(onPressed: _back),
         title: Text(homiziText(context, 'Verify identity')),
@@ -288,7 +290,7 @@ class _KycScreenState extends ConsumerState<KycScreen>
           child: ListView(
             key: Key('kyc-phase-${_phase.name}'),
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
-            children: [
+            children: homiziStaggered([
               if (_phase != KycPhase.loading &&
                   _phase != KycPhase.comingSoon &&
                   _phase != KycPhase.verified)
@@ -310,7 +312,7 @@ class _KycScreenState extends ConsumerState<KycScreen>
                   icon: Icons.error_outline,
                 ),
               ],
-            ],
+            ]),
           ),
         ),
       ),
@@ -843,32 +845,34 @@ class _GradientCta extends StatelessWidget {
           ),
           borderRadius: BorderRadius.circular(16),
         ),
-        child: Material(
-          type: MaterialType.transparency,
-          child: InkWell(
-            key: ctaKey,
-            borderRadius: BorderRadius.circular(16),
-            onTap: onPressed,
-            child: SizedBox(
-              height: 52,
-              child: Center(
-                child: busy
-                    ? const SizedBox(
-                        width: 22,
-                        height: 22,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2.5,
-                          color: HomiziColors.white,
+        child: HomiziPressScale(
+          child: Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              key: ctaKey,
+              borderRadius: BorderRadius.circular(16),
+              onTap: onPressed,
+              child: SizedBox(
+                height: 52,
+                child: Center(
+                  child: busy
+                      ? const SizedBox(
+                          width: 22,
+                          height: 22,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2.5,
+                            color: HomiziColors.white,
+                          ),
+                        )
+                      : Text(
+                          homiziText(context, label),
+                          style: const TextStyle(
+                            color: HomiziColors.white,
+                            fontWeight: FontWeight.w800,
+                            fontSize: 16,
+                          ),
                         ),
-                      )
-                    : Text(
-                        homiziText(context, label),
-                        style: const TextStyle(
-                          color: HomiziColors.white,
-                          fontWeight: FontWeight.w800,
-                          fontSize: 16,
-                        ),
-                      ),
+                ),
               ),
             ),
           ),

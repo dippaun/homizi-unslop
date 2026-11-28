@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:homizi/core/format/inr.dart';
 import 'package:homizi/core/l10n/translate.dart';
+import 'package:homizi/core/motion/homizi_app_bar.dart';
 import 'package:homizi/core/routing/route_paths.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/core/widgets/homizi_back.dart';
@@ -106,7 +107,7 @@ class _JoinStatusScreenState extends ConsumerState<JoinStatusScreen> {
       child: Scaffold(
         key: const Key('join-status-screen'),
         backgroundColor: HomiziColors.surface,
-        appBar: AppBar(
+        appBar: HomiziAppBar(
           automaticallyImplyLeading: false,
           leading: HomiziBackButton(onPressed: _back),
           title: Text(homiziText(context, title)),

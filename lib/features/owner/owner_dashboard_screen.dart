@@ -7,6 +7,8 @@ import 'package:homizi/core/format/inr.dart';
 import 'package:homizi/core/format/ordered_range.dart';
 import 'package:homizi/core/l10n/translate.dart';
 import 'package:homizi/core/layout/homizi_frame.dart';
+import 'package:homizi/core/motion/homizi_app_bar.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/routing/route_paths.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/core/widgets/homizi_back.dart';
@@ -36,7 +38,7 @@ class OwnerDashboardScreen extends ConsumerWidget {
     return Scaffold(
       key: const Key('owner-dashboard'),
       backgroundColor: HomiziColors.white,
-      appBar: AppBar(
+      appBar: HomiziAppBar(
         automaticallyImplyLeading: false,
         leading: const HomiziBackButton(),
         title: Text(homiziText(context, 'My listings')),
@@ -73,14 +75,14 @@ class OwnerDashboardScreen extends ConsumerWidget {
               }
               return ListView(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
-                children: [
+                children: homiziStaggered([
                   const TrustBadgeSection(),
                   const SizedBox(height: 16),
                   for (final listing in rows) ...[
                     _OwnerListingCard(listing: listing),
                     const SizedBox(height: 12),
                   ],
-                ],
+                ]),
               );
             },
           ),
@@ -430,7 +432,7 @@ class _InterestedTenantsSheetState extends State<_InterestedTenantsSheet> {
           child: ListView(
             controller: widget.controller,
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-            children: [
+            children: homiziStaggered([
               if (widget.people.isEmpty)
                 Text(homiziText(context, 'No interested tenants yet.'))
               else if (visible.isEmpty)
@@ -440,7 +442,7 @@ class _InterestedTenantsSheetState extends State<_InterestedTenantsSheet> {
                   const SizedBox(height: 12),
                   _InterestedTenantTile(person: person),
                 ],
-            ],
+            ]),
           ),
         ),
       ],

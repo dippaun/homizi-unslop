@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:homizi/core/brand/homizi_mark.dart';
+import 'package:homizi/core/motion/homizi_app_bar.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/routing/route_paths.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/core/widgets/homizi_back.dart';
@@ -32,7 +34,7 @@ class LegalDocumentPage extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     return Scaffold(
       backgroundColor: HomiziColors.white,
-      appBar: AppBar(
+      appBar: HomiziAppBar(
         automaticallyImplyLeading: false,
         leading: const HomiziBackButton(),
         title: Text(title),
@@ -41,7 +43,7 @@ class LegalDocumentPage extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+          children: homiziStaggered([
             const BrandLockup(markSize: 28),
             const SizedBox(height: 16),
             Container(
@@ -79,7 +81,7 @@ class LegalDocumentPage extends StatelessWidget {
                 _Link(label: 'Open HOMIZI', path: RoutePaths.home),
               ],
             ),
-          ],
+          ]),
         ),
       ),
     );

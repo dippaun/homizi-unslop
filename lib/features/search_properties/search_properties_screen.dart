@@ -7,6 +7,8 @@ import 'package:homizi/core/format/inr.dart';
 import 'package:homizi/core/l10n/translate.dart';
 import 'package:homizi/core/location/location.dart';
 import 'package:homizi/core/location/place_autocomplete_field.dart';
+import 'package:homizi/core/motion/homizi_app_bar.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/routing/route_paths.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/core/widgets/homizi_back.dart';
@@ -919,7 +921,7 @@ class _SearchPropertiesScreenState
     return Scaffold(
       key: const Key('search-properties-screen'),
       backgroundColor: HomiziColors.white,
-      appBar: AppBar(
+      appBar: HomiziAppBar(
         automaticallyImplyLeading: false,
         backgroundColor: HomiziColors.white,
         leading: const HomiziBackButton(),
@@ -955,7 +957,7 @@ class _SearchPropertiesScreenState
                 key: Key('search-step-body-$_step'),
                 controller: _scroll,
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-                children: [
+                children: homiziStaggered([
                   AnimatedSwitcher(
                     duration: const Duration(milliseconds: 280),
                     switchInCurve: Curves.easeOutCubic,
@@ -967,7 +969,7 @@ class _SearchPropertiesScreenState
                     },
                     child: Column(key: ValueKey(_step), children: _stepCards()),
                   ),
-                ],
+                ]),
               ),
             ),
           ),

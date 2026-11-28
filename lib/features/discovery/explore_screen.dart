@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:homizi/core/brand/homizi_mark.dart';
 import 'package:homizi/core/config/app_config_provider.dart';
 import 'package:homizi/core/l10n/translate.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/network/offline_failure.dart';
 import 'package:homizi/core/routing/route_paths.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
@@ -96,7 +97,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
-                children: [
+                children: homiziStaggered([
                   OptionGrid(
                     children: [
                       if (signedIn)
@@ -192,7 +193,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                       },
                     ),
                   ],
-                ],
+                ]),
               ),
             ),
           ),
@@ -451,20 +452,22 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                   ),
                   delegate: SliverChildBuilderDelegate((context, index) {
                     final tool = tools[index];
-                    return Card(
-                      child: InkWell(
-                        key: Key('tool-link-${tool.path}'),
-                        onTap: () => context.push(tool.path),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(tool.icon),
-                            const SizedBox(height: 8),
-                            Text(
-                              homiziText(context, tool.label),
-                              textAlign: TextAlign.center,
-                            ),
-                          ],
+                    return HomiziPressScale(
+                      child: Card(
+                        child: InkWell(
+                          key: Key('tool-link-${tool.path}'),
+                          onTap: () => context.push(tool.path),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(tool.icon),
+                              const SizedBox(height: 8),
+                              Text(
+                                homiziText(context, tool.label),
+                                textAlign: TextAlign.center,
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     );

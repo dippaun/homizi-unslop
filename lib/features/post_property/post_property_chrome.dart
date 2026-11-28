@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:homizi/core/brand/homizi_mark.dart';
 import 'package:homizi/core/l10n/translate.dart';
+import 'package:homizi/core/motion/homizi_app_bar.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/routing/route_paths.dart';
 import 'package:homizi/core/theme/flow_accent.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
@@ -62,7 +64,7 @@ class PostPropertyBar extends StatelessWidget implements PreferredSizeWidget {
         ),
       );
     }
-    return AppBar(
+    return HomiziAppBar(
       automaticallyImplyLeading: false,
       backgroundColor: HomiziColors.white,
       surfaceTintColor: HomiziColors.white,
@@ -140,20 +142,22 @@ class _RoundIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: Material(
-        color: HomiziColors.white,
-        shape: const CircleBorder(side: BorderSide(color: HomiziColors.line)),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          key: buttonKey,
-          customBorder: const CircleBorder(),
-          onTap: onPressed,
-          child: Tooltip(
-            message: homiziText(context, tooltip),
-            child: SizedBox(
-              width: 40,
-              height: 40,
-              child: Icon(icon, color: HomiziColors.ink, size: 20),
+      child: HomiziPressScale(
+        child: Material(
+          color: HomiziColors.white,
+          shape: const CircleBorder(side: BorderSide(color: HomiziColors.line)),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            key: buttonKey,
+            customBorder: const CircleBorder(),
+            onTap: onPressed,
+            child: Tooltip(
+              message: homiziText(context, tooltip),
+              child: SizedBox(
+                width: 40,
+                height: 40,
+                child: Icon(icon, color: HomiziColors.ink, size: 20),
+              ),
             ),
           ),
         ),
@@ -228,48 +232,55 @@ class PostGradientButton extends StatelessWidget {
         borderRadius: BorderRadius.circular(28),
         border: filled ? null : Border.all(color: HomiziColors.line),
       ),
-      child: Material(
-        color: HomiziColors.clear,
-        borderRadius: BorderRadius.circular(28),
-        child: InkWell(
-          key: buttonKey,
-          onTap: tappable ? onPressed : null,
+      child: HomiziPressScale(
+        child: Material(
+          color: HomiziColors.clear,
           borderRadius: BorderRadius.circular(28),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 52),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  if (busy)
-                    SizedBox(
-                      width: 22,
-                      height: 22,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: filled ? HomiziColors.white : HomiziColors.muted,
-                      ),
-                    )
-                  else ...[
-                    Flexible(
-                      child: Text(
-                        homiziText(context, label),
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: labelColor,
-                          fontFamily: 'PlusJakartaSans',
-                          fontWeight: FontWeight.w800,
-                          fontSize: 16,
+          child: InkWell(
+            key: buttonKey,
+            onTap: tappable ? onPressed : null,
+            borderRadius: BorderRadius.circular(28),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 52),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 18,
+                  vertical: 14,
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    if (busy)
+                      SizedBox(
+                        width: 22,
+                        height: 22,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: filled
+                              ? HomiziColors.white
+                              : HomiziColors.muted,
+                        ),
+                      )
+                    else ...[
+                      Flexible(
+                        child: Text(
+                          homiziText(context, label),
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: labelColor,
+                            fontFamily: 'PlusJakartaSans',
+                            fontWeight: FontWeight.w800,
+                            fontSize: 16,
+                          ),
                         ),
                       ),
-                    ),
-                    if (showArrow) ...[
-                      const SizedBox(width: 8),
-                      Icon(Icons.arrow_forward, color: labelColor, size: 20),
+                      if (showArrow) ...[
+                        const SizedBox(width: 8),
+                        Icon(Icons.arrow_forward, color: labelColor, size: 20),
+                      ],
                     ],
                   ],
-                ],
+                ),
               ),
             ),
           ),
@@ -499,50 +510,52 @@ class PropertyPhotoUploadCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: HomiziColors.homiziLavender,
-      borderRadius: BorderRadius.circular(20),
-      child: InkWell(
-        key: const Key('post-photo-upload'),
+    return HomiziPressScale(
+      child: Material(
+        color: HomiziColors.homiziLavender,
         borderRadius: BorderRadius.circular(20),
-        onTap: onTap,
-        child: Container(
-          width: double.infinity,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 22),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: HomiziColors.homiziPurple),
-          ),
-          child: Column(
-            children: [
-              const Icon(
-                Icons.cloud_upload_outlined,
-                color: HomiziColors.logoOrange,
-                size: 36,
-              ),
-              const SizedBox(height: 8),
-              Text(
-                homiziText(context, 'Upload Property Photos'),
-                style: const TextStyle(
-                  color: HomiziColors.ink,
-                  fontFamily: 'PlusJakartaSans',
-                  fontWeight: FontWeight.w800,
-                  fontSize: 16,
+        child: InkWell(
+          key: const Key('post-photo-upload'),
+          borderRadius: BorderRadius.circular(20),
+          onTap: onTap,
+          child: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 22),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: HomiziColors.homiziPurple),
+            ),
+            child: Column(
+              children: [
+                const Icon(
+                  Icons.cloud_upload_outlined,
+                  color: HomiziColors.logoOrange,
+                  size: 36,
                 ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                homiziText(
-                  context,
-                  'Tap to upload or drag and drop. JPG/PNG up to 10MB.',
+                const SizedBox(height: 8),
+                Text(
+                  homiziText(context, 'Upload Property Photos'),
+                  style: const TextStyle(
+                    color: HomiziColors.ink,
+                    fontFamily: 'PlusJakartaSans',
+                    fontWeight: FontWeight.w800,
+                    fontSize: 16,
+                  ),
                 ),
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: HomiziColors.inkSoft,
-                  fontSize: 13,
+                const SizedBox(height: 4),
+                Text(
+                  homiziText(
+                    context,
+                    'Tap to upload or drag and drop. JPG/PNG up to 10MB.',
+                  ),
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: HomiziColors.inkSoft,
+                    fontSize: 13,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

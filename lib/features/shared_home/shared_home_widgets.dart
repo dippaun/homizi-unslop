@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:homizi/core/l10n/translate.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/core/widgets/listing_widgets.dart';
 import 'package:homizi/core/widgets/match_score.dart';
@@ -37,44 +38,46 @@ class ShGradientButton extends StatelessWidget {
           ),
           borderRadius: BorderRadius.circular(16),
         ),
-        child: Material(
-          type: MaterialType.transparency,
-          child: InkWell(
-            key: buttonKey,
-            borderRadius: BorderRadius.circular(16),
-            onTap: enabled ? onPressed : null,
-            child: SizedBox(
-              height: 52,
-              child: Center(
-                child: busy
-                    ? const SizedBox(
-                        width: 22,
-                        height: 22,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2.5,
-                          color: HomiziColors.white,
-                        ),
-                      )
-                    : Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (icon != null) ...[
-                            Icon(icon, color: HomiziColors.white, size: 20),
-                            const SizedBox(width: 8),
-                          ],
-                          Flexible(
-                            child: Text(
-                              homiziText(context, label),
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: HomiziColors.white,
-                                fontWeight: FontWeight.w700,
-                                fontSize: 16,
+        child: HomiziPressScale(
+          child: Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              key: buttonKey,
+              borderRadius: BorderRadius.circular(16),
+              onTap: enabled ? onPressed : null,
+              child: SizedBox(
+                height: 52,
+                child: Center(
+                  child: busy
+                      ? const SizedBox(
+                          width: 22,
+                          height: 22,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2.5,
+                            color: HomiziColors.white,
+                          ),
+                        )
+                      : Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (icon != null) ...[
+                              Icon(icon, color: HomiziColors.white, size: 20),
+                              const SizedBox(width: 8),
+                            ],
+                            Flexible(
+                              child: Text(
+                                homiziText(context, label),
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: HomiziColors.white,
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 16,
+                                ),
                               ),
                             ),
-                          ),
-                        ],
-                      ),
+                          ],
+                        ),
+                ),
               ),
             ),
           ),
@@ -194,32 +197,34 @@ class ShMatchPill extends StatelessWidget {
       return const SizedBox.shrink();
     }
     final tone = matchTone(match.score);
-    return Material(
-      color: tone.background,
-      borderRadius: BorderRadius.circular(14),
-      child: InkWell(
-        key: pillKey,
+    return HomiziPressScale(
+      child: Material(
+        color: tone.background,
         borderRadius: BorderRadius.circular(14),
-        onTap: () => showMatchBreakdown(context, match: match),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                '${match.score}%',
-                style: TextStyle(
-                  color: tone.foreground,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 18,
-                  height: 1.1,
+        child: InkWell(
+          key: pillKey,
+          borderRadius: BorderRadius.circular(14),
+          onTap: () => showMatchBreakdown(context, match: match),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  '${match.score}%',
+                  style: TextStyle(
+                    color: tone.foreground,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 18,
+                    height: 1.1,
+                  ),
                 ),
-              ),
-              Text(
-                homiziText(context, match.estimated ? 'Estimated' : 'Match'),
-                style: TextStyle(color: tone.foreground, fontSize: 11),
-              ),
-            ],
+                Text(
+                  homiziText(context, match.estimated ? 'Estimated' : 'Match'),
+                  style: TextStyle(color: tone.foreground, fontSize: 11),
+                ),
+              ],
+            ),
           ),
         ),
       ),

@@ -8,6 +8,7 @@ import 'package:homizi/core/brand/homizi_mark.dart';
 import 'package:homizi/core/config/app_config.dart';
 import 'package:homizi/core/config/app_config_provider.dart';
 import 'package:homizi/core/l10n/translate.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/routing/route_paths.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/core/widgets/homizi_back.dart';
@@ -731,7 +732,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                 child: Column(
                                   crossAxisAlignment:
                                       CrossAxisAlignment.stretch,
-                                  children: [
+                                  children: homiziStaggered([
                                     _BrandLockup(
                                       onLongPress: stagingTools
                                           ? () => setState(
@@ -914,7 +915,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                               : null,
                                         ),
                                     ],
-                                  ],
+                                  ]),
                                 ),
                               ),
                       ),

@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:homizi/core/l10n/translate.dart';
+import 'package:homizi/core/motion/homizi_app_bar.dart';
 import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/network/offline_failure.dart';
 import 'package:homizi/core/routing/account_prompt.dart';
@@ -40,7 +41,7 @@ class FlatsSwipeScreen extends ConsumerWidget {
     return Scaffold(
       key: const Key('flats-swipe-screen'),
       backgroundColor: HomiziColors.white,
-      appBar: AppBar(
+      appBar: HomiziAppBar(
         automaticallyImplyLeading: false,
         backgroundColor: HomiziColors.white,
         surfaceTintColor: HomiziColors.white,

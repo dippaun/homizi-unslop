@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:homizi/core/brand/homizi_mark.dart';
 import 'package:homizi/core/l10n/translate.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/theme/flow_accent.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/ui/kit/kit.dart';
@@ -168,7 +169,7 @@ class FlowPage extends StatelessWidget {
                     padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
                     keyboardDismissBehavior:
                         ScrollViewKeyboardDismissBehavior.onDrag,
-                    children: [
+                    children: homiziStaggered([
                       if (headline != null)
                         Text(
                           homiziText(context, headline),
@@ -198,7 +199,7 @@ class FlowPage extends StatelessWidget {
                         stepKey: badge ?? headline ?? 'flow',
                         child: body,
                       ),
-                    ],
+                    ]),
                   ),
                 ),
                 if (footer != null) StickyCta(child: footer!),
@@ -289,30 +290,32 @@ class FlowContinueButton extends StatelessWidget {
             ),
             borderRadius: BorderRadius.circular(16),
           ),
-          child: Material(
-            type: MaterialType.transparency,
-            child: InkWell(
-              key: buttonKey,
-              onTap: busy ? null : onPressed,
-              borderRadius: BorderRadius.circular(16),
-              child: Center(
-                child: busy
-                    ? const SizedBox(
-                        width: 22,
-                        height: 22,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: HomiziColors.ink,
+          child: HomiziPressScale(
+            child: Material(
+              type: MaterialType.transparency,
+              child: InkWell(
+                key: buttonKey,
+                onTap: busy ? null : onPressed,
+                borderRadius: BorderRadius.circular(16),
+                child: Center(
+                  child: busy
+                      ? const SizedBox(
+                          width: 22,
+                          height: 22,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: HomiziColors.ink,
+                          ),
+                        )
+                      : Text(
+                          homiziText(context, label),
+                          style: const TextStyle(
+                            fontFamily: 'PlusJakartaSans',
+                            fontWeight: FontWeight.w800,
+                            color: HomiziColors.ink,
+                          ),
                         ),
-                      )
-                    : Text(
-                        homiziText(context, label),
-                        style: const TextStyle(
-                          fontFamily: 'PlusJakartaSans',
-                          fontWeight: FontWeight.w800,
-                          color: HomiziColors.ink,
-                        ),
-                      ),
+                ),
               ),
             ),
           ),

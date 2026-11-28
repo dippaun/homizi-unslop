@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:homizi/core/l10n/translate.dart';
 import 'package:homizi/core/media/photo_source.dart';
+import 'package:homizi/core/motion/homizi_app_bar.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/routing/route_paths.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/core/widgets/homizi_back.dart';
@@ -51,7 +53,7 @@ class SharedRoomsScreen extends ConsumerWidget {
       child: Scaffold(
         key: const Key('flatmate-rooms-screen'),
         backgroundColor: HomiziColors.surface,
-        appBar: AppBar(
+        appBar: HomiziAppBar(
           automaticallyImplyLeading: false,
           leading: const HomiziBackButton(),
           title: Text(
@@ -135,7 +137,7 @@ class _HomesList extends ConsumerWidget {
     return ListView(
       key: const Key('flatmate-rooms-list'),
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
-      children: [
+      children: homiziStaggered([
         Material(
           color: HomiziColors.white,
           shape: RoundedRectangleBorder(
@@ -223,7 +225,7 @@ class _HomesList extends ConsumerWidget {
             const SizedBox(height: 16),
           ],
         ],
-      ],
+      ]),
     );
   }
 }

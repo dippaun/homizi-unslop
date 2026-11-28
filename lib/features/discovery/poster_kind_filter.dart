@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:homizi/core/l10n/translate.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/features/listings/domain/poster_kind.dart';
 
@@ -63,35 +64,41 @@ class _Tile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: selected ? posterKindWash(kind) : HomiziColors.white,
-      borderRadius: BorderRadius.circular(16),
-      child: InkWell(
-        key: Key('poster-filter-$kind'),
-        onTap: onTap,
+    return HomiziPressScale(
+      child: Material(
+        color: selected ? posterKindWash(kind) : HomiziColors.white,
         borderRadius: BorderRadius.circular(16),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: selected ? posterKindInk(kind) : HomiziColors.line,
-            ),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(posterKindIcon(kind), size: 18, color: posterKindInk(kind)),
-              const SizedBox(width: 6),
-              Text(
-                homiziText(context, posterKindLabel(kind)),
-                style: const TextStyle(
-                  color: HomiziColors.ink,
-                  fontWeight: FontWeight.w800,
-                  fontSize: 13,
-                ),
+        child: InkWell(
+          key: Key('poster-filter-$kind'),
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(16),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: selected ? posterKindInk(kind) : HomiziColors.line,
               ),
-            ],
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  posterKindIcon(kind),
+                  size: 18,
+                  color: posterKindInk(kind),
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  homiziText(context, posterKindLabel(kind)),
+                  style: const TextStyle(
+                    color: HomiziColors.ink,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 13,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

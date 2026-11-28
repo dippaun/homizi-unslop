@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:homizi/core/l10n/translate.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/routing/route_paths.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/features/account/account_providers.dart';
@@ -106,7 +107,7 @@ class _RoommateProfilePaneState extends ConsumerState<RoommateProfilePane> {
     return ListView(
       key: const Key('roommate-profile-pane'),
       padding: const EdgeInsets.only(bottom: 24),
-      children: [
+      children: homiziStaggered([
         Center(
           child: HomiziPortrait(
             photo: photo,
@@ -321,7 +322,7 @@ class _RoommateProfilePaneState extends ConsumerState<RoommateProfilePane> {
             ],
           ),
         ),
-      ],
+      ]),
     );
   }
 }

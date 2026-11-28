@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:homizi/core/format/inr.dart';
 import 'package:homizi/core/l10n/translate.dart';
+import 'package:homizi/core/motion/homizi_app_bar.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/routing/route_paths.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/core/widgets/homizi_back.dart';
@@ -111,7 +113,7 @@ class _HostProfileViewState extends ConsumerState<_HostProfileView> {
     return Scaffold(
       key: const Key('listing-host-page'),
       backgroundColor: HomiziColors.white,
-      appBar: AppBar(
+      appBar: HomiziAppBar(
         automaticallyImplyLeading: false,
         backgroundColor: HomiziColors.white,
         surfaceTintColor: HomiziColors.white,
@@ -171,7 +173,7 @@ class _HostProfileViewState extends ConsumerState<_HostProfileView> {
       ),
       body: ListView(
         padding: const EdgeInsets.only(bottom: 28),
-        children: [
+        children: homiziStaggered([
           _ProfileHeader(story: story, anchor: widget.anchor),
           _NameBlock(story: story),
           if (story.bio.isNotEmpty) _Bio(bio: story.bio),
@@ -207,7 +209,7 @@ class _HostProfileViewState extends ConsumerState<_HostProfileView> {
                   )
                 : _GridTab(key: const ValueKey('grid'), homes: widget.homes),
           ),
-        ],
+        ]),
       ),
     );
   }
@@ -642,24 +644,26 @@ class _Actions extends StatelessWidget {
           const SizedBox(width: 8),
           Expanded(
             flex: 2,
-            child: Material(
-              color: HomiziColors.soft,
-              borderRadius: BorderRadius.circular(14),
-              child: InkWell(
-                key: const Key('host-profile-share'),
+            child: HomiziPressScale(
+              child: Material(
+                color: HomiziColors.soft,
                 borderRadius: BorderRadius.circular(14),
-                onTap: onShare,
-                child: SizedBox(
-                  height: 44,
-                  child: Center(
-                    child: Text(
-                      homiziText(context, 'Share profile'),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: HomiziColors.ink,
-                        fontWeight: FontWeight.w800,
-                        fontSize: 13,
+                child: InkWell(
+                  key: const Key('host-profile-share'),
+                  borderRadius: BorderRadius.circular(14),
+                  onTap: onShare,
+                  child: SizedBox(
+                    height: 44,
+                    child: Center(
+                      child: Text(
+                        homiziText(context, 'Share profile'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: HomiziColors.ink,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 13,
+                        ),
                       ),
                     ),
                   ),
@@ -996,64 +1000,66 @@ class _GridTile extends StatelessWidget {
     return SizedBox(
       width: size,
       height: size,
-      child: Material(
-        color: HomiziColors.soft,
-        child: InkWell(
-          key: tileKey,
-          onTap: () => _openListing(context, home.id),
-          child: Semantics(
-            button: true,
-            label: homiziText(context, '${home.title}, $price'),
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                ListingPhoto(asset: photo),
-                if (cover)
-                  Positioned(
-                    left: 4,
-                    bottom: 4,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: HomiziColors.whiteVeil,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 2,
+      child: HomiziPressScale(
+        child: Material(
+          color: HomiziColors.soft,
+          child: InkWell(
+            key: tileKey,
+            onTap: () => _openListing(context, home.id),
+            child: Semantics(
+              button: true,
+              label: homiziText(context, '${home.title}, $price'),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  ListingPhoto(asset: photo),
+                  if (cover)
+                    Positioned(
+                      left: 4,
+                      bottom: 4,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: HomiziColors.whiteVeil,
+                          borderRadius: BorderRadius.circular(8),
                         ),
-                        child: Text(
-                          price,
-                          style: const TextStyle(
-                            color: HomiziColors.ink,
-                            fontWeight: FontWeight.w800,
-                            fontSize: 11,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 2,
+                          ),
+                          child: Text(
+                            price,
+                            style: const TextStyle(
+                              color: HomiziColors.ink,
+                              fontWeight: FontWeight.w800,
+                              fontSize: 11,
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-                if (featured)
-                  Positioned(
-                    top: 4,
-                    right: 4,
-                    child: DecoratedBox(
-                      key: Key('host-grid-pin-${home.id}'),
-                      decoration: const BoxDecoration(
-                        color: HomiziColors.whiteVeil,
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Padding(
-                        padding: EdgeInsets.all(4),
-                        child: Icon(
-                          Icons.push_pin,
-                          size: 14,
-                          color: HomiziColors.logoOrange,
+                  if (featured)
+                    Positioned(
+                      top: 4,
+                      right: 4,
+                      child: DecoratedBox(
+                        key: Key('host-grid-pin-${home.id}'),
+                        decoration: const BoxDecoration(
+                          color: HomiziColors.whiteVeil,
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Padding(
+                          padding: EdgeInsets.all(4),
+                          child: Icon(
+                            Icons.push_pin,
+                            size: 14,
+                            color: HomiziColors.logoOrange,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

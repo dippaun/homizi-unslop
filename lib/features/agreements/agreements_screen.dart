@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:homizi/core/format/inr.dart';
 import 'package:homizi/core/l10n/translate.dart';
 import 'package:homizi/core/layout/homizi_frame.dart';
+import 'package:homizi/core/motion/homizi_app_bar.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/core/widgets/homizi_back.dart';
 import 'package:homizi/features/agreements/agreement_gateway.dart';
@@ -152,7 +154,7 @@ class _AgreementsScreenState extends ConsumerState<AgreementsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: HomiziColors.white,
-      appBar: AppBar(
+      appBar: HomiziAppBar(
         automaticallyImplyLeading: false,
         leading: const HomiziBackButton(),
         title: Text(homiziText(context, 'Rent agreement')),
@@ -160,7 +162,7 @@ class _AgreementsScreenState extends ConsumerState<AgreementsScreen> {
       body: HomiziFrame(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
-          children: [
+          children: homiziStaggered([
             Text(
               homiziText(
                 context,
@@ -312,7 +314,7 @@ class _AgreementsScreenState extends ConsumerState<AgreementsScreen> {
                 ),
               ),
             ],
-          ],
+          ]),
         ),
       ),
     );

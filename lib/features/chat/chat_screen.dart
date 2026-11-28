@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:homizi/core/config/app_config_provider.dart';
 import 'package:homizi/core/l10n/translate.dart';
+import 'package:homizi/core/motion/homizi_app_bar.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/routing/route_paths.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/core/widgets/homizi_back.dart';
@@ -278,7 +280,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     return MinTouchScope(
       child: Scaffold(
         backgroundColor: HomiziColors.white,
-        appBar: AppBar(
+        appBar: HomiziAppBar(
           automaticallyImplyLeading: false,
           leading: const HomiziBackButton(),
           toolbarHeight: safeTitle != null || _trust.anyIdentity
@@ -371,7 +373,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                         key: const Key('chat-log'),
                         controller: _scroll,
                         padding: const EdgeInsets.all(16),
-                        children: [
+                        children: homiziStaggered([
                           _VisitPanel(
                             visits: _thread.visits,
                             busy: _busy,
@@ -389,7 +391,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                             )
                           else
                             ..._bubbles(context),
-                        ],
+                        ]),
                       ),
                     ),
                     Padding(

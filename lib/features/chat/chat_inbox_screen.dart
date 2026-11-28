@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:homizi/core/ids/uuid_id.dart';
 import 'package:homizi/core/l10n/translate.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/routing/route_paths.dart';
 import 'package:homizi/core/supabase/missing_relation.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
@@ -274,7 +275,7 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
     return ListView(
       key: const Key('chat-inbox-list'),
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-      children: [
+      children: homiziStaggered([
         SplitSection(
           sectionKey: const Key('chat-section-roommates'),
           icon: Icons.groups_outlined,
@@ -299,7 +300,7 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
               : 'No flat chats yet. Message an owner, broker, or PG from their listing.',
           children: [for (final row in flats) _thread(context, row, now)],
         ),
-      ],
+      ]),
     );
   }
 

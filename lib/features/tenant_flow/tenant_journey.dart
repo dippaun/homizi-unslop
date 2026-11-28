@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:homizi/core/l10n/translate.dart';
 import 'package:homizi/core/matching/match_bands.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/core/widgets/listing_widgets.dart';
 import 'package:homizi/features/matching/domain/intelligent_match.dart';
@@ -290,7 +291,7 @@ class _TenantBrowsePageState extends State<TenantBrowsePage> {
                 : ListView(
                     key: const Key('tenant-browse-list'),
                     padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-                    children: [
+                    children: homiziStaggered([
                       for (final pick in shown) ...[
                         _BrowseCard(
                           pick: pick,
@@ -301,7 +302,7 @@ class _TenantBrowsePageState extends State<TenantBrowsePage> {
                         ),
                         const SizedBox(height: 12),
                       ],
-                    ],
+                    ]),
                   ),
           ),
         ],
@@ -468,7 +469,7 @@ class _TenantDetailPageState extends State<TenantDetailPage> {
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-        children: [
+        children: homiziStaggered([
           ClipRRect(
             borderRadius: BorderRadius.circular(18),
             child: SizedBox(
@@ -593,7 +594,7 @@ class _TenantDetailPageState extends State<TenantDetailPage> {
               ),
             ),
           ],
-        ],
+        ]),
       ),
     );
   }
@@ -688,7 +689,7 @@ class TenantMatchPage extends StatelessWidget {
       stepLabel: '5',
       body: ListView(
         padding: const EdgeInsets.fromLTRB(24, 12, 24, 32),
-        children: [
+        children: homiziStaggered([
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -751,7 +752,7 @@ class TenantMatchPage extends StatelessWidget {
             onPressed: onVisit,
             child: Text(homiziText(context, 'Book a Visit')),
           ),
-        ],
+        ]),
       ),
     );
   }
@@ -869,7 +870,7 @@ class _TenantChatPageState extends State<TenantChatPage> {
             child: ListView(
               key: const Key('tenant-chat-list'),
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              children: [
+              children: homiziStaggered([
                 for (final message in widget.messages)
                   Align(
                     alignment: message.fromSelf
@@ -894,7 +895,7 @@ class _TenantChatPageState extends State<TenantChatPage> {
                       ),
                     ),
                   ),
-              ],
+              ]),
             ),
           ),
           Padding(
@@ -984,7 +985,7 @@ class TenantContactPage extends StatelessWidget {
       ),
       body: ListView(
         padding: const EdgeInsets.all(20),
-        children: [
+        children: homiziStaggered([
           Text(
             homiziText(context, pick.personName),
             style: const TextStyle(
@@ -1015,7 +1016,7 @@ class TenantContactPage extends StatelessWidget {
               height: 1.35,
             ),
           ),
-        ],
+        ]),
       ),
     );
   }
@@ -1045,7 +1046,7 @@ class TenantDocsPage extends StatelessWidget {
       ),
       body: ListView(
         padding: const EdgeInsets.all(20),
-        children: [
+        children: homiziStaggered([
           const Icon(Icons.folder_outlined, size: 48, color: HomiziColors.ink),
           const SizedBox(height: 12),
           Text(
@@ -1061,7 +1062,7 @@ class TenantDocsPage extends StatelessWidget {
               height: 1.35,
             ),
           ),
-        ],
+        ]),
       ),
     );
   }
@@ -1087,7 +1088,7 @@ class TenantVisitPage extends StatelessWidget {
       title: 'Book a Visit',
       body: ListView(
         padding: const EdgeInsets.all(20),
-        children: [
+        children: homiziStaggered([
           Text(
             homiziText(context, pick.title),
             style: const TextStyle(
@@ -1118,7 +1119,7 @@ class TenantVisitPage extends StatelessWidget {
                 child: Text(homiziText(context, slot)),
               ),
             ),
-        ],
+        ]),
       ),
     );
   }
@@ -1144,7 +1145,7 @@ class TenantBookedPage extends StatelessWidget {
       title: 'Visit booked',
       body: ListView(
         padding: const EdgeInsets.all(24),
-        children: [
+        children: homiziStaggered([
           const Icon(
             Icons.event_available,
             size: 64,
@@ -1190,7 +1191,7 @@ class TenantBookedPage extends StatelessWidget {
               height: 1.35,
             ),
           ),
-        ],
+        ]),
       ),
     );
   }

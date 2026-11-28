@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/ui/kit/kit.dart';
 
 /// Full-screen editor for one profile section.
@@ -54,13 +55,13 @@ class _ProfileSectionPageState extends State<ProfileSectionPage> {
       onPrimary: () => Navigator.of(context).pop(true),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
-        children: [
+        children: homiziStaggered([
           FormSection(
             title: widget.title,
             icon: RealLifeIcons.person,
             child: widget.child,
           ),
-        ],
+        ]),
       ),
     );
   }

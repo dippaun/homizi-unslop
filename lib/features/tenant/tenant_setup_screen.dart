@@ -7,6 +7,8 @@ import 'package:homizi/core/format/inr.dart';
 import 'package:homizi/core/format/ordered_range.dart';
 import 'package:homizi/core/l10n/translate.dart';
 import 'package:homizi/core/location/city_locality_field.dart';
+import 'package:homizi/core/motion/homizi_app_bar.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/routing/route_paths.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/core/widgets/homizi_back.dart';
@@ -185,7 +187,7 @@ class _TenantSetupScreenState extends ConsumerState<TenantSetupScreen> {
       return Scaffold(
         key: const Key('tenant-setup-screen'),
         backgroundColor: HomiziColors.white,
-        appBar: AppBar(
+        appBar: HomiziAppBar(
           automaticallyImplyLeading: false,
           leading: const HomiziBackButton(),
           title: Text(homiziText(context, 'Tenant profile')),
@@ -201,7 +203,7 @@ class _TenantSetupScreenState extends ConsumerState<TenantSetupScreen> {
     return Scaffold(
       key: const Key('tenant-setup-screen'),
       backgroundColor: HomiziColors.white,
-      appBar: AppBar(
+      appBar: HomiziAppBar(
         automaticallyImplyLeading: false,
         leading: HomiziBackButton(
           key: const Key('tenant-setup-skip'),
@@ -219,7 +221,7 @@ class _TenantSetupScreenState extends ConsumerState<TenantSetupScreen> {
           : _savedProfile && !_editing
           ? ListView(
               padding: const EdgeInsets.fromLTRB(8, 8, 8, 24),
-              children: [
+              children: homiziStaggered([
                 SavedSummaryCard(
                   title: 'Preferences saved',
                   fields: [
@@ -238,7 +240,7 @@ class _TenantSetupScreenState extends ConsumerState<TenantSetupScreen> {
                   ],
                   onEdit: () => setState(() => _editing = true),
                 ),
-              ],
+              ]),
             )
           : Column(
               children: [
@@ -247,7 +249,7 @@ class _TenantSetupScreenState extends ConsumerState<TenantSetupScreen> {
                     variant: PageBackgroundVariant.skyline,
                     child: ListView(
                       padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
-                      children: [
+                      children: homiziStaggered([
                         Text(
                           homiziText(context, 'Tell hosts who you are'),
                           style: Theme.of(context).textTheme.headlineSmall,
@@ -388,7 +390,7 @@ class _TenantSetupScreenState extends ConsumerState<TenantSetupScreen> {
                             ),
                           ),
                         ),
-                      ],
+                      ]),
                     ),
                   ),
                 ),

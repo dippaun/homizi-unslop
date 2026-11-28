@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:homizi/core/config/app_config.dart';
 import 'package:homizi/core/config/app_config_provider.dart';
 import 'package:homizi/core/l10n/translate.dart';
+import 'package:homizi/core/motion/homizi_app_bar.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/core/widgets/homizi_back.dart';
 import 'package:homizi/core/widgets/saved_summary.dart';
@@ -270,7 +272,7 @@ class _ContactOtpScreenState extends ConsumerState<ContactOtpScreen> {
             );
       return Scaffold(
         backgroundColor: HomiziColors.white,
-        appBar: AppBar(
+        appBar: HomiziAppBar(
           automaticallyImplyLeading: false,
           backgroundColor: HomiziColors.white,
           leading: const HomiziBackButton(),
@@ -302,7 +304,7 @@ class _ContactOtpScreenState extends ConsumerState<ContactOtpScreen> {
       return MinTouchScope(
         child: Scaffold(
           backgroundColor: HomiziColors.white,
-          appBar: AppBar(
+          appBar: HomiziAppBar(
             backgroundColor: HomiziColors.white,
             surfaceTintColor: HomiziColors.white,
             automaticallyImplyLeading: false,
@@ -339,7 +341,7 @@ class _ContactOtpScreenState extends ConsumerState<ContactOtpScreen> {
     return MinTouchScope(
       child: Scaffold(
         backgroundColor: HomiziColors.white,
-        appBar: AppBar(
+        appBar: HomiziAppBar(
           backgroundColor: HomiziColors.white,
           surfaceTintColor: HomiziColors.white,
           automaticallyImplyLeading: false,
@@ -359,7 +361,7 @@ class _ContactOtpScreenState extends ConsumerState<ContactOtpScreen> {
                 children: [
                   ListView(
                     padding: const EdgeInsets.all(HomiziSpace.lg),
-                    children: [
+                    children: homiziStaggered([
                       if (_codeSent) ...[
                         OtpHeader(
                           title: _email
@@ -609,7 +611,7 @@ class _ContactOtpScreenState extends ConsumerState<ContactOtpScreen> {
                           ),
                         ),
                       ],
-                    ],
+                    ]),
                   ),
                   if (_verifying)
                     const Positioned.fill(child: OtpVerifyingVeil()),

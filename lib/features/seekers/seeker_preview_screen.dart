@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:homizi/core/format/inr.dart';
 import 'package:homizi/core/l10n/translate.dart';
+import 'package:homizi/core/motion/homizi_app_bar.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/routing/route_paths.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/core/widgets/homizi_back.dart';
@@ -71,7 +73,7 @@ class _SeekerPreviewScreenState extends ConsumerState<SeekerPreviewScreen> {
     return Scaffold(
       key: const Key('seeker-preview'),
       backgroundColor: HomiziColors.soft,
-      appBar: AppBar(
+      appBar: HomiziAppBar(
         automaticallyImplyLeading: false,
         backgroundColor: HomiziColors.white,
         foregroundColor: HomiziColors.ink,
@@ -107,7 +109,7 @@ class _SeekerPreviewScreenState extends ConsumerState<SeekerPreviewScreen> {
                 constraints: const BoxConstraints(maxWidth: 560),
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-                  children: [
+                  children: homiziStaggered([
                     _Header(args: args),
                     if (priorityMatch != null) ...[
                       const SizedBox(height: 12),
@@ -125,16 +127,21 @@ class _SeekerPreviewScreenState extends ConsumerState<SeekerPreviewScreen> {
                       onChanged: (value) => setState(() => _tab = value),
                     ),
                     const SizedBox(height: 12),
-                    switch (_tab) {
-                      0 => _RequirementBody(args: args),
-                      1 => _AboutBody(profile: args.profile),
-                      2 => _CompatibilityBody(args: args),
-                      _ => _ChatBody(
-                        profile: args.profile,
-                        onOpen: () => _message(args),
+                    HomiziStateSwitcher(
+                      child: KeyedSubtree(
+                        key: ValueKey(_tab),
+                        child: switch (_tab) {
+                          0 => _RequirementBody(args: args),
+                          1 => _AboutBody(profile: args.profile),
+                          2 => _CompatibilityBody(args: args),
+                          _ => _ChatBody(
+                            profile: args.profile,
+                            onOpen: () => _message(args),
+                          ),
+                        },
                       ),
-                    },
-                  ],
+                    ),
+                  ]),
                 ),
               ),
             ),
@@ -223,7 +230,7 @@ class _MissingSeeker extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: HomiziColors.white,
-      appBar: AppBar(
+      appBar: HomiziAppBar(
         automaticallyImplyLeading: false,
         leading: const HomiziBackButton(),
         title: Text(homiziText(context, 'Seeker')),

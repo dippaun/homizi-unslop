@@ -4,6 +4,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:homizi/core/config/app_config.dart';
 import 'package:homizi/core/format/inr.dart';
 import 'package:homizi/core/l10n/translate.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/features/discovery/domain/listing.dart';
 import 'package:homizi/features/maps/domain/geo.dart';
@@ -86,7 +87,7 @@ class _ExploreMapViewState extends State<ExploreMapView> {
         return SafeArea(
           child: ListView(
             shrinkWrap: true,
-            children: [
+            children: homiziStaggered([
               for (final pin in group.pins)
                 ListTile(
                   title: Text(homiziText(context, pin.title)),
@@ -96,7 +97,7 @@ class _ExploreMapViewState extends State<ExploreMapView> {
                     widget.onOpenListing(pin.listingId);
                   },
                 ),
-            ],
+            ]),
           ),
         );
       },

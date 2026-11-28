@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:homizi/core/l10n/translate.dart';
 import 'package:homizi/core/location/city_locality_field.dart';
+import 'package:homizi/core/motion/homizi_app_bar.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/routing/route_paths.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/core/widgets/homizi_back.dart';
@@ -83,7 +85,7 @@ class _FlowRequirementsScreenState
     return Scaffold(
       key: const Key('flow-requirements-screen'),
       backgroundColor: HomiziColors.white,
-      appBar: AppBar(
+      appBar: HomiziAppBar(
         automaticallyImplyLeading: false,
         leading: const HomiziBackButton(),
         title: Text(homiziText(context, 'Requirements')),
@@ -93,7 +95,7 @@ class _FlowRequirementsScreenState
         maxWidth: 480,
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
-          children: [
+          children: homiziStaggered([
             Text(
               homiziText(
                 context,
@@ -238,7 +240,7 @@ class _FlowRequirementsScreenState
               onPressed: _save,
               child: Text(homiziText(context, 'See matches')),
             ),
-          ],
+          ]),
         ),
       ),
     );

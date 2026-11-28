@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:homizi/core/l10n/translate.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 
 /// One ranked row: P-badge, icon, title, value, Must have / Flexible chip
@@ -32,76 +33,78 @@ class PriorityRankRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
-      child: Material(
-        color: HomiziColors.white,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-          side: const BorderSide(color: HomiziColors.line),
-        ),
-        child: InkWell(
-          key: Key('priority-row-$wire'),
-          borderRadius: BorderRadius.circular(14),
-          onTap: onEdit,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(10, 10, 2, 10),
-            child: Row(
-              children: [
-                PriorityBadge(
-                  rank: index + 1,
-                  badgeKey: Key('priority-rank-$wire'),
-                ),
-                const SizedBox(width: 10),
-                Icon(icon, color: HomiziColors.logoOrange, size: 22),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        homiziText(context, title),
-                        style: const TextStyle(
-                          color: HomiziColors.ink,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      Text(
-                        homiziText(context, value),
-                        key: Key('priority-value-$wire'),
-                        style: const TextStyle(
-                          color: HomiziColors.inkSoft,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      if (note != null)
+      child: HomiziPressScale(
+        child: Material(
+          color: HomiziColors.white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+            side: const BorderSide(color: HomiziColors.line),
+          ),
+          child: InkWell(
+            key: Key('priority-row-$wire'),
+            borderRadius: BorderRadius.circular(14),
+            onTap: onEdit,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(10, 10, 2, 10),
+              child: Row(
+                children: [
+                  PriorityBadge(
+                    rank: index + 1,
+                    badgeKey: Key('priority-rank-$wire'),
+                  ),
+                  const SizedBox(width: 10),
+                  Icon(icon, color: HomiziColors.logoOrange, size: 22),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
                         Text(
-                          homiziText(context, note!),
+                          homiziText(context, title),
                           style: const TextStyle(
-                            color: HomiziColors.muted,
-                            fontSize: 11,
+                            color: HomiziColors.ink,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 6),
-                PriorityTypeChip(
-                  chipKey: Key('priority-type-$wire'),
-                  mustHave: mustHave,
-                  onTap: onToggleType,
-                ),
-                ReorderableDragStartListener(
-                  index: index,
-                  child: Padding(
-                    padding: const EdgeInsets.all(8),
-                    child: Icon(
-                      Icons.drag_handle,
-                      key: Key('priority-handle-$wire'),
-                      color: HomiziColors.muted,
+                        Text(
+                          homiziText(context, value),
+                          key: Key('priority-value-$wire'),
+                          style: const TextStyle(
+                            color: HomiziColors.inkSoft,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        if (note != null)
+                          Text(
+                            homiziText(context, note!),
+                            style: const TextStyle(
+                              color: HomiziColors.muted,
+                              fontSize: 11,
+                            ),
+                          ),
+                      ],
                     ),
                   ),
-                ),
-              ],
+                  const SizedBox(width: 6),
+                  PriorityTypeChip(
+                    chipKey: Key('priority-type-$wire'),
+                    mustHave: mustHave,
+                    onTap: onToggleType,
+                  ),
+                  ReorderableDragStartListener(
+                    index: index,
+                    child: Padding(
+                      padding: const EdgeInsets.all(8),
+                      child: Icon(
+                        Icons.drag_handle,
+                        key: Key('priority-handle-$wire'),
+                        color: HomiziColors.muted,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -160,21 +163,23 @@ class PriorityTypeChip extends StatelessWidget {
     return Semantics(
       button: onTap != null,
       label: homiziText(context, '$label. Tap to change.'),
-      child: Material(
-        color: mustHave ? HomiziColors.errorWash : HomiziColors.successWash,
-        borderRadius: BorderRadius.circular(10),
-        child: InkWell(
-          key: chipKey,
+      child: HomiziPressScale(
+        child: Material(
+          color: mustHave ? HomiziColors.errorWash : HomiziColors.successWash,
           borderRadius: BorderRadius.circular(10),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-            child: Text(
-              homiziText(context, label),
-              style: TextStyle(
-                color: mustHave ? HomiziColors.error : HomiziColors.success,
-                fontWeight: FontWeight.w700,
-                fontSize: 11,
+          child: InkWell(
+            key: chipKey,
+            borderRadius: BorderRadius.circular(10),
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+              child: Text(
+                homiziText(context, label),
+                style: TextStyle(
+                  color: mustHave ? HomiziColors.error : HomiziColors.success,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 11,
+                ),
               ),
             ),
           ),

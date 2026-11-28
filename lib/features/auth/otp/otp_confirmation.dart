@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:homizi/core/l10n/translate.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/features/auth/otp/otp_visuals.dart';
 
@@ -35,7 +36,7 @@ class OtpConfirmation extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
+              children: homiziStaggered([
                 const Center(child: OtpVerifiedBadge()),
                 const SizedBox(height: HomiziSpace.lg),
                 Text(
@@ -79,7 +80,7 @@ class OtpConfirmation extends StatelessWidget {
                     child: Text(homiziText(context, 'Continue')),
                   ),
                 ),
-              ],
+              ]),
             ),
           ),
         );

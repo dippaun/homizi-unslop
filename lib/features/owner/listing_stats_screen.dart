@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:homizi/core/l10n/translate.dart';
+import 'package:homizi/core/motion/homizi_app_bar.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/core/widgets/homizi_back.dart';
 import 'package:homizi/features/owner/listing_stats_chart.dart';
@@ -32,7 +34,7 @@ class _ListingStatsScreenState extends ConsumerState<ListingStatsScreen> {
     return Scaffold(
       key: const Key('listing-stats-screen'),
       backgroundColor: HomiziColors.white,
-      appBar: AppBar(
+      appBar: HomiziAppBar(
         automaticallyImplyLeading: false,
         leading: const HomiziBackButton(),
         title: Text(homiziText(context, 'Listing performance')),
@@ -68,7 +70,7 @@ class _ListingStatsScreenState extends ConsumerState<ListingStatsScreen> {
           final window = trailingDays(data.days, _days);
           return ListView(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
-            children: [
+            children: homiziStaggered([
               Text(
                 homiziText(
                   context,
@@ -103,7 +105,7 @@ class _ListingStatsScreenState extends ConsumerState<ListingStatsScreen> {
               _StatTile(label: '${data.saves} saves'),
               _StatTile(label: '${data.interests} interests'),
               _StatTile(label: '${data.visitRequests} visit requests'),
-            ],
+            ]),
           );
         },
       ),

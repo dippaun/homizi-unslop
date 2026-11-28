@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:homizi/core/l10n/translate.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/features/host/host_onboarding.dart';
 import 'package:homizi/features/host/listing_identity_step.dart';
@@ -1091,49 +1092,51 @@ class _RoleTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: selected ? tone.$3 : HomiziColors.white,
-      borderRadius: BorderRadius.circular(20),
-      child: InkWell(
-        key: Key('host-role-${role.wire}'),
+    return HomiziPressScale(
+      child: Material(
+        color: selected ? tone.$3 : HomiziColors.white,
         borderRadius: BorderRadius.circular(20),
-        onTap: onTap,
-        child: Ink(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: selected ? tone.$2 : HomiziColors.line,
-              width: selected ? 2 : 1,
+        child: InkWell(
+          key: Key('host-role-${role.wire}'),
+          borderRadius: BorderRadius.circular(20),
+          onTap: onTap,
+          child: Ink(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                color: selected ? tone.$2 : HomiziColors.line,
+                width: selected ? 2 : 1,
+              ),
             ),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(tone.$1, color: tone.$2, size: 28),
-                const SizedBox(height: 8),
-                Text(
-                  homiziText(context, role.title),
-                  style: const TextStyle(
-                    fontFamily: 'PlusJakartaSans',
-                    fontWeight: FontWeight.w800,
-                    color: HomiziColors.ink,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Expanded(
-                  child: Text(
-                    homiziText(context, hostRoleDetails[role] ?? ''),
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(tone.$1, color: tone.$2, size: 28),
+                  const SizedBox(height: 8),
+                  Text(
+                    homiziText(context, role.title),
                     style: const TextStyle(
-                      fontFamily: 'Inter',
-                      fontSize: 12,
-                      color: HomiziColors.inkSoft,
-                      height: 1.3,
+                      fontFamily: 'PlusJakartaSans',
+                      fontWeight: FontWeight.w800,
+                      color: HomiziColors.ink,
                     ),
                   ),
-                ),
-              ],
+                  const SizedBox(height: 4),
+                  Expanded(
+                    child: Text(
+                      homiziText(context, hostRoleDetails[role] ?? ''),
+                      style: const TextStyle(
+                        fontFamily: 'Inter',
+                        fontSize: 12,
+                        color: HomiziColors.inkSoft,
+                        height: 1.3,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

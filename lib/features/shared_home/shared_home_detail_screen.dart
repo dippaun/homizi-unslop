@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:homizi/core/format/inr.dart';
 import 'package:homizi/core/l10n/translate.dart';
+import 'package:homizi/core/motion/homizi_app_bar.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/routing/route_paths.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/core/widgets/homizi_back.dart';
@@ -27,7 +29,7 @@ class SharedHomeDetailScreen extends ConsumerWidget {
     return Scaffold(
       key: const Key('shared-detail-screen'),
       backgroundColor: HomiziColors.surface,
-      appBar: AppBar(
+      appBar: HomiziAppBar(
         automaticallyImplyLeading: false,
         leading: const HomiziBackButton(),
         title: Text(homiziText(context, 'Home & housemate details')),
@@ -74,7 +76,7 @@ class _Body extends ConsumerWidget {
     return ListView(
       key: const Key('shared-detail-list'),
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
-      children: [
+      children: homiziStaggered([
         ShHomePhoto(
           asset: home.listing.photoAssets.isEmpty
               ? null
@@ -187,7 +189,7 @@ class _Body extends ConsumerWidget {
             label: Text(homiziText(context, 'View full listing')),
           ),
         ],
-      ],
+      ]),
     );
   }
 }

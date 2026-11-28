@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:homizi/core/config/app_config_provider.dart';
 import 'package:homizi/core/format/inr.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/routing/route_paths.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/core/widgets/compartment_bar.dart';
@@ -195,7 +196,7 @@ class _LikedPane extends ConsumerWidget {
     return ListView(
       key: const Key('tenant-liked-list'),
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-      children: [
+      children: homiziStaggered([
         SplitSection(
           sectionKey: const Key('likes-section-roommates'),
           icon: Icons.groups_outlined,
@@ -247,7 +248,7 @@ class _LikedPane extends ConsumerWidget {
               ),
           ],
         ),
-      ],
+      ]),
     );
   }
 }
@@ -280,7 +281,7 @@ class _MatchesPane extends ConsumerWidget {
     return ListView(
       key: const Key('tenant-match-list'),
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-      children: [
+      children: homiziStaggered([
         SplitSection(
           sectionKey: const Key('match-section-roommates'),
           icon: Icons.groups_outlined,
@@ -346,7 +347,7 @@ class _MatchesPane extends ConsumerWidget {
               ),
           ],
         ),
-      ],
+      ]),
     );
   }
 }

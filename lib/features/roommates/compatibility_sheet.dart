@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:homizi/core/l10n/translate.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/features/roommates/domain/roommate_seeker.dart';
 import 'package:homizi/features/roommates/domain/roommate_traits.dart';
@@ -24,7 +25,7 @@ class RoommateBreakdownSheet extends StatelessWidget {
         height: height,
         child: ListView(
           padding: const EdgeInsets.fromLTRB(24, 12, 24, 28),
-          children: [
+          children: homiziStaggered([
             Center(
               child: Container(
                 width: 36,
@@ -76,7 +77,7 @@ class RoommateBreakdownSheet extends StatelessWidget {
                   ),
                 ),
             ],
-          ],
+          ]),
         ),
       ),
     );

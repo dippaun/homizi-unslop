@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:homizi/core/l10n/translate.dart';
 import 'package:homizi/core/media/photo_source.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/core/widgets/listing_widgets.dart';
 import 'package:homizi/features/search_flow/flow_score.dart';
@@ -729,23 +730,25 @@ class _Action extends StatelessWidget {
             ),
           ],
         ),
-        child: Material(
-          color: fill,
-          shape: action.label == null
-              ? const CircleBorder()
-              : const StadiumBorder(),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            key: action.actionKey,
-            onTap: action.onPressed,
-            customBorder: action.label == null
+        child: HomiziPressScale(
+          child: Material(
+            color: fill,
+            shape: action.label == null
                 ? const CircleBorder()
                 : const StadiumBorder(),
-            child: Semantics(
-              button: true,
-              enabled: enabled,
-              label: label,
-              child: face,
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              key: action.actionKey,
+              onTap: action.onPressed,
+              customBorder: action.label == null
+                  ? const CircleBorder()
+                  : const StadiumBorder(),
+              child: Semantics(
+                button: true,
+                enabled: enabled,
+                label: label,
+                child: face,
+              ),
             ),
           ),
         ),

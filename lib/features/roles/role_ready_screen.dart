@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/routing/route_paths.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/features/personalize/personalization.dart';
@@ -43,7 +44,7 @@ class RoleReadyScreen extends ConsumerWidget {
       title: "You're all set",
       body: ListView(
         padding: const EdgeInsets.fromLTRB(24, 28, 24, 32),
-        children: [
+        children: homiziStaggered([
           const Icon(Icons.check_circle, color: HomiziColors.success, size: 56),
           const SizedBox(height: 16),
           const Text(
@@ -78,7 +79,7 @@ class RoleReadyScreen extends ConsumerWidget {
               ),
             ),
           ],
-        ],
+        ]),
       ),
     );
   }

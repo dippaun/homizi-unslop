@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:homizi/core/l10n/translate.dart';
 import 'package:homizi/core/media/photo_source.dart';
+import 'package:homizi/core/motion/homizi_app_bar.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/core/widgets/listing_widgets.dart';
 import 'package:homizi/features/roommates/finder/finder_models.dart';
@@ -52,125 +54,127 @@ class RoommateMatchRow extends StatelessWidget {
           ),
         ),
       ),
-      child: Material(
-        color: HomiziColors.white,
-        child: InkWell(
-          onTap: onOpen,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(8, 8, 4, 8),
-            child: Row(
-              children: [
-                PersonPhoto(
-                  name: person.name,
-                  photoRef: personPortrait(
-                    personId: person.id,
-                    photoRef: person.seeker.photoRef,
-                    gallery: person.gallery,
+      child: HomiziPressScale(
+        child: Material(
+          color: HomiziColors.white,
+          child: InkWell(
+            onTap: onOpen,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(8, 8, 4, 8),
+              child: Row(
+                children: [
+                  PersonPhoto(
+                    name: person.name,
+                    photoRef: personPortrait(
+                      personId: person.id,
+                      photoRef: person.seeker.photoRef,
+                      gallery: person.gallery,
+                    ),
+                    diameter: 44,
                   ),
-                  diameter: 44,
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        homiziText(context, title),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontFamily: 'PlusJakartaSans',
-                          color: HomiziColors.ink,
-                          fontWeight: FontWeight.w800,
-                          fontSize: 15,
-                        ),
-                      ),
-                      if (subtitle.isNotEmpty)
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
                         Text(
-                          homiziText(context, subtitle),
+                          homiziText(context, title),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                            color: HomiziColors.inkSoft,
-                            fontSize: 12,
+                            fontFamily: 'PlusJakartaSans',
+                            color: HomiziColors.ink,
+                            fontWeight: FontWeight.w800,
+                            fontSize: 15,
                           ),
                         ),
-                      const SizedBox(height: 4),
-                      Row(
-                        children: [
-                          _MiniAction(
-                            buttonKey: Key(
-                              'roommate-suggestion-interested-${person.id}',
-                            ),
-                            label: 'Interested',
-                            onPressed: onInterested,
-                          ),
-                          if (onMessage != null) ...[
-                            const SizedBox(width: 6),
-                            _MiniAction(
-                              buttonKey: Key(
-                                'roommate-suggestion-message-${person.id}',
-                              ),
-                              label: 'Message',
-                              onPressed: onMessage!,
-                            ),
-                          ],
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 8),
-                SizedBox(
-                  width: 92,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      if (percent != null)
-                        Container(
-                          key: Key('roommate-suggestion-score-${person.id}'),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: HomiziColors.successWash,
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: Text(
-                            '$percent%',
+                        if (subtitle.isNotEmpty)
+                          Text(
+                            homiziText(context, subtitle),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                              color: HomiziColors.success,
-                              fontWeight: FontWeight.w800,
+                              color: HomiziColors.inkSoft,
                               fontSize: 12,
                             ),
                           ),
-                        )
-                      else
-                        const SizedBox(height: 18),
-                      const SizedBox(height: 6),
-                      SizedBox(
-                        height: 18,
-                        child: Align(
-                          alignment: Alignment.centerRight,
-                          child: RoommateQualityIcons(person: person),
+                        const SizedBox(height: 4),
+                        Row(
+                          children: [
+                            _MiniAction(
+                              buttonKey: Key(
+                                'roommate-suggestion-interested-${person.id}',
+                              ),
+                              label: 'Interested',
+                              onPressed: onInterested,
+                            ),
+                            if (onMessage != null) ...[
+                              const SizedBox(width: 6),
+                              _MiniAction(
+                                buttonKey: Key(
+                                  'roommate-suggestion-message-${person.id}',
+                                ),
+                                label: 'Message',
+                                onPressed: onMessage!,
+                              ),
+                            ],
+                          ],
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-                IconButton(
-                  key: Key('roommate-dismiss-${person.id}'),
-                  tooltip: homiziText(context, 'Hide'),
-                  visualDensity: VisualDensity.compact,
-                  onPressed: onDismiss,
-                  icon: const Icon(
-                    Icons.close,
-                    size: 18,
-                    color: HomiziColors.ink,
+                  const SizedBox(width: 8),
+                  SizedBox(
+                    width: 92,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        if (percent != null)
+                          Container(
+                            key: Key('roommate-suggestion-score-${person.id}'),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: HomiziColors.successWash,
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Text(
+                              '$percent%',
+                              style: const TextStyle(
+                                color: HomiziColors.success,
+                                fontWeight: FontWeight.w800,
+                                fontSize: 12,
+                              ),
+                            ),
+                          )
+                        else
+                          const SizedBox(height: 18),
+                        const SizedBox(height: 6),
+                        SizedBox(
+                          height: 18,
+                          child: Align(
+                            alignment: Alignment.centerRight,
+                            child: RoommateQualityIcons(person: person),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                  IconButton(
+                    key: Key('roommate-dismiss-${person.id}'),
+                    tooltip: homiziText(context, 'Hide'),
+                    visualDensity: VisualDensity.compact,
+                    onPressed: onDismiss,
+                    icon: const Icon(
+                      Icons.close,
+                      size: 18,
+                      color: HomiziColors.ink,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -333,7 +337,9 @@ class _RoommateMatchesPageState extends State<RoommateMatchesPage> {
     return Scaffold(
       key: const Key('roommate-matches-page'),
       backgroundColor: HomiziColors.white,
-      appBar: AppBar(title: Text(homiziText(context, 'Matched roommates'))),
+      appBar: HomiziAppBar(
+        title: Text(homiziText(context, 'Matched roommates')),
+      ),
       body: ListView.separated(
         padding: const EdgeInsets.fromLTRB(8, 8, 8, 24),
         itemCount: _people.length,

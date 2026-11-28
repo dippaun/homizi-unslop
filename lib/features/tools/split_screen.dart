@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:homizi/core/format/inr.dart';
 import 'package:homizi/core/ids/local_id.dart';
 import 'package:homizi/core/l10n/translate.dart';
+import 'package:homizi/core/motion/homizi_app_bar.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/core/widgets/homizi_back.dart';
 import 'package:homizi/features/payments/domain/payment_rules.dart';
@@ -376,7 +378,7 @@ class _SplitScreenState extends ConsumerState<SplitScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: HomiziColors.white,
-      appBar: AppBar(
+      appBar: HomiziAppBar(
         automaticallyImplyLeading: false,
         leading: HomiziBackButton(onPressed: _back),
         title: Text(homiziText(context, 'Rent split')),
@@ -391,7 +393,7 @@ class _SplitScreenState extends ConsumerState<SplitScreen> {
                 child: ListView(
                   key: Key('split-step-${_step.name}'),
                   padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
-                  children: [
+                  children: homiziStaggered([
                     if (_step != SplitStep.done) _Steps(step: _step),
                     ...switch (_step) {
                       SplitStep.setup => _setup(context),
@@ -411,7 +413,7 @@ class _SplitScreenState extends ConsumerState<SplitScreen> {
                         ),
                       ),
                     ],
-                  ],
+                  ]),
                 ),
               ),
             ),
@@ -1150,44 +1152,46 @@ class _GradientButton extends StatelessWidget {
           ),
           borderRadius: BorderRadius.circular(16),
         ),
-        child: Material(
-          type: MaterialType.transparency,
-          child: InkWell(
-            key: buttonKey,
-            borderRadius: BorderRadius.circular(16),
-            onTap: onPressed,
-            child: SizedBox(
-              height: 52,
-              child: Center(
-                child: busy
-                    ? const SizedBox(
-                        width: 22,
-                        height: 22,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2.5,
-                          color: HomiziColors.white,
-                        ),
-                      )
-                    : Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (icon != null) ...[
-                            Icon(icon, color: HomiziColors.white, size: 20),
-                            const SizedBox(width: 8),
-                          ],
-                          Flexible(
-                            child: Text(
-                              homiziText(context, label),
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: HomiziColors.white,
-                                fontWeight: FontWeight.w700,
-                                fontSize: 16,
+        child: HomiziPressScale(
+          child: Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              key: buttonKey,
+              borderRadius: BorderRadius.circular(16),
+              onTap: onPressed,
+              child: SizedBox(
+                height: 52,
+                child: Center(
+                  child: busy
+                      ? const SizedBox(
+                          width: 22,
+                          height: 22,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2.5,
+                            color: HomiziColors.white,
+                          ),
+                        )
+                      : Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (icon != null) ...[
+                              Icon(icon, color: HomiziColors.white, size: 20),
+                              const SizedBox(width: 8),
+                            ],
+                            Flexible(
+                              child: Text(
+                                homiziText(context, label),
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: HomiziColors.white,
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 16,
+                                ),
                               ),
                             ),
-                          ),
-                        ],
-                      ),
+                          ],
+                        ),
+                ),
               ),
             ),
           ),
@@ -1359,7 +1363,7 @@ class _RoomSheetState extends State<_RoomSheet> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+          children: homiziStaggered([
             Text(
               homiziText(context, widget.title),
               style: text.titleLarge?.copyWith(fontWeight: FontWeight.w700),
@@ -1435,7 +1439,7 @@ class _RoomSheetState extends State<_RoomSheet> {
                 );
               },
             ),
-          ],
+          ]),
         ),
       ),
     );

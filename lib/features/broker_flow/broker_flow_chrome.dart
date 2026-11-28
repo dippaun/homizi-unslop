@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:homizi/core/brand/homizi_mark.dart';
 import 'package:homizi/core/l10n/translate.dart';
+import 'package:homizi/core/motion/homizi_app_bar.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/theme/flow_accent.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/core/widgets/homizi_back.dart';
@@ -90,7 +92,7 @@ class BrokerFlowChrome extends StatelessWidget {
         child: Scaffold(
           key: pageKey,
           backgroundColor: HomiziColors.white,
-          appBar: AppBar(
+          appBar: HomiziAppBar(
             automaticallyImplyLeading: false,
             backgroundColor: HomiziColors.white,
             surfaceTintColor: HomiziColors.white,
@@ -120,7 +122,7 @@ class BrokerFlowChrome extends StatelessWidget {
                 Expanded(
                   child: ListView(
                     padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
-                    children: [
+                    children: homiziStaggered([
                       ?stepLabel,
                       if (stepLabel != null) const SizedBox(height: 6),
                       ?headlineWidget,
@@ -137,7 +139,7 @@ class BrokerFlowChrome extends StatelessWidget {
                           children: children,
                         ),
                       ),
-                    ],
+                    ]),
                   ),
                 ),
                 if (error != null || footer != null)

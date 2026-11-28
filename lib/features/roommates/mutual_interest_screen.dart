@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:homizi/core/l10n/translate.dart';
+import 'package:homizi/core/motion/homizi_app_bar.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/routing/route_paths.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/core/widgets/homizi_back.dart';
@@ -88,7 +90,7 @@ class _MutualInterestScreenState extends ConsumerState<MutualInterestScreen> {
       child: Scaffold(
         key: const Key('flatmate-mutual-screen'),
         backgroundColor: HomiziColors.white,
-        appBar: AppBar(
+        appBar: HomiziAppBar(
           automaticallyImplyLeading: false,
           leading: const HomiziBackButton(),
           title: Text(homiziText(context, 'Mutual interest')),
@@ -121,7 +123,7 @@ class _MutualInterestScreenState extends ConsumerState<MutualInterestScreen> {
     return ListView(
       key: const Key('flatmate-mutual-list'),
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
-      children: [
+      children: homiziStaggered([
         _SplitRentPrompt(
           onTap: () => context.push(
             Uri(
@@ -156,7 +158,7 @@ class _MutualInterestScreenState extends ConsumerState<MutualInterestScreen> {
             );
           },
         ),
-      ],
+      ]),
     );
   }
 }
@@ -169,45 +171,47 @@ class _SplitRentPrompt extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: HomiziColors.accentWash,
-      borderRadius: BorderRadius.circular(18),
-      child: InkWell(
-        key: const Key('mutual-split-rent'),
+    return HomiziPressScale(
+      child: Material(
+        color: HomiziColors.accentWash,
         borderRadius: BorderRadius.circular(18),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Row(
-            children: [
-              const Icon(
-                Icons.calculate_outlined,
-                color: HomiziColors.logoOrange,
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      homiziText(context, 'Moving in together?'),
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w800,
-                        color: HomiziColors.ink,
-                      ),
-                    ),
-                    Text(
-                      homiziText(
-                        context,
-                        'Split the rent fairly by room and bathroom.',
-                      ),
-                      style: const TextStyle(color: HomiziColors.inkSoft),
-                    ),
-                  ],
+        child: InkWell(
+          key: const Key('mutual-split-rent'),
+          borderRadius: BorderRadius.circular(18),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.calculate_outlined,
+                  color: HomiziColors.logoOrange,
                 ),
-              ),
-              const Icon(Icons.chevron_right, color: HomiziColors.muted),
-            ],
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        homiziText(context, 'Moving in together?'),
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w800,
+                          color: HomiziColors.ink,
+                        ),
+                      ),
+                      Text(
+                        homiziText(
+                          context,
+                          'Split the rent fairly by room and bathroom.',
+                        ),
+                        style: const TextStyle(color: HomiziColors.inkSoft),
+                      ),
+                    ],
+                  ),
+                ),
+                const Icon(Icons.chevron_right, color: HomiziColors.muted),
+              ],
+            ),
           ),
         ),
       ),

@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:homizi/core/format/inr.dart';
 import 'package:homizi/core/l10n/translate.dart';
+import 'package:homizi/core/motion/homizi_app_bar.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/core/widgets/homizi_back.dart';
 import 'package:homizi/features/shared_home/domain/occupancy.dart';
@@ -136,7 +138,7 @@ class _OccupancySearchScreenState extends ConsumerState<OccupancySearchScreen> {
     return Scaffold(
       key: Key(_roomie ? 'roomie-search-screen' : 'occ-search-screen'),
       backgroundColor: HomiziColors.surface,
-      appBar: AppBar(
+      appBar: HomiziAppBar(
         automaticallyImplyLeading: false,
         leading: const HomiziBackButton(),
         title: Text(
@@ -151,7 +153,7 @@ class _OccupancySearchScreenState extends ConsumerState<OccupancySearchScreen> {
         child: ListView(
           key: const Key('occ-search-list'),
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
-          children: [
+          children: homiziStaggered([
             Text(
               homiziText(context, title),
               style: text.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
@@ -194,7 +196,7 @@ class _OccupancySearchScreenState extends ConsumerState<OccupancySearchScreen> {
               const SizedBox(height: 16),
             ],
             _hostCard(context),
-          ],
+          ]),
         ),
       ),
     );
@@ -571,53 +573,55 @@ class _OccupancySearchScreenState extends ConsumerState<OccupancySearchScreen> {
           for (final row in rows)
             Padding(
               padding: const EdgeInsets.only(bottom: 10),
-              child: Material(
-                color: HomiziColors.soft,
-                borderRadius: BorderRadius.circular(14),
-                child: InkWell(
-                  key: Key(row.$1),
+              child: HomiziPressScale(
+                child: Material(
+                  color: HomiziColors.soft,
                   borderRadius: BorderRadius.circular(14),
-                  onTap: () => _find(row.$6),
-                  child: Padding(
-                    padding: const EdgeInsets.all(10),
-                    child: Row(
-                      children: [
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(10),
-                          child: Image.asset(
-                            row.$2,
-                            width: 72,
-                            height: 64,
-                            fit: BoxFit.cover,
+                  child: InkWell(
+                    key: Key(row.$1),
+                    borderRadius: BorderRadius.circular(14),
+                    onTap: () => _find(row.$6),
+                    child: Padding(
+                      padding: const EdgeInsets.all(10),
+                      child: Row(
+                        children: [
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(10),
+                            child: Image.asset(
+                              row.$2,
+                              width: 72,
+                              height: 64,
+                              fit: BoxFit.cover,
+                            ),
                           ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                homiziText(context, row.$3),
-                                style: text.titleSmall?.copyWith(
-                                  fontWeight: FontWeight.w700,
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  homiziText(context, row.$3),
+                                  style: text.titleSmall?.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                  ),
                                 ),
-                              ),
-                              Text(
-                                homiziText(context, row.$4),
-                                style: text.bodySmall,
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                '→ ${homiziText(context, row.$5)}',
-                                style: text.bodySmall?.copyWith(
-                                  color: HomiziColors.brandDeepRed,
-                                  fontWeight: FontWeight.w600,
+                                Text(
+                                  homiziText(context, row.$4),
+                                  style: text.bodySmall,
                                 ),
-                              ),
-                            ],
+                                const SizedBox(height: 2),
+                                Text(
+                                  '→ ${homiziText(context, row.$5)}',
+                                  style: text.bodySmall?.copyWith(
+                                    color: HomiziColors.brandDeepRed,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -629,44 +633,49 @@ class _OccupancySearchScreenState extends ConsumerState<OccupancySearchScreen> {
   }
 
   Widget _hostCard(BuildContext context) {
-    return Material(
-      color: HomiziColors.accentWash,
-      borderRadius: BorderRadius.circular(18),
-      child: InkWell(
-        key: const Key('occ-post-home'),
+    return HomiziPressScale(
+      child: Material(
+        color: HomiziColors.accentWash,
         borderRadius: BorderRadius.circular(18),
-        onTap: () => context.push(SharedHomePaths.host),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            children: [
-              const Icon(
-                Icons.add_home_outlined,
-                color: HomiziColors.brandDeepRed,
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      homiziText(context, 'Hosts, owners and existing tenants'),
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w700,
-                        color: HomiziColors.ink,
-                      ),
-                    ),
-                    Text(
-                      homiziText(
-                        context,
-                        'Post a shared home: add total rooms, who lives there and the vacant rooms.',
-                      ),
-                    ),
-                  ],
+        child: InkWell(
+          key: const Key('occ-post-home'),
+          borderRadius: BorderRadius.circular(18),
+          onTap: () => context.push(SharedHomePaths.host),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.add_home_outlined,
+                  color: HomiziColors.brandDeepRed,
                 ),
-              ),
-              const Icon(Icons.chevron_right),
-            ],
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        homiziText(
+                          context,
+                          'Hosts, owners and existing tenants',
+                        ),
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w700,
+                          color: HomiziColors.ink,
+                        ),
+                      ),
+                      Text(
+                        homiziText(
+                          context,
+                          'Post a shared home: add total rooms, who lives there and the vacant rooms.',
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const Icon(Icons.chevron_right),
+              ],
+            ),
           ),
         ),
       ),

@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:homizi/core/motion/homizi_app_bar.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/routing/account_prompt.dart';
 import 'package:homizi/core/routing/route_paths.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
@@ -142,16 +144,16 @@ class SearchTenantPrompt extends ConsumerWidget {
     return Scaffold(
       key: const Key('search-tenant-prompt'),
       backgroundColor: HomiziColors.white,
-      appBar: AppBar(
+      appBar: const HomiziAppBar(
         automaticallyImplyLeading: false,
         backgroundColor: HomiziColors.white,
         surfaceTintColor: HomiziColors.white,
-        leading: const HomiziBackButton(),
-        title: const Text('Search Properties'),
+        leading: HomiziBackButton(),
+        title: Text('Search Properties'),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(24, 12, 24, 32),
-        children: [
+        children: homiziStaggered([
           const Text(
             'Search Properties is for tenants.',
             style: TextStyle(
@@ -174,7 +176,7 @@ class SearchTenantPrompt extends ConsumerWidget {
               signedIn ? 'Continue as a tenant' : 'Sign in as a tenant',
             ),
           ),
-        ],
+        ]),
       ),
     );
   }

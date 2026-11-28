@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:homizi/core/format/inr.dart';
 import 'package:homizi/core/l10n/translate.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/routing/route_paths.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/core/widgets/state_views.dart';
@@ -69,7 +70,7 @@ class _Body extends ConsumerWidget {
     return ListView(
       key: const Key('find-roomie-confirmed'),
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
-      children: [
+      children: homiziStaggered([
         const Center(
           child: DecoratedBox(
             decoration: BoxDecoration(
@@ -163,7 +164,7 @@ class _Body extends ConsumerWidget {
             style: const TextStyle(color: HomiziColors.ink),
           ),
         ),
-      ],
+      ]),
     );
   }
 }

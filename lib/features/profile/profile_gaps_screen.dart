@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:homizi/core/l10n/translate.dart';
+import 'package:homizi/core/motion/homizi_app_bar.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/core/widgets/homizi_back.dart';
 import 'package:homizi/features/profile/profile_dashboard_model.dart';
@@ -44,7 +46,7 @@ class _ProfileGapsScreenState extends State<ProfileGapsScreen> {
     return Scaffold(
       key: const Key('profile-gaps-screen'),
       backgroundColor: HomiziColors.white,
-      appBar: AppBar(
+      appBar: HomiziAppBar(
         automaticallyImplyLeading: false,
         leading: const HomiziBackButton(),
         backgroundColor: HomiziColors.white,
@@ -53,7 +55,7 @@ class _ProfileGapsScreenState extends State<ProfileGapsScreen> {
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
-        children: [
+        children: homiziStaggered([
           Text(
             homiziText(context, '${score.percent}%'),
             key: const Key('profile-gaps-percent'),
@@ -116,7 +118,7 @@ class _ProfileGapsScreenState extends State<ProfileGapsScreen> {
                   ),
                 ),
               ),
-        ],
+        ]),
       ),
     );
   }

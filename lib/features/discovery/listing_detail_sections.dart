@@ -212,20 +212,22 @@ class _MatchPill extends MatchBadge {
   @override
   Widget build(BuildContext context) {
     final tone = matchTone(match.score);
-    return Material(
-      color: tone.background,
-      borderRadius: BorderRadius.circular(20),
-      child: InkWell(
-        onTap: onTap,
+    return HomiziPressScale(
+      child: Material(
+        color: tone.background,
         borderRadius: BorderRadius.circular(20),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          child: Text(
-            homiziText(context, match.label),
-            style: TextStyle(
-              color: tone.foreground,
-              fontWeight: FontWeight.w800,
-              fontSize: 13,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(20),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            child: Text(
+              homiziText(context, match.label),
+              style: TextStyle(
+                color: tone.foreground,
+                fontWeight: FontWeight.w800,
+                fontSize: 13,
+              ),
             ),
           ),
         ),
@@ -917,52 +919,54 @@ class _ListingNearbyMiniState extends ConsumerState<ListingNearbyMini> {
   @override
   Widget build(BuildContext context) {
     final picks = _nearbyPicks(_rows);
-    return Material(
-      color: HomiziColors.white,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: HomiziColors.line),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        key: const Key('listing-nearby-places'),
-        onTap: _open,
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                homiziText(context, 'Nearby Places'),
-                style: const TextStyle(
-                  color: HomiziColors.ink,
-                  fontWeight: FontWeight.w800,
-                  fontSize: 13,
-                ),
-              ),
-              const SizedBox(height: 8),
-              if (picks.isEmpty)
+    return HomiziPressScale(
+      child: Material(
+        color: HomiziColors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: const BorderSide(color: HomiziColors.line),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          key: const Key('listing-nearby-places'),
+          onTap: _open,
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
                 Text(
-                  homiziText(context, 'Looking up places…'),
+                  homiziText(context, 'Nearby Places'),
                   style: const TextStyle(
-                    color: HomiziColors.muted,
-                    fontSize: 12,
+                    color: HomiziColors.ink,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 13,
                   ),
-                )
-              else
-                for (final row in picks) _NearbyPlaceRow(row: row),
-              const SizedBox(height: 8),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: ListingAreaMap(
-                  listing: widget.listing,
-                  height: 132,
-                  showPin: true,
-                  showCaption: false,
-                  interactive: false,
                 ),
-              ),
-            ],
+                const SizedBox(height: 8),
+                if (picks.isEmpty)
+                  Text(
+                    homiziText(context, 'Looking up places…'),
+                    style: const TextStyle(
+                      color: HomiziColors.muted,
+                      fontSize: 12,
+                    ),
+                  )
+                else
+                  for (final row in picks) _NearbyPlaceRow(row: row),
+                const SizedBox(height: 8),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: ListingAreaMap(
+                    listing: widget.listing,
+                    height: 132,
+                    showPin: true,
+                    showCaption: false,
+                    interactive: false,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -1323,84 +1327,86 @@ class _ListingWhyMatchState extends State<ListingWhyMatch>
     final matched = chips.where((chip) => chip.fit == _WhyFit.matched).length;
     final missed = chips.where((chip) => chip.fit == _WhyFit.missed).length;
     final missing = chips.where((chip) => chip.fit == _WhyFit.missing).length;
-    return Material(
-      color: HomiziColors.white,
-      borderRadius: BorderRadius.circular(24),
-      child: InkWell(
-        key: const Key('listing-why-match'),
+    return HomiziPressScale(
+      child: Material(
+        color: HomiziColors.white,
         borderRadius: BorderRadius.circular(24),
-        onTap: () => showMatchBreakdown(context, match: widget.match),
-        child: Semantics(
-          label: widget.listing.title,
-          child: Ink(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: HomiziColors.line),
-              boxShadow: const [
-                BoxShadow(
-                  color: HomiziColors.shadow,
-                  blurRadius: 16,
-                  offset: Offset(0, 8),
-                ),
-              ],
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    AnimatedMatchRing(percent: widget.match.score),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        homiziText(context, 'Why this matches?'),
-                        style: const TextStyle(
-                          fontFamily: 'PlusJakartaSans',
-                          color: HomiziColors.ink,
-                          fontWeight: FontWeight.w800,
-                          fontSize: 20,
-                          height: 1.15,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                SingleChildScrollView(
-                  key: const Key('why-match-icons'),
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
+        child: InkWell(
+          key: const Key('listing-why-match'),
+          borderRadius: BorderRadius.circular(24),
+          onTap: () => showMatchBreakdown(context, match: widget.match),
+          child: Semantics(
+            label: widget.listing.title,
+            child: Ink(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(color: HomiziColors.line),
+                boxShadow: const [
+                  BoxShadow(
+                    color: HomiziColors.shadow,
+                    blurRadius: 16,
+                    offset: Offset(0, 8),
+                  ),
+                ],
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
                     children: [
-                      for (var index = 0; index < chips.length; index++)
-                        _WhyIcon(
-                          chip: chips[index],
-                          animation: CurvedAnimation(
-                            parent: _motion,
-                            curve: Interval(
-                              index / chips.length,
-                              ((index + 1) / chips.length).clamp(0.0, 1.0),
-                              curve: Curves.easeOut,
-                            ),
+                      AnimatedMatchRing(percent: widget.match.score),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          homiziText(context, 'Why this matches?'),
+                          style: const TextStyle(
+                            fontFamily: 'PlusJakartaSans',
+                            color: HomiziColors.ink,
+                            fontWeight: FontWeight.w800,
+                            fontSize: 20,
+                            height: 1.15,
                           ),
                         ),
+                      ),
                     ],
                   ),
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  homiziText(
-                    context,
-                    '$matched match · $missed don\'t · $missing missing',
+                  const SizedBox(height: 12),
+                  SingleChildScrollView(
+                    key: const Key('why-match-icons'),
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        for (var index = 0; index < chips.length; index++)
+                          _WhyIcon(
+                            chip: chips[index],
+                            animation: CurvedAnimation(
+                              parent: _motion,
+                              curve: Interval(
+                                index / chips.length,
+                                ((index + 1) / chips.length).clamp(0.0, 1.0),
+                                curve: Curves.easeOut,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
-                  key: const Key('why-match-summary'),
-                  style: const TextStyle(
-                    fontFamily: 'PlusJakartaSans',
-                    color: HomiziColors.inkSoft,
-                    fontWeight: FontWeight.w700,
+                  const SizedBox(height: 10),
+                  Text(
+                    homiziText(
+                      context,
+                      '$matched match · $missed don\'t · $missing missing',
+                    ),
+                    key: const Key('why-match-summary'),
+                    style: const TextStyle(
+                      fontFamily: 'PlusJakartaSans',
+                      color: HomiziColors.inkSoft,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -1715,49 +1721,51 @@ class _InterestButton extends StatelessWidget {
       enabled: onPressed != null,
       child: Opacity(
         opacity: onPressed == null ? 0.5 : 1,
-        child: Material(
-          color: HomiziColors.clear,
-          borderRadius: BorderRadius.circular(14),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            key: const Key('interested-button'),
-            onTap: onPressed,
-            child: Ink(
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    HomiziColors.logoOrange,
-                    HomiziColors.brandDeepOrange,
-                  ],
+        child: HomiziPressScale(
+          child: Material(
+            color: HomiziColors.clear,
+            borderRadius: BorderRadius.circular(14),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              key: const Key('interested-button'),
+              onTap: onPressed,
+              child: Ink(
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      HomiziColors.logoOrange,
+                      HomiziColors.brandDeepOrange,
+                    ],
+                  ),
                 ),
-              ),
-              child: SizedBox(
-                height: 48,
-                child: Center(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            homiziText(context, label),
-                            style: const TextStyle(
-                              color: HomiziColors.ink,
-                              fontWeight: FontWeight.w800,
-                              fontSize: 15,
+                child: SizedBox(
+                  height: 48,
+                  child: Center(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              homiziText(context, label),
+                              style: const TextStyle(
+                                color: HomiziColors.ink,
+                                fontWeight: FontWeight.w800,
+                                fontSize: 15,
+                              ),
                             ),
-                          ),
-                          if (!busy) ...[
-                            const SizedBox(width: 6),
-                            const Icon(
-                              Icons.arrow_forward,
-                              size: 18,
-                              color: HomiziColors.ink,
-                            ),
+                            if (!busy) ...[
+                              const SizedBox(width: 6),
+                              const Icon(
+                                Icons.arrow_forward,
+                                size: 18,
+                                color: HomiziColors.ink,
+                              ),
+                            ],
                           ],
-                        ],
+                        ),
                       ),
                     ),
                   ),

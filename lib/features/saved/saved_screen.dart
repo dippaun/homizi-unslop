@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:homizi/core/brand/homizi_mark.dart';
 import 'package:homizi/core/config/app_config_provider.dart';
 import 'package:homizi/core/layout/homizi_frame.dart';
+import 'package:homizi/core/motion/homizi_app_bar.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/core/widgets/homizi_back.dart';
 import 'package:homizi/core/widgets/notifications_button.dart';
@@ -39,11 +41,11 @@ class SavedScreen extends ConsumerWidget {
     return MinTouchScope(
       child: Scaffold(
         backgroundColor: HomiziColors.white,
-        appBar: AppBar(
+        appBar: const HomiziAppBar(
           automaticallyImplyLeading: false,
-          leading: const HomiziBackButton(),
-          title: const ScreenTitle('Saved'),
-          actions: const [NotificationsButton(), SettingsButton()],
+          leading: HomiziBackButton(),
+          title: ScreenTitle('Saved'),
+          actions: [NotificationsButton(), SettingsButton()],
         ),
         body: HomiziFrame(
           child: Column(
@@ -77,12 +79,12 @@ class SavedScreen extends ConsumerWidget {
                   },
                   child: ListView(
                     padding: const EdgeInsets.all(16),
-                    children: [
+                    children: homiziStaggered([
                       for (final listing in listings) ...[
                         ListingCard(listing: listing),
                         const SizedBox(height: 12),
                       ],
-                    ],
+                    ]),
                   ),
                 ),
               ),

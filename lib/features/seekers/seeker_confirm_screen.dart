@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:homizi/core/l10n/translate.dart';
+import 'package:homizi/core/motion/homizi_app_bar.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/core/widgets/homizi_back.dart';
 
@@ -24,9 +26,9 @@ class SeekerConfirmScreen extends StatelessWidget {
     return Scaffold(
       key: const Key('seeker-confirm'),
       backgroundColor: HomiziColors.white,
-      appBar: AppBar(
+      appBar: const HomiziAppBar(
         automaticallyImplyLeading: false,
-        leading: const HomiziBackButton(),
+        leading: HomiziBackButton(),
         backgroundColor: HomiziColors.white,
         foregroundColor: HomiziColors.ink,
         elevation: 0,
@@ -37,7 +39,7 @@ class SeekerConfirmScreen extends StatelessWidget {
           constraints: const BoxConstraints(maxWidth: 480),
           child: ListView(
             padding: const EdgeInsets.fromLTRB(24, 24, 24, 32),
-            children: [
+            children: homiziStaggered([
               const Icon(
                 Icons.check_circle,
                 size: 52,
@@ -80,7 +82,7 @@ class SeekerConfirmScreen extends StatelessWidget {
                   ),
                 ),
               ],
-            ],
+            ]),
           ),
         ),
       ),

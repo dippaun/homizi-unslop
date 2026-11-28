@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:homizi/core/l10n/translate.dart';
 import 'package:homizi/core/location/place_autocomplete_field.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/storage/device_string_store.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/features/account/live_account_sync.dart';
@@ -215,7 +216,7 @@ class _TenantSharedIntakeState extends ConsumerState<TenantSharedIntake> {
     return ListView(
       key: key,
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
-      children: [
+      children: homiziStaggered([
         Text(
           homiziText(context, 'Add complete details'),
           style: const TextStyle(
@@ -317,7 +318,7 @@ class _TenantSharedIntakeState extends ConsumerState<TenantSharedIntake> {
           icon: Icons.home_outlined,
           onPressed: () => unawaited(_save()),
         ),
-      ],
+      ]),
     );
   }
 
@@ -329,7 +330,7 @@ class _TenantSharedIntakeState extends ConsumerState<TenantSharedIntake> {
     return ListView(
       key: const ValueKey('tenant-intake-ready'),
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
-      children: [
+      children: homiziStaggered([
         Text(
           homiziText(context, intake.address),
           style: const TextStyle(
@@ -422,7 +423,7 @@ class _TenantSharedIntakeState extends ConsumerState<TenantSharedIntake> {
                 onTap: () => context.push(SharedHomePaths.request(request.id)),
               ),
             ),
-      ],
+      ]),
     );
   }
 }

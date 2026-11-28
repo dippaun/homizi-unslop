@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:homizi/core/l10n/translate.dart';
+import 'package:homizi/core/motion/homizi_app_bar.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/core/widgets/homizi_back.dart';
 import 'package:homizi/features/find_roomie/find_roomie_paths.dart';
@@ -53,7 +55,7 @@ class FindRoomiePage extends StatelessWidget {
       key: shotKey,
       child: Scaffold(
         backgroundColor: HomiziColors.white,
-        appBar: AppBar(
+        appBar: HomiziAppBar(
           automaticallyImplyLeading: false,
           backgroundColor: HomiziColors.white,
           surfaceTintColor: HomiziColors.white,
@@ -184,36 +186,41 @@ class FindRoomieButton extends StatelessWidget {
         color: onPressed == null ? HomiziColors.line : null,
         borderRadius: BorderRadius.circular(28),
       ),
-      child: Material(
-        color: HomiziColors.clear,
-        borderRadius: BorderRadius.circular(28),
-        child: InkWell(
-          key: buttonKey,
-          onTap: onPressed,
+      child: HomiziPressScale(
+        child: Material(
+          color: HomiziColors.clear,
           borderRadius: BorderRadius.circular(28),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  if (icon != null) ...[
-                    Icon(icon, color: HomiziColors.ink, size: 20),
-                    const SizedBox(width: 8),
-                  ],
-                  Flexible(
-                    child: Text(
-                      homiziText(context, label),
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        color: HomiziColors.ink,
-                        fontWeight: FontWeight.w800,
-                        fontSize: 15,
+          child: InkWell(
+            key: buttonKey,
+            onTap: onPressed,
+            borderRadius: BorderRadius.circular(28),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    if (icon != null) ...[
+                      Icon(icon, color: HomiziColors.ink, size: 20),
+                      const SizedBox(width: 8),
+                    ],
+                    Flexible(
+                      child: Text(
+                        homiziText(context, label),
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          color: HomiziColors.ink,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 15,
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),

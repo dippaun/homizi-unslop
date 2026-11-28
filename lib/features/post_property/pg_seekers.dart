@@ -5,6 +5,7 @@ import 'package:homizi/core/config/app_config_provider.dart';
 import 'package:homizi/core/format/inr.dart';
 import 'package:homizi/core/ids/uuid_id.dart';
 import 'package:homizi/core/l10n/translate.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/routing/route_paths.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/features/account/account_providers.dart';
@@ -129,7 +130,7 @@ class PgSeekerHome extends ConsumerWidget {
     return ListView(
       key: const Key('pg-seeker-home'),
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-      children: [
+      children: homiziStaggered([
         const PosterKindBadge(kind: posterPg),
         const SizedBox(height: 10),
         Text(
@@ -182,7 +183,7 @@ class PgSeekerHome extends ConsumerWidget {
           showArrow: false,
           onPressed: () => context.push('${RoutePaths.postPg}?list=1'),
         ),
-      ],
+      ]),
     );
   }
 }

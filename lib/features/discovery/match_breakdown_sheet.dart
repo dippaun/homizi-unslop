@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:homizi/core/l10n/translate.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/routing/route_paths.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/core/widgets/match_score.dart';
@@ -75,7 +76,7 @@ class MatchBreakdownSheet extends StatelessWidget {
         key: const Key('match-breakdown'),
         shrinkWrap: true,
         padding: const EdgeInsets.fromLTRB(8, 0, 8, 16),
-        children: [
+        children: homiziStaggered([
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
             child: Row(
@@ -232,7 +233,7 @@ class MatchBreakdownSheet extends StatelessWidget {
               ),
             ),
           ],
-        ],
+        ]),
       ),
     );
   }
@@ -261,54 +262,56 @@ class _FactorRow extends StatelessWidget {
         : factor.points / max;
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-      child: Material(
-        color: mark == MatchMark.gap
-            ? HomiziColors.accentWash
-            : HomiziColors.soft,
-        borderRadius: BorderRadius.circular(16),
-        child: InkWell(
-          key: Key('match-row-${_slug(factor.label)}'),
-          onTap: onFill,
+      child: HomiziPressScale(
+        child: Material(
+          color: mark == MatchMark.gap
+              ? HomiziColors.accentWash
+              : HomiziColors.soft,
           borderRadius: BorderRadius.circular(16),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-            child: Row(
-              children: [
-                Icon(iconForMatchLabel(factor.label), color: color),
-                const SizedBox(width: 8),
-                Icon(icon, color: color, size: 18),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        homiziText(context, factor.label),
-                        style: const TextStyle(
-                          fontFamily: 'PlusJakartaSans',
-                          color: HomiziColors.ink,
-                          fontWeight: FontWeight.w800,
+          child: InkWell(
+            key: Key('match-row-${_slug(factor.label)}'),
+            onTap: onFill,
+            borderRadius: BorderRadius.circular(16),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+              child: Row(
+                children: [
+                  Icon(iconForMatchLabel(factor.label), color: color),
+                  const SizedBox(width: 8),
+                  Icon(icon, color: color, size: 18),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          homiziText(context, factor.label),
+                          style: const TextStyle(
+                            fontFamily: 'PlusJakartaSans',
+                            color: HomiziColors.ink,
+                            fontWeight: FontWeight.w800,
+                          ),
                         ),
-                      ),
-                      Text(
-                        homiziText(context, factor.detail),
-                        style: const TextStyle(color: HomiziColors.inkSoft),
-                      ),
-                      const SizedBox(height: 6),
-                      AnimatedMatchBar(fraction: fraction, color: color),
-                    ],
+                        Text(
+                          homiziText(context, factor.detail),
+                          style: const TextStyle(color: HomiziColors.inkSoft),
+                        ),
+                        const SizedBox(height: 6),
+                        AnimatedMatchBar(fraction: fraction, color: color),
+                      ],
+                    ),
                   ),
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  points,
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontFamily: 'PlusJakartaSans',
-                    color: color,
-                    fontWeight: FontWeight.w800,
+                  const SizedBox(width: 8),
+                  Text(
+                    points,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontFamily: 'PlusJakartaSans',
+                      color: color,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

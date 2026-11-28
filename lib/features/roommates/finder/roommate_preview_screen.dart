@@ -6,6 +6,8 @@ import 'package:go_router/go_router.dart';
 import 'package:homizi/core/format/inr.dart';
 import 'package:homizi/core/l10n/translate.dart';
 import 'package:homizi/core/media/photo_source.dart';
+import 'package:homizi/core/motion/homizi_app_bar.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/routing/route_paths.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/core/widgets/homizi_back.dart';
@@ -48,13 +50,13 @@ class _RoommatePreviewScreenState extends ConsumerState<RoommatePreviewScreen> {
   Widget build(BuildContext context) {
     final person = _loadedPerson(ref, widget.personId);
     if (person == null) {
-      return Scaffold(
-        appBar: AppBar(
+      return const Scaffold(
+        appBar: HomiziAppBar(
           automaticallyImplyLeading: false,
-          leading: const HomiziBackButton(),
+          leading: HomiziBackButton(),
           backgroundColor: HomiziColors.white,
         ),
-        body: const EmptyState(
+        body: EmptyState(
           title: 'Roommate not found',
           message: 'This profile is no longer on the deck.',
         ),
@@ -81,7 +83,7 @@ class _RoommatePreviewScreenState extends ConsumerState<RoommatePreviewScreen> {
                 Expanded(
                   child: ListView(
                     padding: EdgeInsets.zero,
-                    children: [
+                    children: homiziStaggered([
                       SafeArea(
                         bottom: false,
                         child: Padding(
@@ -335,7 +337,7 @@ class _RoommatePreviewScreenState extends ConsumerState<RoommatePreviewScreen> {
                           ],
                         ),
                       ),
-                    ],
+                    ]),
                   ),
                 ),
                 if (!_alreadyActed(person.id))

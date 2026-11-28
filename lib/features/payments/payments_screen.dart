@@ -6,6 +6,8 @@ import 'package:go_router/go_router.dart';
 import 'package:homizi/core/config/app_config_provider.dart';
 import 'package:homizi/core/format/inr.dart';
 import 'package:homizi/core/l10n/translate.dart';
+import 'package:homizi/core/motion/homizi_app_bar.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/routing/route_paths.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/core/widgets/homizi_back.dart';
@@ -209,7 +211,7 @@ class _PaymentsScreenState extends ConsumerState<PaymentsScreen> {
     if (matches.isEmpty) {
       return Scaffold(
         backgroundColor: HomiziColors.white,
-        appBar: AppBar(
+        appBar: HomiziAppBar(
           automaticallyImplyLeading: false,
           leading: const HomiziBackButton(),
           title: Text(homiziText(context, 'Pay rent')),
@@ -225,7 +227,7 @@ class _PaymentsScreenState extends ConsumerState<PaymentsScreen> {
     final selected = _matchId ?? matches.first.matchId;
     return Scaffold(
       backgroundColor: HomiziColors.white,
-      appBar: AppBar(
+      appBar: HomiziAppBar(
         automaticallyImplyLeading: false,
         leading: const HomiziBackButton(),
         title: Text(homiziText(context, 'Pay rent')),
@@ -236,7 +238,7 @@ class _PaymentsScreenState extends ConsumerState<PaymentsScreen> {
           constraints: const BoxConstraints(maxWidth: 480),
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
-            children: [
+            children: homiziStaggered([
               Material(
                 key: const Key('payments-test-banner'),
                 color: HomiziColors.accent,
@@ -338,7 +340,7 @@ class _PaymentsScreenState extends ConsumerState<PaymentsScreen> {
                 onPressed: _openReceipts,
                 child: Text(homiziText(context, 'Rent receipt')),
               ),
-            ],
+            ]),
           ),
         ),
       ),

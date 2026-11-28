@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:homizi/core/l10n/translate.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/features/owner/owner_gateway.dart';
 import 'package:homizi/features/owner/owner_models.dart';
@@ -102,7 +103,7 @@ class _OwnerLeadsSheetState extends ConsumerState<OwnerLeadsSheet> {
           child: ListView(
             controller: widget.controller,
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-            children: [
+            children: homiziStaggered([
               if (_leads.isEmpty)
                 Text(homiziText(context, 'No leads yet.'))
               else
@@ -114,7 +115,7 @@ class _OwnerLeadsSheetState extends ConsumerState<OwnerLeadsSheet> {
                     onStatus: (status) => unawaited(_setStatus(lead, status)),
                   ),
                 ],
-            ],
+            ]),
           ),
         ),
       ],

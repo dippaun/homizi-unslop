@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:homizi/core/l10n/translate.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/routing/route_paths.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/features/owner/demo_listing_memory.dart';
@@ -32,7 +33,7 @@ class PartnerDashboardScreen extends ConsumerWidget {
       showAccount: true,
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-        children: [
+        children: homiziStaggered([
           Text(
             homiziText(context, 'Hello, $name'),
             style: const TextStyle(
@@ -79,7 +80,7 @@ class PartnerDashboardScreen extends ConsumerWidget {
           const PostChip(label: 'Sample'),
           const SizedBox(height: 8),
           const PartnerEnquiryStrip(),
-        ],
+        ]),
       ),
     );
   }
@@ -99,7 +100,7 @@ class PartnerListingsScreen extends ConsumerWidget {
       showAccount: true,
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-        children: [
+        children: homiziStaggered([
           Text(
             homiziText(context, 'My Listings'),
             style: const TextStyle(
@@ -149,7 +150,7 @@ class PartnerListingsScreen extends ConsumerWidget {
             label: 'Add Property',
             onPressed: () => context.push(RoutePaths.postOwner),
           ),
-        ],
+        ]),
       ),
     );
   }
@@ -165,7 +166,7 @@ class PartnerEnquiriesScreen extends StatelessWidget {
       showAccount: true,
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-        children: [
+        children: homiziStaggered([
           Text(
             homiziText(context, 'Enquiries'),
             style: const TextStyle(
@@ -182,7 +183,7 @@ class PartnerEnquiriesScreen extends StatelessWidget {
             _EnquiryTile(enquiry: enquiry),
             const SizedBox(height: 8),
           ],
-        ],
+        ]),
       ),
     );
   }

@@ -153,6 +153,7 @@ class _HomiziStaggerState extends State<HomiziStagger>
     vsync: this,
     duration: widget.duration,
   );
+  final _slots = _SlotCounter();
   var _started = false;
 
   @override
@@ -180,20 +181,29 @@ class _HomiziStaggerState extends State<HomiziStagger>
     return _StaggerScope(
       controller: _controller,
       count: widget.count,
+      slots: _slots,
       child: widget.child,
     );
   }
+}
+
+/// Hands out entrance slots in build order to [HomiziAutoItem]s.
+class _SlotCounter {
+  var _next = 0;
+  int claim() => _next++;
 }
 
 class _StaggerScope extends InheritedWidget {
   const _StaggerScope({
     required this.controller,
     required this.count,
+    required this.slots,
     required super.child,
   });
 
   final AnimationController controller;
   final int count;
+  final _SlotCounter slots;
 
   @override
   bool updateShouldNotify(_StaggerScope oldWidget) =>
@@ -248,6 +258,85 @@ class HomiziStaggerItem extends StatelessWidget {
           child: child,
         ),
         child: child,
+      ),
+    );
+  }
+}
+
+/// Wraps list children so each one enters in turn. Children that carry a
+/// [GlobalKey] are left alone, and other keys are kept on the child (the
+/// wrapper's key is distinct), so finders and state by key still work.
+List<Widget> homiziStaggered(List<Widget> children, {double distance = 16}) {
+  return [
+    for (final child in children)
+      if (child is SizedBox && child.child == null)
+        child
+      else if (child.key is GlobalKey)
+        child
+      else
+        HomiziAutoItem(
+          key: child.key == null ? null : ValueKey<Key>(child.key!),
+          distance: distance,
+          child: child,
+        ),
+  ];
+}
+
+/// An entrance step that takes the next free slot of the nearest
+/// [HomiziStagger] (every page route has one) in build order.
+///
+/// Items built after the entrance has mostly finished, such as rows
+/// scrolled into view later, appear at once. With no scope (a sheet or a
+/// dialog) or reduced motion the child is shown as is.
+class HomiziAutoItem extends StatefulWidget {
+  const HomiziAutoItem({required this.child, this.distance = 16, super.key});
+
+  final Widget child;
+  final double distance;
+
+  @override
+  State<HomiziAutoItem> createState() => _HomiziAutoItemState();
+}
+
+class _HomiziAutoItemState extends State<HomiziAutoItem> {
+  Animation<double>? _fade;
+  Animation<double>? _rise;
+
+  @override
+  void initState() {
+    super.initState();
+    final scope = context.getInheritedWidgetOfExactType<_StaggerScope>();
+    if (scope == null || scope.controller.value > 0.85) {
+      return;
+    }
+    final slot = math.min(scope.slots.claim(), scope.count - 1);
+    final (start, end) = HomiziStaggerItem.window(slot, scope.count);
+    _fade = CurvedAnimation(
+      parent: scope.controller,
+      curve: Interval(start, end, curve: Curves.easeOutCubic),
+    );
+    _rise = CurvedAnimation(
+      parent: scope.controller,
+      curve: Interval(start, end, curve: Curves.easeOutQuart),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final fade = _fade;
+    final rise = _rise;
+    if (fade == null || rise == null) {
+      return widget.child;
+    }
+    return FadeTransition(
+      opacity: fade,
+      child: AnimatedBuilder(
+        animation: rise,
+        builder: (context, child) => Transform.translate(
+          offset: Offset(0, (1 - rise.value) * widget.distance),
+          child: child,
+        ),
+        child: widget.child,
       ),
     );
   }
@@ -479,6 +568,162 @@ class HomiziSwap extends StatelessWidget {
         ),
       ),
       child: child,
+    );
+  }
+}
+
+/// Cross-fades (with a small rise) between states, such as a loading view
+/// and its content or one wizard step and the next. Give each state its own
+/// [ValueKey]. Reduced motion swaps at once.
+class HomiziStateSwitcher extends StatelessWidget {
+  const HomiziStateSwitcher({
+    required this.child,
+    this.duration = const Duration(milliseconds: 280),
+    this.alignment = Alignment.topCenter,
+    super.key,
+  });
+
+  final Widget child;
+  final Duration duration;
+  final AlignmentGeometry alignment;
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedSwitcher(
+      duration: homiziReduceMotion(context) ? Duration.zero : duration,
+      switchInCurve: Curves.easeOutCubic,
+      switchOutCurve: Curves.easeInCubic,
+      layoutBuilder: (current, previous) =>
+          Stack(alignment: alignment, children: [...previous, ?current]),
+      transitionBuilder: (child, animation) => FadeTransition(
+        opacity: animation,
+        child: AnimatedBuilder(
+          animation: animation,
+          builder: (context, child) => Transform.translate(
+            offset: Offset(0, (1 - animation.value) * 10),
+            child: child,
+          ),
+          child: child,
+        ),
+      ),
+      child: child,
+    );
+  }
+}
+
+/// Fades a view in once when it first appears.
+class HomiziFadeIn extends StatelessWidget {
+  const HomiziFadeIn({
+    required this.child,
+    this.duration = const Duration(milliseconds: 320),
+    super.key,
+  });
+
+  final Widget child;
+  final Duration duration;
+
+  @override
+  Widget build(BuildContext context) {
+    if (homiziReduceMotion(context)) {
+      return child;
+    }
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(begin: 0, end: 1),
+      duration: duration,
+      curve: Curves.easeOutCubic,
+      builder: (context, t, child) => Opacity(
+        opacity: t,
+        child: Transform.translate(
+          offset: Offset(0, (1 - t) * 8),
+          child: child,
+        ),
+      ),
+      child: child,
+    );
+  }
+}
+
+/// Press feedback for every Material button, from the theme: the label and
+/// icon dip to 0.97 while held and spring back. Layout and colours are
+/// untouched.
+Widget homiziButtonForeground(
+  BuildContext context,
+  Set<WidgetState> states,
+  Widget? child,
+) {
+  if (child == null || homiziReduceMotion(context)) {
+    return child ?? const SizedBox.shrink();
+  }
+  final down = states.contains(WidgetState.pressed);
+  return AnimatedScale(
+    scale: down ? 0.97 : 1,
+    duration: Duration(milliseconds: down ? 90 : 160),
+    curve: down ? Curves.easeOutCubic : Curves.easeOutBack,
+    child: child,
+  );
+}
+
+/// Controller-free parallax for a photo that sits inside a scrolling page.
+///
+/// The photo drifts against the scroll as it crosses the screen, so it reads as
+/// further away than the text around it. The caller keeps its own size and
+/// clip. Reduced motion shows the photo still.
+class HomiziInlineParallax extends StatefulWidget {
+  const HomiziInlineParallax({
+    required this.child,
+    this.strength = 0.14,
+    this.zoom = 1.2,
+    super.key,
+  });
+
+  final Widget child;
+  final double strength;
+  final double zoom;
+
+  @override
+  State<HomiziInlineParallax> createState() => _HomiziInlineParallaxState();
+}
+
+class _HomiziInlineParallaxState extends State<HomiziInlineParallax> {
+  ScrollPosition? _position;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final next = Scrollable.maybeOf(context)?.position;
+    if (!identical(next, _position)) {
+      _position = next;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (homiziReduceMotion(context) || _position == null) {
+      return widget.child;
+    }
+    final screen = MediaQuery.sizeOf(context).height;
+    return ClipRect(
+      child: AnimatedBuilder(
+        animation: _position!,
+        child: widget.child,
+        builder: (context, child) {
+          var dy = 0.0;
+          final box = context.findRenderObject();
+          if (box is RenderBox && box.hasSize && box.attached) {
+            final center =
+                box.localToGlobal(Offset.zero).dy + box.size.height / 2;
+            final limit = box.size.height * (widget.zoom - 1) / 2 * 0.9;
+            dy = ((center - screen / 2) * -widget.strength).clamp(
+              -limit,
+              limit,
+            );
+          }
+          return Transform.translate(
+            offset: Offset(0, dy),
+            child: Transform.scale(scale: widget.zoom, child: child),
+          );
+        },
+      ),
     );
   }
 }

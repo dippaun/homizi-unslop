@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:homizi/core/l10n/translate.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/routing/route_paths.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/features/auth/registration_gate.dart';
@@ -171,10 +172,16 @@ class _RegistrationFinishScreenState
             alignment: Alignment.topCenter,
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 520),
-              child: switch (_page) {
-                _FinishPage.roles => _rolesPage(),
-                _FinishPage.done => _success(),
-              },
+              child: HomiziStateSwitcher(
+                alignment: Alignment.center,
+                child: KeyedSubtree(
+                  key: ValueKey<_FinishPage>(_page),
+                  child: switch (_page) {
+                    _FinishPage.roles => _rolesPage(),
+                    _FinishPage.done => _success(),
+                  },
+                ),
+              ),
             ),
           ),
         ),
@@ -188,7 +195,7 @@ class _RegistrationFinishScreenState
         Expanded(
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 28, 20, 24),
-            children: [
+            children: homiziStaggered([
               ProfileRoleSelect(
                 goals: firstLoginGoals,
                 heading: 'What do you want to do?',
@@ -203,7 +210,7 @@ class _RegistrationFinishScreenState
                   _error = null;
                 }),
               ),
-            ],
+            ]),
           ),
         ),
         StickyCta(

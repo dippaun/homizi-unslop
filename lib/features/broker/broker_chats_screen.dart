@@ -6,6 +6,8 @@ import 'package:go_router/go_router.dart';
 import 'package:homizi/core/config/app_config_provider.dart';
 import 'package:homizi/core/l10n/translate.dart';
 import 'package:homizi/core/layout/homizi_frame.dart';
+import 'package:homizi/core/motion/homizi_app_bar.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/routing/route_paths.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/core/widgets/homizi_back.dart';
@@ -36,7 +38,7 @@ class BrokerChatsScreen extends ConsumerWidget {
     return Scaffold(
       key: const Key('broker-chats-screen'),
       backgroundColor: HomiziColors.white,
-      appBar: AppBar(
+      appBar: HomiziAppBar(
         automaticallyImplyLeading: false,
         leading: const HomiziBackButton(),
         title: Text(homiziText(context, 'Chats')),
@@ -53,7 +55,7 @@ class BrokerChatsScreen extends ConsumerWidget {
               )
             : ListView(
                 padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
-                children: [
+                children: homiziStaggered([
                   Text(
                     homiziText(
                       context,
@@ -94,7 +96,7 @@ class BrokerChatsScreen extends ConsumerWidget {
                     onPressed: () => context.go(RoutePaths.matches),
                     child: Text(homiziText(context, 'Mutual matches')),
                   ),
-                ],
+                ]),
               ),
       ),
     );

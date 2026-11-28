@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:homizi/core/config/app_config_provider.dart';
 import 'package:homizi/core/l10n/locale_controller.dart';
 import 'package:homizi/core/l10n/translate.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/routing/route_paths.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/core/verification/identity_verification_gateway.dart';
@@ -206,7 +207,7 @@ class _ProfileHubScreenState extends ConsumerState<ProfileHubScreen> {
                 onRefresh: _load,
                 child: ListView(
                   physics: const AlwaysScrollableScrollPhysics(),
-                  children: [
+                  children: homiziStaggered([
                     Material(
                       color: HomiziColors.accent,
                       child: Column(
@@ -699,7 +700,7 @@ class _ProfileHubScreenState extends ConsumerState<ProfileHubScreen> {
                         ],
                       ),
                     ),
-                  ],
+                  ]),
                 ),
               ),
             ),

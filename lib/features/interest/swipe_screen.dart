@@ -8,6 +8,7 @@ import 'package:homizi/core/format/inr.dart';
 import 'package:homizi/core/format/ordered_range.dart';
 import 'package:homizi/core/l10n/translate.dart';
 import 'package:homizi/core/layout/homizi_frame.dart';
+import 'package:homizi/core/motion/homizi_app_bar.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/core/widgets/homizi_back.dart';
 import 'package:homizi/core/widgets/notifications_button.dart';
@@ -103,11 +104,11 @@ class _SwipeScreenState extends ConsumerState<SwipeScreen> {
     }
     return Scaffold(
       backgroundColor: HomiziColors.white,
-      appBar: AppBar(
+      appBar: const HomiziAppBar(
         automaticallyImplyLeading: false,
-        leading: const HomiziBackButton(),
-        title: const ScreenTitle('Swipe'),
-        actions: const [NotificationsButton(), SettingsButton()],
+        leading: HomiziBackButton(),
+        title: ScreenTitle('Swipe'),
+        actions: [NotificationsButton(), SettingsButton()],
       ),
       body: HomiziFrame(
         child: Column(

@@ -7,6 +7,7 @@ import 'package:homizi/core/l10n/translate.dart';
 import 'package:homizi/core/location/city_locality_field.dart';
 import 'package:homizi/core/location/location_providers.dart';
 import 'package:homizi/core/location/place_autocomplete_field.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/features/personalize/personalization.dart';
 import 'package:homizi/features/roles/role_flow.dart';
@@ -150,7 +151,7 @@ class _PersonalizeScreenState extends ConsumerState<PersonalizeScreen> {
       title: 'Personalize',
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
-        children: [
+        children: homiziStaggered([
           const RoleFlowIntro(
             'Tell HOMIZI what you are looking for. Language and appearance stay in Settings.',
           ),
@@ -293,7 +294,7 @@ class _PersonalizeScreenState extends ConsumerState<PersonalizeScreen> {
             label: 'Continue',
             onPressed: _save,
           ),
-        ],
+        ]),
       ),
     );
   }

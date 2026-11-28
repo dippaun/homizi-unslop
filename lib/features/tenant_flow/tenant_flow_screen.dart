@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:homizi/core/l10n/translate.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/widgets/homizi_back.dart';
 import 'package:homizi/features/chat/open_profile_chat.dart';
 import 'package:homizi/features/matching/domain/intelligent_match.dart';
@@ -185,218 +186,229 @@ class _TenantFlowScreenState extends ConsumerState<TenantFlowScreen> {
     final focus = _focus(session);
     return KeyedSubtree(
       key: const Key('tenant-flow-screen'),
-      child: switch (_step) {
-        TenantFlowStep.intro => TenantIntroPage(
-          onBack: _back,
-          onNext: () {
-            ref
-                .read(matchControllerProvider.notifier)
-                .setSide(MatchSide.tenant);
-            _push(TenantFlowStep.priorities);
-          },
-        ),
-        TenantFlowStep.priorities => TenantPrioritiesExplainPage(
-          onBack: _back,
-          onNext: () {
-            ref.read(matchControllerProvider.notifier).setSide(MatchSide.host);
-            _push(TenantFlowStep.host);
-          },
-          tenant: session.tenant,
-          host: session.host,
-          side: session.side,
-          onSide: (side) {
-            ref.read(matchControllerProvider.notifier).setSide(side);
-          },
-        ),
-        TenantFlowStep.host => TenantPrioritiesExplainPage(
-          pageKey: const Key('tenant-flow-host-explain'),
-          showToggle: false,
-          onBack: () {
-            ref
-                .read(matchControllerProvider.notifier)
-                .setSide(MatchSide.tenant);
-            _back();
-          },
-          onNext: () {
-            ref
-                .read(matchControllerProvider.notifier)
-                .setSide(MatchSide.tenant);
-            _push(TenantFlowStep.how);
-          },
-          tenant: session.tenant,
-          host: session.host,
-          side: MatchSide.host,
-          onSide: (side) {
-            ref.read(matchControllerProvider.notifier).setSide(side);
-          },
-        ),
-        TenantFlowStep.how => TenantHowPage(
-          onBack: _back,
-          onNext: () => _push(TenantFlowStep.results),
-        ),
-        TenantFlowStep.results => TenantResultsPage(
-          onBack: _back,
-          onNext: () => _push(TenantFlowStep.score),
-          properties: properties,
-          roomies: roomies,
-        ),
-        TenantFlowStep.score => TenantScorePage(
-          onBack: _back,
-          onNext: () => _push(TenantFlowStep.colour),
-          pick: properties.isEmpty ? null : properties.first,
-        ),
-        TenantFlowStep.colour => TenantColourPage(
-          onBack: _back,
-          onNext: () => _push(TenantFlowStep.happier),
-        ),
-        TenantFlowStep.happier => TenantHappierPage(
-          onBack: _back,
-          onNext: () => _push(TenantFlowStep.journey),
-        ),
-        TenantFlowStep.journey => TenantJourneyHubPage(
-          onBack: _back,
-          onNext: () {
-            ref
-                .read(matchControllerProvider.notifier)
-                .setSide(MatchSide.tenant);
-            _push(TenantFlowStep.rank);
-          },
-        ),
-        TenantFlowStep.rank => TenantRankPage(
-          onBack: _back,
-          onSave: () => _push(TenantFlowStep.browse),
-          side: session.side,
-          tenant: session.tenant,
-          host: session.host,
-          onSide: (side) {
-            ref.read(matchControllerProvider.notifier).setSide(side);
-          },
-          onReorderTenant: (oldIndex, newIndex) {
-            ref
-                .read(matchControllerProvider.notifier)
-                .reorderTenant(oldIndex, newIndex);
-          },
-          onReorderHost: (oldIndex, newIndex) {
-            ref
-                .read(matchControllerProvider.notifier)
-                .reorderHost(oldIndex, newIndex);
-          },
-        ),
-        TenantFlowStep.browse => TenantBrowsePage(
-          onBack: _back,
-          onSwipe: () => _openSwipe(visible.isEmpty ? properties : visible),
-          picks: visible,
-          savedIds: session.saved,
-          onSkip: _skip,
-          onSave: _save,
-          onInterested: _interested,
-        ),
-        TenantFlowStep.swipe => _SwipePage(
-          picks: _swipePicks(properties),
-          onBack: _back,
-          onOpen: _openDetail,
-          onDecision: (pick, decision) {
-            if (decision == SwipeDecision.like) {
-              final mutual = _like(pick);
-              if (mutual && mounted) {
-                setState(() {
-                  _remember(pick);
-                  _stack.add(TenantFlowStep.match);
-                });
-              }
-            } else if (decision == SwipeDecision.skip) {
-              _skip(pick);
-            } else if (decision == SwipeDecision.save) {
-              _save(pick);
-            }
-          },
-          onDetails: () {
-            final deck = _swipePicks(properties);
-            if (deck.isNotEmpty) {
-              _openDetail(deck.first);
-            }
-          },
-        ),
-        TenantFlowStep.detail =>
-          focus == null
-              ? _Missing(onBack: _back)
-              : TenantDetailPage(
-                  pick: focus,
-                  onBack: _back,
-                  onChat: () => _chat(focus),
-                  onInterested: () => _interested(focus),
-                ),
-        TenantFlowStep.match =>
-          focus == null
-              ? _Missing(onBack: _back)
-              : TenantMatchPage(
-                  pick: focus,
-                  onBack: _back,
-                  onChat: () => _chat(focus),
-                  onContact: () => _push(TenantFlowStep.contact),
-                  onVisit: () => _push(TenantFlowStep.visit),
-                ),
-        TenantFlowStep.chat =>
-          focus == null
-              ? _Missing(onBack: _back)
-              : TenantChatPage(
-                  pick: focus,
-                  messages: ref
+      child: HomiziStateSwitcher(
+        child: KeyedSubtree(
+          key: ValueKey(_step),
+          child: switch (_step) {
+            TenantFlowStep.intro => TenantIntroPage(
+              onBack: _back,
+              onNext: () {
+                ref
+                    .read(matchControllerProvider.notifier)
+                    .setSide(MatchSide.tenant);
+                _push(TenantFlowStep.priorities);
+              },
+            ),
+            TenantFlowStep.priorities => TenantPrioritiesExplainPage(
+              onBack: _back,
+              onNext: () {
+                ref
+                    .read(matchControllerProvider.notifier)
+                    .setSide(MatchSide.host);
+                _push(TenantFlowStep.host);
+              },
+              tenant: session.tenant,
+              host: session.host,
+              side: session.side,
+              onSide: (side) {
+                ref.read(matchControllerProvider.notifier).setSide(side);
+              },
+            ),
+            TenantFlowStep.host => TenantPrioritiesExplainPage(
+              pageKey: const Key('tenant-flow-host-explain'),
+              showToggle: false,
+              onBack: () {
+                ref
+                    .read(matchControllerProvider.notifier)
+                    .setSide(MatchSide.tenant);
+                _back();
+              },
+              onNext: () {
+                ref
+                    .read(matchControllerProvider.notifier)
+                    .setSide(MatchSide.tenant);
+                _push(TenantFlowStep.how);
+              },
+              tenant: session.tenant,
+              host: session.host,
+              side: MatchSide.host,
+              onSide: (side) {
+                ref.read(matchControllerProvider.notifier).setSide(side);
+              },
+            ),
+            TenantFlowStep.how => TenantHowPage(
+              onBack: _back,
+              onNext: () => _push(TenantFlowStep.results),
+            ),
+            TenantFlowStep.results => TenantResultsPage(
+              onBack: _back,
+              onNext: () => _push(TenantFlowStep.score),
+              properties: properties,
+              roomies: roomies,
+            ),
+            TenantFlowStep.score => TenantScorePage(
+              onBack: _back,
+              onNext: () => _push(TenantFlowStep.colour),
+              pick: properties.isEmpty ? null : properties.first,
+            ),
+            TenantFlowStep.colour => TenantColourPage(
+              onBack: _back,
+              onNext: () => _push(TenantFlowStep.happier),
+            ),
+            TenantFlowStep.happier => TenantHappierPage(
+              onBack: _back,
+              onNext: () => _push(TenantFlowStep.journey),
+            ),
+            TenantFlowStep.journey => TenantJourneyHubPage(
+              onBack: _back,
+              onNext: () {
+                ref
+                    .read(matchControllerProvider.notifier)
+                    .setSide(MatchSide.tenant);
+                _push(TenantFlowStep.rank);
+              },
+            ),
+            TenantFlowStep.rank => TenantRankPage(
+              onBack: _back,
+              onSave: () => _push(TenantFlowStep.browse),
+              side: session.side,
+              tenant: session.tenant,
+              host: session.host,
+              onSide: (side) {
+                ref.read(matchControllerProvider.notifier).setSide(side);
+              },
+              onReorderTenant: (oldIndex, newIndex) {
+                ref
+                    .read(matchControllerProvider.notifier)
+                    .reorderTenant(oldIndex, newIndex);
+              },
+              onReorderHost: (oldIndex, newIndex) {
+                ref
+                    .read(matchControllerProvider.notifier)
+                    .reorderHost(oldIndex, newIndex);
+              },
+            ),
+            TenantFlowStep.browse => TenantBrowsePage(
+              onBack: _back,
+              onSwipe: () => _openSwipe(visible.isEmpty ? properties : visible),
+              picks: visible,
+              savedIds: session.saved,
+              onSkip: _skip,
+              onSave: _save,
+              onInterested: _interested,
+            ),
+            TenantFlowStep.swipe => _SwipePage(
+              picks: _swipePicks(properties),
+              onBack: _back,
+              onOpen: _openDetail,
+              onDecision: (pick, decision) {
+                if (decision == SwipeDecision.like) {
+                  final mutual = _like(pick);
+                  if (mutual && mounted) {
+                    setState(() {
+                      _remember(pick);
+                      _stack.add(TenantFlowStep.match);
+                    });
+                  }
+                } else if (decision == SwipeDecision.skip) {
+                  _skip(pick);
+                } else if (decision == SwipeDecision.save) {
+                  _save(pick);
+                }
+              },
+              onDetails: () {
+                final deck = _swipePicks(properties);
+                if (deck.isNotEmpty) {
+                  _openDetail(deck.first);
+                }
+              },
+            ),
+            TenantFlowStep.detail =>
+              focus == null
+                  ? _Missing(onBack: _back)
+                  : TenantDetailPage(
+                      pick: focus,
+                      onBack: _back,
+                      onChat: () => _chat(focus),
+                      onInterested: () => _interested(focus),
+                    ),
+            TenantFlowStep.match =>
+              focus == null
+                  ? _Missing(onBack: _back)
+                  : TenantMatchPage(
+                      pick: focus,
+                      onBack: _back,
+                      onChat: () => _chat(focus),
+                      onContact: () => _push(TenantFlowStep.contact),
+                      onVisit: () => _push(TenantFlowStep.visit),
+                    ),
+            TenantFlowStep.chat =>
+              focus == null
+                  ? _Missing(onBack: _back)
+                  : TenantChatPage(
+                      pick: focus,
+                      messages: ref
+                          .read(matchControllerProvider.notifier)
+                          .messagesFor(focus.id),
+                      onBack: _back,
+                      onSend: (body) {
+                        ref
+                            .read(matchControllerProvider.notifier)
+                            .send(focus.id, body);
+                      },
+                      onContact: () => _push(TenantFlowStep.contact),
+                      onVisit: () => _push(TenantFlowStep.visit),
+                      onDocs: () => _push(TenantFlowStep.docs),
+                    ),
+            TenantFlowStep.contact =>
+              focus == null
+                  ? _Missing(onBack: _back)
+                  : TenantContactPage(
+                      pick: focus,
+                      sharingOn: session.shareContact,
+                      alreadyShared: session.contactShared.contains(focus.id),
+                      onBack: _back,
+                      onToggle: (value) {
+                        ref
+                            .read(matchControllerProvider.notifier)
+                            .setShareContact(value);
+                      },
+                      onShare: () {
+                        ref
+                            .read(matchControllerProvider.notifier)
+                            .shareContactWith(focus.id);
+                        _back();
+                      },
+                    ),
+            TenantFlowStep.docs => TenantDocsPage(
+              shared:
+                  focus != null && session.documentsShared.contains(focus.id),
+              onBack: _back,
+              onShare: () {
+                final id = focus?.id;
+                if (id != null) {
+                  ref
                       .read(matchControllerProvider.notifier)
-                      .messagesFor(focus.id),
-                  onBack: _back,
-                  onSend: (body) {
-                    ref
-                        .read(matchControllerProvider.notifier)
-                        .send(focus.id, body);
-                  },
-                  onContact: () => _push(TenantFlowStep.contact),
-                  onVisit: () => _push(TenantFlowStep.visit),
-                  onDocs: () => _push(TenantFlowStep.docs),
-                ),
-        TenantFlowStep.contact =>
-          focus == null
-              ? _Missing(onBack: _back)
-              : TenantContactPage(
-                  pick: focus,
-                  sharingOn: session.shareContact,
-                  alreadyShared: session.contactShared.contains(focus.id),
-                  onBack: _back,
-                  onToggle: (value) {
-                    ref
-                        .read(matchControllerProvider.notifier)
-                        .setShareContact(value);
-                  },
-                  onShare: () {
-                    ref
-                        .read(matchControllerProvider.notifier)
-                        .shareContactWith(focus.id);
-                    _back();
-                  },
-                ),
-        TenantFlowStep.docs => TenantDocsPage(
-          shared: focus != null && session.documentsShared.contains(focus.id),
-          onBack: _back,
-          onShare: () {
-            final id = focus?.id;
-            if (id != null) {
-              ref.read(matchControllerProvider.notifier).shareDocumentsWith(id);
-            }
+                      .shareDocumentsWith(id);
+                }
+              },
+            ),
+            TenantFlowStep.visit =>
+              focus == null
+                  ? _Missing(onBack: _back)
+                  : TenantVisitPage(pick: focus, onBack: _back, onBook: _book),
+            TenantFlowStep.booked =>
+              focus == null
+                  ? _Missing(onBack: _back)
+                  : TenantBookedPage(
+                      pick: focus,
+                      slot:
+                          _slot ?? session.visits[focus.id] ?? visitSlots.first,
+                      onBack: _back,
+                    ),
           },
         ),
-        TenantFlowStep.visit =>
-          focus == null
-              ? _Missing(onBack: _back)
-              : TenantVisitPage(pick: focus, onBack: _back, onBook: _book),
-        TenantFlowStep.booked =>
-          focus == null
-              ? _Missing(onBack: _back)
-              : TenantBookedPage(
-                  pick: focus,
-                  slot: _slot ?? session.visits[focus.id] ?? visitSlots.first,
-                  onBack: _back,
-                ),
-      },
+      ),
     );
   }
 

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:homizi/core/l10n/translate.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/routing/route_paths.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/features/chat/open_profile_chat.dart';
@@ -34,7 +35,7 @@ class MatchExplainedScreen extends ConsumerWidget {
       body: ListView(
         key: const Key('match-explained'),
         padding: const EdgeInsets.all(16),
-        children: [
+        children: homiziStaggered([
           Text(
             homiziText(context, card.title),
             style: const TextStyle(
@@ -142,7 +143,7 @@ class MatchExplainedScreen extends ConsumerWidget {
                 'Likes, skips, and saves have nudged the ranking slightly. Reset learned signals on the priorities page.',
               ),
             ),
-        ],
+        ]),
       ),
     );
   }
@@ -195,17 +196,19 @@ class MatchCardScreen extends ConsumerWidget {
       body: ListView(
         key: const Key('match-detail'),
         padding: const EdgeInsets.all(16),
-        children: [
+        children: homiziStaggered([
           if (card.photoAssets.isNotEmpty)
             ClipRRect(
               borderRadius: BorderRadius.circular(16),
-              child: Image.asset(
-                card.photoAssets.first,
-                height: 200,
-                width: double.infinity,
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stack) =>
-                    const SizedBox(height: 200),
+              child: HomiziInlineParallax(
+                child: Image.asset(
+                  card.photoAssets.first,
+                  height: 200,
+                  width: double.infinity,
+                  fit: BoxFit.cover,
+                  errorBuilder: (context, error, stack) =>
+                      const SizedBox(height: 200),
+                ),
               ),
             ),
           const SizedBox(height: 8),
@@ -338,7 +341,7 @@ class MatchCardScreen extends ConsumerWidget {
               homiziText(context, saved ? 'Saved' : 'Save / Shortlist'),
             ),
           ),
-        ],
+        ]),
       ),
     );
   }
@@ -358,7 +361,7 @@ class ItsAMatchScreen extends ConsumerWidget {
       body: ListView(
         key: const Key('match-mutual'),
         padding: const EdgeInsets.all(24),
-        children: [
+        children: homiziStaggered([
           const Icon(Icons.favorite, color: HomiziColors.accent, size: 56),
           const SizedBox(height: 12),
           Text(
@@ -404,7 +407,7 @@ class ItsAMatchScreen extends ConsumerWidget {
             onPressed: () => context.push(RoutePaths.matchVisit(id)),
             child: Text(homiziText(context, 'Book a Visit')),
           ),
-        ],
+        ]),
       ),
     );
   }
@@ -442,7 +445,7 @@ class _MatchChatScreenState extends ConsumerState<MatchChatScreen> {
             child: ListView(
               key: const Key('match-chat-list'),
               padding: const EdgeInsets.all(16),
-              children: [
+              children: homiziStaggered([
                 for (final message in messages)
                   Align(
                     alignment: message.fromSelf
@@ -463,7 +466,7 @@ class _MatchChatScreenState extends ConsumerState<MatchChatScreen> {
                       ),
                     ),
                   ),
-              ],
+              ]),
             ),
           ),
           Padding(
@@ -535,7 +538,7 @@ class MatchVisitScreen extends ConsumerWidget {
       title: 'Book a Visit',
       body: ListView(
         padding: const EdgeInsets.all(16),
-        children: [
+        children: homiziStaggered([
           const Text(
             'Pick a time. The visit is a slot, not a street address.',
             style: TextStyle(color: HomiziColors.ink),
@@ -555,7 +558,7 @@ class MatchVisitScreen extends ConsumerWidget {
                 child: Text(homiziText(context, slot)),
               ),
             ),
-        ],
+        ]),
       ),
     );
   }
@@ -582,7 +585,7 @@ class _MatchContactScreenState extends ConsumerState<MatchContactScreen> {
       title: 'View Contact Details',
       body: ListView(
         padding: const EdgeInsets.all(16),
-        children: [
+        children: homiziStaggered([
           SwitchListTile(
             key: const Key('match-share-setting'),
             contentPadding: EdgeInsets.zero,
@@ -629,7 +632,7 @@ class _MatchContactScreenState extends ConsumerState<MatchContactScreen> {
                 : null,
             child: Text(homiziText(context, 'Share Contact')),
           ),
-        ],
+        ]),
       ),
     );
   }
@@ -646,7 +649,7 @@ class MatchDocsScreen extends ConsumerWidget {
       title: 'Share Documents',
       body: ListView(
         padding: const EdgeInsets.all(16),
-        children: [
+        children: homiziStaggered([
           const Text(
             'Employment letter and a verified badge. No file leaves this demo.',
             style: TextStyle(color: HomiziColors.ink),
@@ -660,7 +663,7 @@ class MatchDocsScreen extends ConsumerWidget {
             },
             child: Text(homiziText(context, 'Share Documents')),
           ),
-        ],
+        ]),
       ),
     );
   }
@@ -688,7 +691,7 @@ class MatchCommuteScreen extends ConsumerWidget {
       body: ListView(
         key: const Key('match-commute'),
         padding: const EdgeInsets.all(16),
-        children: [
+        children: homiziStaggered([
           Text(
             homiziText(context, 'Shorter commute, happier life.'),
             style: const TextStyle(
@@ -791,7 +794,7 @@ class MatchCommuteScreen extends ConsumerWidget {
               homiziText(context, 'Set Commute to Office as priority 1'),
             ),
           ),
-        ],
+        ]),
       ),
     );
   }

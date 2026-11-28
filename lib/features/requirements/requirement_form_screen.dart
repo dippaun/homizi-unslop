@@ -8,6 +8,8 @@ import 'package:homizi/core/format/inr.dart';
 import 'package:homizi/core/format/ordered_range.dart';
 import 'package:homizi/core/l10n/translate.dart';
 import 'package:homizi/core/location/city_locality_field.dart';
+import 'package:homizi/core/motion/homizi_app_bar.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/routing/route_paths.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/core/widgets/homizi_back.dart';
@@ -434,7 +436,7 @@ class _RequirementFormScreenState extends ConsumerState<RequirementFormScreen> {
     return MinTouchScope(
       child: Scaffold(
         backgroundColor: HomiziColors.white,
-        appBar: AppBar(
+        appBar: HomiziAppBar(
           automaticallyImplyLeading: false,
           leading: HomiziBackButton(
             key: _kind == 'roommate'
@@ -486,7 +488,7 @@ class _RequirementFormScreenState extends ConsumerState<RequirementFormScreen> {
           variant: pageVariantFor('requirement-$_kind'),
           child: ListView(
             padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
-            children: [
+            children: homiziStaggered([
               StepHeader(
                 step: _step + 1,
                 total: steps.length,
@@ -495,7 +497,7 @@ class _RequirementFormScreenState extends ConsumerState<RequirementFormScreen> {
               ),
               const SizedBox(height: 24),
               StepTransition(stepKey: id, child: _body(context, id)),
-            ],
+            ]),
           ),
         ),
         bottomNavigationBar: Material(

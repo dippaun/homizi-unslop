@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:homizi/core/l10n/translate.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 
 /// One tile in a three-up compartment bar.
@@ -96,44 +97,46 @@ class _CompartmentTile extends StatelessWidget {
             ),
           ],
         ),
-        child: Material(
-          type: MaterialType.transparency,
-          child: InkWell(
-            key: spec.tileKey,
-            borderRadius: BorderRadius.circular(18),
-            onTap: onTap,
-            child: Semantics(
-              button: true,
-              selected: selected,
-              label: homiziText(context, spec.label),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 96),
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(6, 12, 6, 10),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      _IconBadge(
-                        icon: spec.icon,
-                        count: spec.count,
-                        color: ink,
-                        selected: selected,
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        homiziText(context, spec.label),
-                        textAlign: TextAlign.center,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontFamily: 'PlusJakartaSans',
-                          fontWeight: FontWeight.w800,
-                          fontSize: 12,
-                          height: 1.15,
-                          color: muted,
+        child: HomiziPressScale(
+          child: Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              key: spec.tileKey,
+              borderRadius: BorderRadius.circular(18),
+              onTap: onTap,
+              child: Semantics(
+                button: true,
+                selected: selected,
+                label: homiziText(context, spec.label),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 96),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(6, 12, 6, 10),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        _IconBadge(
+                          icon: spec.icon,
+                          count: spec.count,
+                          color: ink,
+                          selected: selected,
                         ),
-                      ),
-                    ],
+                        const SizedBox(height: 8),
+                        Text(
+                          homiziText(context, spec.label),
+                          textAlign: TextAlign.center,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontFamily: 'PlusJakartaSans',
+                            fontWeight: FontWeight.w800,
+                            fontSize: 12,
+                            height: 1.15,
+                            color: muted,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),

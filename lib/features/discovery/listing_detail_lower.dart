@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:homizi/core/format/inr.dart';
 import 'package:homizi/core/l10n/translate.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/features/auth/login_skyline.dart';
 import 'package:homizi/features/discovery/contact_gate_panel.dart';
@@ -125,118 +126,122 @@ class _ListingCostCardState extends State<ListingCostCard> {
           ),
         ],
       ),
-      child: Material(
-        color: HomiziColors.clear,
-        child: InkWell(
-          key: const Key('listing-cost-section'),
-          borderRadius: BorderRadius.circular(20),
-          onTap: () => setState(() => _open = !_open),
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    const Icon(
-                      Icons.currency_rupee,
-                      color: HomiziColors.logoOrange,
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        homiziText(context, 'Cost of renting'),
-                        style: const TextStyle(
-                          color: HomiziColors.ink,
-                          fontWeight: FontWeight.w800,
-                          fontSize: 16,
+      child: HomiziPressScale(
+        child: Material(
+          color: HomiziColors.clear,
+          child: InkWell(
+            key: const Key('listing-cost-section'),
+            borderRadius: BorderRadius.circular(20),
+            onTap: () => setState(() => _open = !_open),
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.currency_rupee,
+                        color: HomiziColors.logoOrange,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          homiziText(context, 'Cost of renting'),
+                          style: const TextStyle(
+                            color: HomiziColors.ink,
+                            fontWeight: FontWeight.w800,
+                            fontSize: 16,
+                          ),
                         ),
                       ),
-                    ),
-                    Icon(
-                      _open ? Icons.expand_less : Icons.expand_more,
-                      color: HomiziColors.ink,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                _CountUp(
-                  value: widget.cost.moveInTotal,
-                  reduce: reduce,
-                  label: 'Move-in',
-                ),
-                AnimatedSize(
-                  duration: reduce
-                      ? Duration.zero
-                      : const Duration(milliseconds: 220),
-                  curve: Curves.easeOutCubic,
-                  alignment: Alignment.topCenter,
-                  child: _open
-                      ? Padding(
-                          padding: const EdgeInsets.only(top: 12),
-                          child: Column(
-                            children: [
-                              for (final line in shown)
-                                Padding(
-                                  padding: const EdgeInsets.only(bottom: 8),
-                                  child: Row(
-                                    children: [
-                                      Icon(
-                                        line.$1,
-                                        size: 18,
-                                        color: HomiziColors.homiziPurple,
-                                      ),
-                                      const SizedBox(width: 8),
-                                      Expanded(
-                                        child: Text(
-                                          homiziText(context, line.$2),
-                                          style: const TextStyle(
-                                            color: HomiziColors.ink,
-                                            fontWeight: FontWeight.w600,
+                      Icon(
+                        _open ? Icons.expand_less : Icons.expand_more,
+                        color: HomiziColors.ink,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  _CountUp(
+                    value: widget.cost.moveInTotal,
+                    reduce: reduce,
+                    label: 'Move-in',
+                  ),
+                  AnimatedSize(
+                    duration: reduce
+                        ? Duration.zero
+                        : const Duration(milliseconds: 220),
+                    curve: Curves.easeOutCubic,
+                    alignment: Alignment.topCenter,
+                    child: _open
+                        ? Padding(
+                            padding: const EdgeInsets.only(top: 12),
+                            child: Column(
+                              children: [
+                                for (final line in shown)
+                                  Padding(
+                                    padding: const EdgeInsets.only(bottom: 8),
+                                    child: Row(
+                                      children: [
+                                        Icon(
+                                          line.$1,
+                                          size: 18,
+                                          color: HomiziColors.homiziPurple,
+                                        ),
+                                        const SizedBox(width: 8),
+                                        Expanded(
+                                          child: Text(
+                                            homiziText(context, line.$2),
+                                            style: const TextStyle(
+                                              color: HomiziColors.ink,
+                                              fontWeight: FontWeight.w600,
+                                            ),
                                           ),
                                         ),
-                                      ),
-                                      Text(
-                                        formatInr(line.$3),
-                                        key: line.$2 == 'Move-in total'
-                                            ? const Key('listing-cost-move-in')
-                                            : Key('listing-cost-${line.$2}'),
-                                        style: const TextStyle(
+                                        Text(
+                                          formatInr(line.$3),
+                                          key: line.$2 == 'Move-in total'
+                                              ? const Key(
+                                                  'listing-cost-move-in',
+                                                )
+                                              : Key('listing-cost-${line.$2}'),
+                                          style: const TextStyle(
+                                            color: HomiziColors.ink,
+                                            fontWeight: FontWeight.w800,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                const Divider(),
+                                Row(
+                                  children: [
+                                    const Expanded(
+                                      child: Text(
+                                        'Move-in total',
+                                        style: TextStyle(
                                           color: HomiziColors.ink,
                                           fontWeight: FontWeight.w800,
                                         ),
                                       ),
-                                    ],
-                                  ),
-                                ),
-                              const Divider(),
-                              Row(
-                                children: [
-                                  const Expanded(
-                                    child: Text(
-                                      'Move-in total',
-                                      style: TextStyle(
+                                    ),
+                                    Text(
+                                      formatInr(widget.cost.moveInTotal),
+                                      key: const Key('listing-cost-move-in'),
+                                      style: const TextStyle(
                                         color: HomiziColors.ink,
                                         fontWeight: FontWeight.w800,
                                       ),
                                     ),
-                                  ),
-                                  Text(
-                                    formatInr(widget.cost.moveInTotal),
-                                    key: const Key('listing-cost-move-in'),
-                                    style: const TextStyle(
-                                      color: HomiziColors.ink,
-                                      fontWeight: FontWeight.w800,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                        )
-                      : const SizedBox(width: double.infinity),
-                ),
-              ],
+                                  ],
+                                ),
+                              ],
+                            ),
+                          )
+                        : const SizedBox(width: double.infinity),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -606,31 +611,33 @@ class ListingMessageButton extends StatelessWidget {
           ),
         ],
       ),
-      child: Material(
-        color: HomiziColors.clear,
-        child: InkWell(
-          key: buttonKey,
-          borderRadius: BorderRadius.circular(16),
-          onTap: onPressed,
-          child: SizedBox(
-            height: 52,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(
-                  Icons.chat_bubble_outline,
-                  color: HomiziColors.white,
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  homiziText(context, 'Message'),
-                  style: const TextStyle(
+      child: HomiziPressScale(
+        child: Material(
+          color: HomiziColors.clear,
+          child: InkWell(
+            key: buttonKey,
+            borderRadius: BorderRadius.circular(16),
+            onTap: onPressed,
+            child: SizedBox(
+              height: 52,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(
+                    Icons.chat_bubble_outline,
                     color: HomiziColors.white,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 16,
                   ),
-                ),
-              ],
+                  const SizedBox(width: 8),
+                  Text(
+                    homiziText(context, 'Message'),
+                    style: const TextStyle(
+                      color: HomiziColors.white,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 16,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

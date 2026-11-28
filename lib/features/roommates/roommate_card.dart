@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:homizi/core/l10n/translate.dart';
 import 'package:homizi/core/media/photo_source.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/features/roommates/domain/roommate_seeker.dart';
 import 'package:homizi/shared/widgets/homizi_full_photo_card.dart';
@@ -77,42 +78,44 @@ class CompatibilityChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: HomiziColors.accent,
-      borderRadius: BorderRadius.circular(18),
-      child: InkWell(
-        key: Key('compatibility-chip-$seekerId'),
+    return HomiziPressScale(
+      child: Material(
+        color: HomiziColors.accent,
         borderRadius: BorderRadius.circular(18),
-        onTap: onPressed,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            minWidth: 48,
-            minHeight: 48,
-            maxWidth: 84,
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  '$score%',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    color: HomiziColors.ink,
-                    fontWeight: FontWeight.w800,
-                    height: 1.1,
+        child: InkWell(
+          key: Key('compatibility-chip-$seekerId'),
+          borderRadius: BorderRadius.circular(18),
+          onTap: onPressed,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minWidth: 48,
+              minHeight: 48,
+              maxWidth: 84,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    '$score%',
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      color: HomiziColors.ink,
+                      fontWeight: FontWeight.w800,
+                      height: 1.1,
+                    ),
                   ),
-                ),
-                Text(
-                  homiziText(context, 'match'),
-                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                    color: HomiziColors.ink,
-                    fontWeight: FontWeight.w700,
-                    height: 1.1,
+                  Text(
+                    homiziText(context, 'match'),
+                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                      color: HomiziColors.ink,
+                      fontWeight: FontWeight.w700,
+                      height: 1.1,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

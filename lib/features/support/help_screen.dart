@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:homizi/core/l10n/translate.dart';
+import 'package:homizi/core/motion/homizi_app_bar.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/core/widgets/homizi_back.dart';
 import 'package:homizi/features/demo/demo_success.dart';
@@ -25,7 +27,7 @@ class HelpScreen extends StatelessWidget {
           return MinTouchScope(
             child: Scaffold(
               backgroundColor: HomiziColors.white,
-              appBar: AppBar(
+              appBar: HomiziAppBar(
                 automaticallyImplyLeading: false,
                 leading: const HomiziBackButton(),
                 title: Text(homiziText(context, 'Help')),
@@ -80,7 +82,7 @@ class _GuidesState extends State<_Guides> {
     final entries = searchFaqs(query: _query.text, category: _category);
     return ListView(
       padding: const EdgeInsets.all(24),
-      children: [
+      children: homiziStaggered([
         Text(
           homiziText(
             context,
@@ -120,7 +122,7 @@ class _GuidesState extends State<_Guides> {
         else
           for (final entry in entries)
             _Faq(question: entry.question, answer: entry.answer),
-      ],
+      ]),
     );
   }
 }
@@ -132,7 +134,7 @@ class _Safety extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListView(
       padding: const EdgeInsets.all(24),
-      children: [
+      children: homiziStaggered([
         Text(
           homiziText(context, 'Safety tips'),
           style: Theme.of(context).textTheme.titleLarge,
@@ -151,7 +153,7 @@ class _Safety extends StatelessWidget {
           answer:
               'No. Chat refuses a phone number or an email address, on the server and in demo mode. Share contact only with the match control, which still does not put those details in the thread. A visit request is a time, not a street address.',
         ),
-      ],
+      ]),
     );
   }
 }
@@ -230,7 +232,7 @@ class _ContactState extends ConsumerState<_Contact> {
   Widget build(BuildContext context) {
     return ListView(
       padding: const EdgeInsets.all(24),
-      children: [
+      children: homiziStaggered([
         Text(
           homiziText(context, 'Contact support'),
           style: Theme.of(context).textTheme.titleLarge,
@@ -281,7 +283,7 @@ class _ContactState extends ConsumerState<_Contact> {
           const SizedBox(height: 12),
           Text(homiziText(context, _note!), key: const Key('support-note')),
         ],
-      ],
+      ]),
     );
   }
 }

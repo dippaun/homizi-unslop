@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:homizi/core/l10n/translate.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/features/roles/role_provider.dart';
 import 'package:homizi/features/tenant/tenant_entries.dart';
@@ -50,50 +51,52 @@ class _EntryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Card(
-      elevation: 0,
-      color: HomiziColors.white,
-      margin: EdgeInsets.zero,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: HomiziColors.line),
-      ),
-      child: InkWell(
-        key: Key('tenant-entry-${entry.id}'),
-        borderRadius: BorderRadius.circular(16),
-        onTap: () => openTenantEntry(context, entry),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              CircleAvatar(
-                backgroundColor: HomiziColors.accentWash,
-                child: Icon(entry.icon, color: HomiziColors.accent),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      homiziText(context, entry.label),
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      homiziText(context, entry.detail),
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: HomiziColors.inkSoft,
-                      ),
-                    ),
-                  ],
+    return HomiziPressScale(
+      child: Card(
+        elevation: 0,
+        color: HomiziColors.white,
+        margin: EdgeInsets.zero,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: const BorderSide(color: HomiziColors.line),
+        ),
+        child: InkWell(
+          key: Key('tenant-entry-${entry.id}'),
+          borderRadius: BorderRadius.circular(16),
+          onTap: () => openTenantEntry(context, entry),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                CircleAvatar(
+                  backgroundColor: HomiziColors.accentWash,
+                  child: Icon(entry.icon, color: HomiziColors.accent),
                 ),
-              ),
-              const Icon(Icons.chevron_right, color: HomiziColors.ink),
-            ],
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        homiziText(context, entry.label),
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        homiziText(context, entry.detail),
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: HomiziColors.inkSoft,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const Icon(Icons.chevron_right, color: HomiziColors.ink),
+              ],
+            ),
           ),
         ),
       ),

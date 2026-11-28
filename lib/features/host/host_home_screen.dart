@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:homizi/core/l10n/translate.dart';
 import 'package:homizi/core/layout/homizi_frame.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/routing/route_paths.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/core/widgets/homizi_home_bar.dart';
@@ -166,7 +167,7 @@ class HostHomeScreen extends ConsumerWidget {
       body: HomiziFrame(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-          children: [
+          children: homiziStaggered([
             const RoleSwitchBar(),
             Text(
               homiziText(context, 'Your homes'),
@@ -213,7 +214,7 @@ class HostHomeScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 12),
             ],
-          ],
+          ]),
         ),
       ),
     );
@@ -237,38 +238,40 @@ class _HostCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      key: Key(tileKey),
-      color: HomiziColors.white,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(20),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Row(
-            children: [
-              CircleAvatar(
-                radius: 26,
-                backgroundColor: HomiziColors.accentWash,
-                child: Icon(icon, color: HomiziColors.accent),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      homiziText(context, title),
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                    const SizedBox(height: 4),
-                    Text(homiziText(context, benefit)),
-                  ],
+    return HomiziPressScale(
+      child: Card(
+        key: Key(tileKey),
+        color: HomiziColors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(20),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Row(
+              children: [
+                CircleAvatar(
+                  radius: 26,
+                  backgroundColor: HomiziColors.accentWash,
+                  child: Icon(icon, color: HomiziColors.accent),
                 ),
-              ),
-              const Icon(Icons.chevron_right, color: HomiziColors.ink),
-            ],
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        homiziText(context, title),
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                      const SizedBox(height: 4),
+                      Text(homiziText(context, benefit)),
+                    ],
+                  ),
+                ),
+                const Icon(Icons.chevron_right, color: HomiziColors.ink),
+              ],
+            ),
           ),
         ),
       ),

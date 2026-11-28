@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:homizi/core/l10n/translate.dart';
+import 'package:homizi/core/motion/homizi_app_bar.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/routing/route_paths.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/core/widgets/homizi_back.dart';
@@ -13,14 +15,14 @@ class ServicesHubScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: HomiziColors.white,
-      appBar: AppBar(
+      appBar: HomiziAppBar(
         automaticallyImplyLeading: false,
         leading: const HomiziBackButton(),
         title: Text(homiziText(context, 'Home services')),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
-        children: [
+        children: homiziStaggered([
           Text(
             homiziText(
               context,
@@ -52,7 +54,7 @@ class ServicesHubScreen extends StatelessWidget {
                 context.push('${RoutePaths.serviceRequest}?kind=cleaning'),
             child: Text(homiziText(context, 'Your requests')),
           ),
-        ],
+        ]),
       ),
     );
   }
@@ -66,22 +68,24 @@ class _ServiceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      color: HomiziColors.white,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(_icon(kind), color: HomiziColors.accent),
-              const Spacer(),
-              Text(
-                homiziText(context, kind.label),
-                style: Theme.of(context).textTheme.titleSmall,
-              ),
-            ],
+    return HomiziPressScale(
+      child: Card(
+        color: HomiziColors.white,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(_icon(kind), color: HomiziColors.accent),
+                const Spacer(),
+                Text(
+                  homiziText(context, kind.label),
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+              ],
+            ),
           ),
         ),
       ),

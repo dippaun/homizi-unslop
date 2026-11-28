@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:homizi/core/config/app_config_provider.dart';
 import 'package:homizi/core/ids/uuid_id.dart';
 import 'package:homizi/core/l10n/translate.dart';
+import 'package:homizi/core/motion/homizi_app_bar.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/core/widgets/homizi_back.dart';
 import 'package:homizi/features/account/account_providers.dart';
@@ -110,7 +112,7 @@ class _PhotoManagerScreenState extends ConsumerState<PhotoManagerScreen> {
         ref.watch(appConfigProvider).connectsToSupabase &&
         !ref.watch(forceDemoModeProvider);
     return Scaffold(
-      appBar: AppBar(
+      appBar: HomiziAppBar(
         automaticallyImplyLeading: false,
         leading: const HomiziBackButton(),
         title: Text(homiziText(context, 'Photos')),
@@ -128,7 +130,7 @@ class _PhotoManagerScreenState extends ConsumerState<PhotoManagerScreen> {
               variant: PageBackgroundVariant.soft,
               child: ListView(
                 padding: const EdgeInsets.all(24),
-                children: [
+                children: homiziStaggered([
                   Text(
                     homiziText(
                       context,
@@ -191,7 +193,7 @@ class _PhotoManagerScreenState extends ConsumerState<PhotoManagerScreen> {
                     onPressed: () => _addEmptySlot(),
                     child: Text(homiziText(context, 'Add empty slot')),
                   ),
-                ],
+                ]),
               ),
             ),
           ),

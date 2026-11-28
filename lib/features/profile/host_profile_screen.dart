@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:homizi/core/l10n/translate.dart';
+import 'package:homizi/core/motion/homizi_app_bar.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/routing/route_paths.dart';
 import 'package:homizi/core/widgets/homizi_back.dart';
 import 'package:homizi/core/widgets/listing_widgets.dart';
@@ -159,7 +161,7 @@ class _HostProfileScreenState extends ConsumerState<HostProfileScreen> {
     return MinTouchScope(
       child: Scaffold(
         backgroundColor: Theme.of(context).colorScheme.surface,
-        appBar: AppBar(
+        appBar: HomiziAppBar(
           automaticallyImplyLeading: false,
           leading: HomiziBackButton(
             key: const Key('host-profile-back'),
@@ -179,7 +181,7 @@ class _HostProfileScreenState extends ConsumerState<HostProfileScreen> {
             pageId: 'host-profile',
             child: ListView(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
-              children: [
+              children: homiziStaggered([
                 Card(
                   child: Padding(
                     padding: const EdgeInsets.all(20),
@@ -288,7 +290,7 @@ class _HostProfileScreenState extends ConsumerState<HostProfileScreen> {
                     message: homiziText(context, _note!),
                   ),
                 ],
-              ],
+              ]),
             ),
           ),
         ),

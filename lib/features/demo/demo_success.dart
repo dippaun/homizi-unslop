@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:homizi/core/config/app_config_provider.dart';
 import 'package:homizi/core/l10n/translate.dart';
+import 'package:homizi/core/motion/homizi_app_bar.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/routing/route_paths.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/core/widgets/homizi_back.dart';
@@ -72,7 +74,7 @@ class DemoSuccessScreen extends StatelessWidget {
     return Scaffold(
       key: const Key('demo-success-screen'),
       backgroundColor: HomiziColors.white,
-      appBar: AppBar(
+      appBar: HomiziAppBar(
         automaticallyImplyLeading: false,
         leading: HomiziBackButton(onPressed: () => leaveDemoSuccess(context)),
         title: Text(homiziText(context, 'Done')),
@@ -98,7 +100,7 @@ class DemoSuccessBody extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 32, 20, 32),
-      children: [
+      children: homiziStaggered([
         const Center(
           child: DecoratedBox(
             decoration: BoxDecoration(
@@ -137,7 +139,7 @@ class DemoSuccessBody extends StatelessWidget {
           onPressed: () => leaveDemoSuccess(context),
           child: Text(homiziText(context, 'Home')),
         ),
-      ],
+      ]),
     );
   }
 }

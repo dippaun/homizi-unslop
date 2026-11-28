@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:homizi/core/l10n/translate.dart';
+import 'package:homizi/core/motion/homizi_app_bar.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/core/widgets/homizi_back.dart';
 import 'package:homizi/features/demo/demo_success.dart';
@@ -26,7 +28,7 @@ class BriefLiveScreen extends StatelessWidget {
     return Scaffold(
       key: const Key('brief-live'),
       backgroundColor: HomiziColors.white,
-      appBar: AppBar(
+      appBar: HomiziAppBar(
         automaticallyImplyLeading: false,
         backgroundColor: HomiziColors.white,
         leading: const HomiziBackButton(),
@@ -38,7 +40,7 @@ class BriefLiveScreen extends StatelessWidget {
           constraints: const BoxConstraints(maxWidth: 480),
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
-            children: [
+            children: homiziStaggered([
               const Center(
                 child: DecoratedBox(
                   decoration: BoxDecoration(
@@ -107,7 +109,7 @@ class BriefLiveScreen extends StatelessWidget {
                 },
                 child: Text(homiziText(context, 'Done')),
               ),
-            ],
+            ]),
           ),
         ),
       ),

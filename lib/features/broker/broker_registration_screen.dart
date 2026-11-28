@@ -7,6 +7,8 @@ import 'package:homizi/core/l10n/translate.dart';
 import 'package:homizi/core/location/city_locality_field.dart';
 import 'package:homizi/core/location/location_models.dart';
 import 'package:homizi/core/location/place_autocomplete_field.dart';
+import 'package:homizi/core/motion/homizi_app_bar.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/routing/route_paths.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/core/widgets/homizi_back.dart';
@@ -178,7 +180,7 @@ class _BrokerRegistrationScreenState
     return Scaffold(
       key: const Key('broker-registration-screen'),
       backgroundColor: HomiziColors.white,
-      appBar: AppBar(
+      appBar: HomiziAppBar(
         automaticallyImplyLeading: false,
         leading: HomiziBackButton(
           key: const Key('broker-profile-back'),
@@ -193,7 +195,7 @@ class _BrokerRegistrationScreenState
               variant: PageBackgroundVariant.soft,
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
-                children: [
+                children: homiziStaggered([
                   const BrokerChip(),
                   const SizedBox(height: 12),
                   Text(
@@ -400,7 +402,7 @@ class _BrokerRegistrationScreenState
                       child: Text(homiziText(context, 'Post a listing')),
                     ),
                   ],
-                ],
+                ]),
               ),
             ),
           ),

@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:homizi/core/l10n/translate.dart';
+import 'package:homizi/core/motion/homizi_app_bar.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/widgets/homizi_back.dart';
 import 'package:homizi/features/demo/demo_success.dart';
 import 'package:homizi/features/safety/domain/safety_rules.dart';
@@ -106,7 +108,7 @@ class _ReportBlockScreenState extends ConsumerState<ReportBlockScreen> {
         safetySubjectIdOk(widget.blockedUserId!);
     return MinTouchScope(
       child: Scaffold(
-        appBar: AppBar(
+        appBar: HomiziAppBar(
           automaticallyImplyLeading: false,
           leading: const HomiziBackButton(),
           title: Text(homiziText(context, 'Report')),
@@ -115,7 +117,7 @@ class _ReportBlockScreenState extends ConsumerState<ReportBlockScreen> {
           variant: pageVariantFor('report'),
           child: ListView(
             padding: const EdgeInsets.all(24),
-            children: [
+            children: homiziStaggered([
               Text(homiziText(context, 'You are reporting $targetLabel.')),
               const SizedBox(height: 8),
               Text(
@@ -194,7 +196,7 @@ class _ReportBlockScreenState extends ConsumerState<ReportBlockScreen> {
                   message: homiziText(context, _confirmation!),
                 ),
               ],
-            ],
+            ]),
           ),
         ),
       ),

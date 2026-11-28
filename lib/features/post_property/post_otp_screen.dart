@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:homizi/core/config/app_config.dart';
 import 'package:homizi/core/config/app_config_provider.dart';
 import 'package:homizi/core/l10n/translate.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/features/auth/otp/otp_code_field.dart';
 import 'package:homizi/features/auth/otp/otp_visuals.dart';
@@ -117,7 +118,7 @@ class _PostOtpScreenState extends ConsumerState<PostOtpScreen> {
         children: [
           ListView(
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-            children: [
+            children: homiziStaggered([
               const OtpHeroBadge(size: 80),
               const SizedBox(height: 16),
               Text(
@@ -172,7 +173,7 @@ class _PostOtpScreenState extends ConsumerState<PostOtpScreen> {
                 onResend: _resend,
                 resendKey: const Key('post-otp-resend'),
               ),
-            ],
+            ]),
           ),
           if (_busy) const Positioned.fill(child: OtpVerifyingVeil()),
         ],

@@ -7,6 +7,8 @@ import 'package:homizi/core/brand/homizi_mark.dart';
 import 'package:homizi/core/config/app_config_provider.dart';
 import 'package:homizi/core/l10n/translate.dart';
 import 'package:homizi/core/layout/homizi_frame.dart';
+import 'package:homizi/core/motion/homizi_app_bar.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/routing/route_paths.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/core/widgets/homizi_back.dart';
@@ -88,7 +90,7 @@ class MatchesScreen extends ConsumerWidget {
     return MinTouchScope(
       child: Scaffold(
         backgroundColor: HomiziColors.white,
-        appBar: AppBar(
+        appBar: HomiziAppBar(
           automaticallyImplyLeading: false,
           leading: const HomiziBackButton(),
           title: ScreenTitle(flatmate ? 'Chats' : 'Matches'),
@@ -146,7 +148,7 @@ class MatchesScreen extends ConsumerWidget {
                           child: ListView(
                             physics: const AlwaysScrollableScrollPhysics(),
                             padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-                            children: [
+                            children: homiziStaggered([
                               for (final match in matches) ...[
                                 HomiziMatchCard(
                                   title: match.otherDisplayName,
@@ -260,7 +262,7 @@ class MatchesScreen extends ConsumerWidget {
                                 ),
                                 const SizedBox(height: 12),
                               ],
-                            ],
+                            ]),
                           ),
                         ),
                       ),

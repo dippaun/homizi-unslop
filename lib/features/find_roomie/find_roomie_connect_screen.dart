@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:homizi/core/l10n/translate.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/core/widgets/state_views.dart';
 import 'package:homizi/features/browse/browse_place.dart';
@@ -65,7 +66,7 @@ class _Body extends ConsumerWidget {
     return ListView(
       key: const Key('find-roomie-connect-list'),
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
-      children: [
+      children: homiziStaggered([
         Text(
           homiziText(context, 'Connect with someone you could live with.'),
           style: text.bodyLarge?.copyWith(color: HomiziColors.inkSoft),
@@ -77,7 +78,7 @@ class _Body extends ConsumerWidget {
           _PersonCard(state: state, person: person, finder: finder),
           const SizedBox(height: 16),
         ],
-      ],
+      ]),
     );
   }
 }

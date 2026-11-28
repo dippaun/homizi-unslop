@@ -6,6 +6,8 @@ import 'package:go_router/go_router.dart';
 import 'package:homizi/core/config/app_config_provider.dart';
 import 'package:homizi/core/location/location.dart';
 import 'package:homizi/core/location/place_autocomplete_field.dart';
+import 'package:homizi/core/motion/homizi_app_bar.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/routing/route_paths.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/core/widgets/homizi_back.dart';
@@ -229,10 +231,10 @@ class _OfficeLocationScreenState extends ConsumerState<OfficeLocationScreen> {
     return Scaffold(
       key: const Key('office-location-screen'),
       backgroundColor: HomiziColors.white,
-      appBar: AppBar(
+      appBar: const HomiziAppBar(
         automaticallyImplyLeading: false,
-        leading: const HomiziBackButton(),
-        title: const Text('Your Office Location'),
+        leading: HomiziBackButton(),
+        title: Text('Your Office Location'),
       ),
       body: _status == ViewStatus.loading
           ? const LoadingState(message: 'Loading your offices')
@@ -249,7 +251,7 @@ class _OfficeLocationScreenState extends ConsumerState<OfficeLocationScreen> {
                     variant: PageBackgroundVariant.soft,
                     child: ListView(
                       padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
-                      children: [
+                      children: homiziStaggered([
                         const Text(
                           'Live closer to what matters',
                           style: TextStyle(
@@ -431,7 +433,7 @@ class _OfficeLocationScreenState extends ConsumerState<OfficeLocationScreen> {
                             style: const TextStyle(color: HomiziColors.error),
                           ),
                         ],
-                      ],
+                      ]),
                     ),
                   ),
                 ),
@@ -484,10 +486,10 @@ class OfficeSavedScreen extends StatelessWidget {
     return Scaffold(
       key: const Key('office-saved-screen'),
       backgroundColor: HomiziColors.white,
-      appBar: AppBar(
+      appBar: const HomiziAppBar(
         automaticallyImplyLeading: false,
-        leading: const HomiziBackButton(),
-        title: const Text('Office saved'),
+        leading: HomiziBackButton(),
+        title: Text('Office saved'),
       ),
       body: Column(
         children: [
@@ -496,7 +498,7 @@ class OfficeSavedScreen extends StatelessWidget {
               variant: PageBackgroundVariant.skyline,
               child: ListView(
                 padding: const EdgeInsets.all(24),
-                children: [
+                children: homiziStaggered([
                   const Icon(
                     Icons.check_circle,
                     color: HomiziColors.success,
@@ -533,7 +535,7 @@ class OfficeSavedScreen extends StatelessWidget {
                     onPressed: () => context.pop(),
                     child: const Text('Add another office'),
                   ),
-                ],
+                ]),
               ),
             ),
           ),

@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:homizi/core/l10n/translate.dart';
+import 'package:homizi/core/motion/homizi_app_bar.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/core/widgets/homizi_back.dart';
 import 'package:homizi/features/demo/demo_success.dart';
@@ -127,7 +129,7 @@ class _ServiceRequestScreenState extends ConsumerState<ServiceRequestScreen> {
         '${_date.day.toString().padLeft(2, '0')} ${_month(_date.month)} ${_date.year}';
     return Scaffold(
       backgroundColor: HomiziColors.white,
-      appBar: AppBar(
+      appBar: HomiziAppBar(
         automaticallyImplyLeading: false,
         leading: const HomiziBackButton(),
         title: Text(homiziText(context, widget.kind.label)),
@@ -139,7 +141,7 @@ class _ServiceRequestScreenState extends ConsumerState<ServiceRequestScreen> {
               variant: PageBackgroundVariant.skyline,
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
-                children: [
+                children: homiziStaggered([
                   Text(
                     homiziText(
                       context,
@@ -253,7 +255,7 @@ class _ServiceRequestScreenState extends ConsumerState<ServiceRequestScreen> {
                       subtitle: Text('${lead.fromLocality}, ${lead.city}'),
                       trailing: Text(homiziText(context, lead.statusLabel)),
                     ),
-                ],
+                ]),
               ),
             ),
           ),

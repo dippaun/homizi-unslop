@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:homizi/core/config/app_config_provider.dart';
 import 'package:homizi/core/l10n/translate.dart';
+import 'package:homizi/core/motion/homizi_app_bar.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/core/widgets/homizi_back.dart';
 import 'package:homizi/features/account/account_providers.dart';
@@ -148,7 +150,7 @@ class _PartnerPropertyChatsState extends ConsumerState<PartnerPropertyChats> {
       child: Scaffold(
         key: const Key('partner-property-chats'),
         backgroundColor: HomiziColors.white,
-        appBar: AppBar(
+        appBar: HomiziAppBar(
           automaticallyImplyLeading: false,
           leading: const HomiziBackButton(),
           title: Text(homiziText(context, 'Chat')),
@@ -157,7 +159,7 @@ class _PartnerPropertyChatsState extends ConsumerState<PartnerPropertyChats> {
             ? const Center(child: CircularProgressIndicator())
             : ListView(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-                children: [
+                children: homiziStaggered([
                   Text(
                     homiziText(
                       context,
@@ -204,7 +206,7 @@ class _PartnerPropertyChatsState extends ConsumerState<PartnerPropertyChats> {
                               ),
                       ),
                     ),
-                ],
+                ]),
               ),
       ),
     );

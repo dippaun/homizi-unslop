@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:homizi/core/l10n/translate.dart';
+import 'package:homizi/core/motion/homizi_app_bar.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/routing/route_paths.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/core/widgets/homizi_back.dart';
@@ -106,7 +108,7 @@ class _HostVisitsScreenState extends ConsumerState<HostVisitsScreen> {
     return Scaffold(
       key: const Key('host-visits-screen'),
       backgroundColor: HomiziColors.white,
-      appBar: AppBar(
+      appBar: HomiziAppBar(
         automaticallyImplyLeading: false,
         leading: const HomiziBackButton(),
         title: Text(homiziText(context, 'Visits')),
@@ -115,7 +117,7 @@ class _HostVisitsScreenState extends ConsumerState<HostVisitsScreen> {
           ? const Center(child: CircularProgressIndicator())
           : ListView(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
-              children: [
+              children: homiziStaggered([
                 Text(
                   homiziText(
                     context,
@@ -182,7 +184,7 @@ class _HostVisitsScreenState extends ConsumerState<HostVisitsScreen> {
                       ),
                     ),
                   ],
-              ],
+              ]),
             ),
     );
   }

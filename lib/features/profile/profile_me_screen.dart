@@ -427,6 +427,7 @@ class _ProfileMeScreenState extends ConsumerState<ProfileMeScreen> {
       child: Scaffold(
         key: const Key('profile-me-screen'),
         backgroundColor: HomiziColors.white,
+        extendBodyBehindAppBar: true,
         appBar: HomiziHomeBar(
           actions: [
             IconButton(
@@ -439,57 +440,70 @@ class _ProfileMeScreenState extends ConsumerState<ProfileMeScreen> {
         ),
         body: PageBackground(
           variant: PageBackgroundVariant.soft,
-          child: RefreshIndicator(
-            onRefresh: _load,
-            child: HomiziStagger(
-              count: 3,
-              child: ListView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
-                children: [
-                  if (_error != null)
-                    _panel(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            homiziText(context, _error!),
-                            key: const Key('profile-me-error'),
-                          ),
-                          TextButton(
-                            key: const Key('profile-me-retry'),
-                            onPressed: () => unawaited(_load()),
-                            child: Text(homiziText(context, 'Try again')),
-                          ),
-                        ],
+          child: Builder(
+            builder: (context) => RefreshIndicator(
+              onRefresh: _load,
+              edgeOffset: MediaQuery.paddingOf(context).top,
+              child: HomiziStagger(
+                count: 3,
+                child: ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: EdgeInsets.fromLTRB(
+                    16,
+                    12 + MediaQuery.paddingOf(context).top,
+                    16,
+                    32,
+                  ),
+                  children: [
+                    if (_error != null)
+                      _panel(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              homiziText(context, _error!),
+                              key: const Key('profile-me-error'),
+                            ),
+                            TextButton(
+                              key: const Key('profile-me-retry'),
+                              onPressed: () => unawaited(_load()),
+                              child: Text(homiziText(context, 'Try again')),
+                            ),
+                          ],
+                        ),
+                      ),
+                    HomiziStaggerItem(
+                      index: 0,
+                      child: _header(
+                        name,
+                        wire,
+                        host,
+                        media.photo,
+                        stats,
+                        score,
+                        pgOwner: pgOwner,
                       ),
                     ),
-                  HomiziStaggerItem(
-                    index: 0,
-                    child: _header(
-                      name,
-                      wire,
-                      host,
-                      media.photo,
-                      stats,
-                      score,
-                      pgOwner: pgOwner,
+                    const SizedBox(height: 8),
+                    HomiziStaggerItem(index: 1, child: _tabs(host)),
+                    const SizedBox(height: 12),
+                    HomiziStaggerItem(
+                      index: 2,
+                      child: HomiziStateSwitcher(
+                        child: KeyedSubtree(
+                          key: ValueKey<int>(_tab),
+                          child: switch (_tab) {
+                            1 => _listingsPane(host),
+                            2 => _activityPane(host),
+                            3 => _verification(),
+                            _ => _myProfile(host, pgOwner: pgOwner),
+                          },
+                        ),
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 8),
-                  HomiziStaggerItem(index: 1, child: _tabs(host)),
-                  const SizedBox(height: 12),
-                  HomiziStaggerItem(
-                    index: 2,
-                    child: switch (_tab) {
-                      1 => _listingsPane(host),
-                      2 => _activityPane(host),
-                      3 => _verification(),
-                      _ => _myProfile(host, pgOwner: pgOwner),
-                    },
-                  ),
-                  const LogOutButton(),
-                ],
+                    const LogOutButton(),
+                  ],
+                ),
               ),
             ),
           ),

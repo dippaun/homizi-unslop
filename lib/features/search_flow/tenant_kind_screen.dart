@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:homizi/core/l10n/translate.dart';
+import 'package:homizi/core/motion/homizi_app_bar.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/routing/route_paths.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/core/widgets/homizi_back.dart';
@@ -17,7 +19,7 @@ class TenantKindScreen extends ConsumerWidget {
     return Scaffold(
       key: const Key('tenant-kind-screen'),
       backgroundColor: HomiziColors.white,
-      appBar: AppBar(
+      appBar: HomiziAppBar(
         automaticallyImplyLeading: false,
         leading: const HomiziBackButton(),
         title: Text(homiziText(context, 'Tenant')),
@@ -28,7 +30,7 @@ class TenantKindScreen extends ConsumerWidget {
           constraints: const BoxConstraints(maxWidth: 480),
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
-            children: [
+            children: homiziStaggered([
               Text(
                 homiziText(context, 'What are you looking for?'),
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
@@ -83,7 +85,7 @@ class TenantKindScreen extends ConsumerWidget {
                 onPressed: () => context.push(RoutePaths.searchStart),
                 child: Text(homiziText(context, 'Enter requirements')),
               ),
-            ],
+            ]),
           ),
         ),
       ),
@@ -116,63 +118,65 @@ class _StayTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: HomiziColors.white,
-      shadowColor: HomiziColors.shadow,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      child: InkWell(
-        key: tileKey,
-        borderRadius: BorderRadius.circular(16),
-        onTap: onTap,
-        child: Ink(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            boxShadow: const [
-              BoxShadow(
-                color: HomiziColors.shadowSoft,
-                blurRadius: 16,
-                offset: Offset(0, 6),
-              ),
-            ],
-            color: selected ? HomiziColors.accent : HomiziColors.white,
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(
-                  icon,
-                  color: selected ? HomiziColors.ink : HomiziColors.accent,
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        homiziText(context, title),
-                        style: const TextStyle(
-                          fontFamily: 'PlusJakartaSans',
-                          fontSize: 16,
-                          fontWeight: FontWeight.w800,
-                          color: HomiziColors.ink,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        homiziText(context, detail),
-                        style: const TextStyle(
-                          fontFamily: 'Inter',
-                          fontSize: 13,
-                          height: 1.35,
-                          color: HomiziColors.ink,
-                        ),
-                      ),
-                    ],
-                  ),
+    return HomiziPressScale(
+      child: Material(
+        color: HomiziColors.white,
+        shadowColor: HomiziColors.shadow,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        child: InkWell(
+          key: tileKey,
+          borderRadius: BorderRadius.circular(16),
+          onTap: onTap,
+          child: Ink(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(16),
+              boxShadow: const [
+                BoxShadow(
+                  color: HomiziColors.shadowSoft,
+                  blurRadius: 16,
+                  offset: Offset(0, 6),
                 ),
               ],
+              color: selected ? HomiziColors.accent : HomiziColors.white,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(
+                    icon,
+                    color: selected ? HomiziColors.ink : HomiziColors.accent,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          homiziText(context, title),
+                          style: const TextStyle(
+                            fontFamily: 'PlusJakartaSans',
+                            fontSize: 16,
+                            fontWeight: FontWeight.w800,
+                            color: HomiziColors.ink,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          homiziText(context, detail),
+                          style: const TextStyle(
+                            fontFamily: 'Inter',
+                            fontSize: 13,
+                            height: 1.35,
+                            color: HomiziColors.ink,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

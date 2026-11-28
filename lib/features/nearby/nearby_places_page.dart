@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:homizi/core/config/app_config_provider.dart';
 import 'package:homizi/core/l10n/translate.dart';
 import 'package:homizi/core/location/map_mount.dart';
+import 'package:homizi/core/motion/homizi_app_bar.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/core/widgets/homizi_back.dart';
 import 'package:homizi/features/discovery/domain/listing.dart';
@@ -86,7 +88,7 @@ class _NearbyPlacesPageState extends ConsumerState<NearbyPlacesPage> {
     return Scaffold(
       key: const Key('nearby-places-page'),
       backgroundColor: HomiziColors.white,
-      appBar: AppBar(
+      appBar: HomiziAppBar(
         automaticallyImplyLeading: false,
         backgroundColor: HomiziColors.white,
         surfaceTintColor: HomiziColors.white,
@@ -101,7 +103,7 @@ class _NearbyPlacesPageState extends ConsumerState<NearbyPlacesPage> {
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-        children: [
+        children: homiziStaggered([
           if (widget.listing != null)
             ListingAreaMap(listing: widget.listing!, showPin: true)
           else
@@ -146,7 +148,7 @@ class _NearbyPlacesPageState extends ConsumerState<NearbyPlacesPage> {
             )
           else
             for (final row in rows) NearbyCommuteTile(row: row),
-        ],
+        ]),
       ),
     );
   }

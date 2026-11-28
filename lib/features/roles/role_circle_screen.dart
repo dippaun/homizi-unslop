@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:homizi/core/l10n/translate.dart';
+import 'package:homizi/core/motion/homizi_app_bar.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/routing/route_paths.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/core/widgets/homizi_back.dart';
@@ -19,7 +21,7 @@ class RoleCircleScreen extends ConsumerWidget {
     return Scaffold(
       key: const Key('role-circle-screen'),
       backgroundColor: HomiziColors.white,
-      appBar: AppBar(
+      appBar: HomiziAppBar(
         automaticallyImplyLeading: false,
         backgroundColor: HomiziColors.white,
         surfaceTintColor: HomiziColors.white,
@@ -32,7 +34,7 @@ class RoleCircleScreen extends ConsumerWidget {
           constraints: const BoxConstraints(maxWidth: 480),
           child: ListView(
             padding: const EdgeInsets.fromLTRB(24, 12, 24, 32),
-            children: [
+            children: homiziStaggered([
               Text(
                 homiziText(context, 'How will you use HOMIZI?'),
                 style: const TextStyle(
@@ -57,7 +59,7 @@ class RoleCircleScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 28),
               const _CircleGrid(),
-            ],
+            ]),
           ),
         ),
       ),

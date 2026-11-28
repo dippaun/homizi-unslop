@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:homizi/core/l10n/translate.dart';
 import 'package:homizi/core/location/city_locality_field.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/features/priorities/priority_widgets.dart';
 import 'package:homizi/features/roommates/finder/roommate_ask.dart';
@@ -75,7 +76,7 @@ class _RoommateRequirementsBoardState extends State<RoommateRequirementsBoard> {
           key: const Key('roommate-add-sheet'),
           shrinkWrap: true,
           padding: const EdgeInsets.all(16),
-          children: [
+          children: homiziStaggered([
             Text(
               homiziText(context, 'Add a preference'),
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
@@ -97,7 +98,7 @@ class _RoommateRequirementsBoardState extends State<RoommateRequirementsBoard> {
                 ),
                 onTap: () => Navigator.of(context).pop(id),
               ),
-          ],
+          ]),
         ),
       ),
     );
@@ -373,7 +374,7 @@ class _AskEditSheetState extends State<_AskEditSheet> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
-            children: [
+            children: homiziStaggered([
               Text(
                 homiziText(context, roommateAskTitle(id)),
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(
@@ -413,7 +414,7 @@ class _AskEditSheetState extends State<_AskEditSheet> {
                     style: const TextStyle(color: HomiziColors.inkSoft),
                   ),
                 ),
-            ],
+            ]),
           ),
         ),
       ),
@@ -639,33 +640,35 @@ class _IconTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: selected ? HomiziColors.accentWash : HomiziColors.white,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: BorderSide(
-          color: selected ? HomiziColors.logoOrange : HomiziColors.line,
+    return HomiziPressScale(
+      child: Material(
+        color: selected ? HomiziColors.accentWash : HomiziColors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: BorderSide(
+            color: selected ? HomiziColors.logoOrange : HomiziColors.line,
+          ),
         ),
-      ),
-      child: InkWell(
-        key: tileKey,
-        borderRadius: BorderRadius.circular(14),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: 18, color: HomiziColors.logoOrange),
-              const SizedBox(width: 6),
-              Text(
-                label,
-                style: const TextStyle(
-                  color: HomiziColors.ink,
-                  fontWeight: FontWeight.w700,
+        child: InkWell(
+          key: tileKey,
+          borderRadius: BorderRadius.circular(14),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, size: 18, color: HomiziColors.logoOrange),
+                const SizedBox(width: 6),
+                Text(
+                  label,
+                  style: const TextStyle(
+                    color: HomiziColors.ink,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:homizi/core/l10n/translate.dart';
+import 'package:homizi/core/motion/homizi_app_bar.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/routing/route_paths.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/core/widgets/homizi_back.dart';
@@ -217,14 +219,14 @@ class _BrokerVisitsScreenState extends ConsumerState<BrokerVisitsScreen> {
     return Scaffold(
       key: const Key('broker-visits-screen'),
       backgroundColor: HomiziColors.white,
-      appBar: AppBar(
+      appBar: HomiziAppBar(
         automaticallyImplyLeading: false,
         leading: const HomiziBackButton(),
         title: Text(homiziText(context, 'Visits')),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
-        children: [
+        children: homiziStaggered([
           Text(
             homiziText(
               context,
@@ -296,7 +298,7 @@ class _BrokerVisitsScreenState extends ConsumerState<BrokerVisitsScreen> {
               homiziText(context, 'No visit requested yet.'),
               key: const Key('broker-visits-empty'),
             ),
-        ],
+        ]),
       ),
     );
   }

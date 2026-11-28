@@ -9,6 +9,8 @@ import 'package:homizi/core/l10n/translate.dart';
 import 'package:homizi/core/location/city_locality_field.dart';
 import 'package:homizi/core/location/location_models.dart';
 import 'package:homizi/core/location/place_autocomplete_field.dart';
+import 'package:homizi/core/motion/homizi_app_bar.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/routing/route_paths.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/core/widgets/homizi_back.dart';
@@ -66,7 +68,7 @@ class PrioritiesScreen extends ConsumerWidget {
       key: const Key('priority-shot'),
       child: Scaffold(
         backgroundColor: HomiziColors.white,
-        appBar: AppBar(
+        appBar: HomiziAppBar(
           automaticallyImplyLeading: false,
           backgroundColor: HomiziColors.white,
           foregroundColor: HomiziColors.ink,
@@ -592,14 +594,14 @@ class _TenantPrioritiesState extends ConsumerState<_TenantPriorities> {
               : ListView(
                   key: const Key('priority-lifestyle-tab'),
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-                  children: [
+                  children: homiziStaggered([
                     header,
                     _LifestyleForm(
                       value: draft,
                       focus: _lifeFocus,
                       onChanged: _update,
                     ),
-                  ],
+                  ]),
                 ),
         ),
         Padding(
@@ -711,7 +713,7 @@ class _TenantPrioritiesState extends ConsumerState<_TenantPriorities> {
           key: const Key('priority-add-sheet'),
           shrinkWrap: true,
           padding: const EdgeInsets.all(16),
-          children: [
+          children: homiziStaggered([
             Text(
               homiziText(context, 'Add a preference'),
               style: Theme.of(context).textTheme.titleMedium,
@@ -725,7 +727,7 @@ class _TenantPrioritiesState extends ConsumerState<_TenantPriorities> {
                 subtitle: Text(homiziText(context, criterionValue(draft, c))),
                 onTap: () => Navigator.of(context).pop(c),
               ),
-          ],
+          ]),
         ),
       ),
     );
@@ -874,7 +876,7 @@ class _TenantEditSheetState extends State<_TenantEditSheet> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
-            children: [
+            children: homiziStaggered([
               Text(
                 homiziText(context, criterionTitle(c)),
                 style: Theme.of(context).textTheme.titleLarge,
@@ -906,7 +908,7 @@ class _TenantEditSheetState extends State<_TenantEditSheet> {
                     style: const TextStyle(color: HomiziColors.inkSoft),
                   ),
                 ),
-            ],
+            ]),
           ),
         ),
       ),
@@ -1187,12 +1189,18 @@ class _LifestyleFormState extends State<_LifestyleForm> {
             'required': 'I have pets',
             'undisclosed': 'Prefer not to say',
           }, (v) => value.copyWith(pets: v)),
-          pick('schedule', 'Sleep schedule', value.schedule, const {
-            'early': 'Early',
-            'flexible': 'Flexible',
-            'night': 'Night',
-            'undisclosed': 'Prefer not to say',
-          }, (v) => value.copyWith(schedule: v)),
+          pick(
+            'schedule',
+            'Sleep schedule',
+            value.schedule,
+            const {
+              'early': 'Early',
+              'flexible': 'Flexible',
+              'night': 'Night',
+              'undisclosed': 'Prefer not to say',
+            },
+            (v) => value.copyWith(schedule: v),
+          ),
           pick('work', 'Work style', value.workStyle, const {
             'office': 'Office',
             'hybrid': 'Hybrid',
@@ -1418,7 +1426,7 @@ class _HostPrioritiesState extends ConsumerState<_HostPriorities> {
           key: const Key('priority-add-sheet'),
           shrinkWrap: true,
           padding: const EdgeInsets.all(16),
-          children: [
+          children: homiziStaggered([
             Text(
               homiziText(context, 'Add a preference'),
               style: Theme.of(context).textTheme.titleMedium,
@@ -1432,7 +1440,7 @@ class _HostPrioritiesState extends ConsumerState<_HostPriorities> {
                 subtitle: Text(homiziText(context, hostCriterionHint(c))),
                 onTap: () => Navigator.of(context).pop(c),
               ),
-          ],
+          ]),
         ),
       ),
     );
@@ -1619,7 +1627,7 @@ class _HostEditSheetState extends State<_HostEditSheet> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
-            children: [
+            children: homiziStaggered([
               Text(
                 homiziText(context, hostCriterionTitle(c)),
                 style: Theme.of(context).textTheme.titleLarge,
@@ -1773,7 +1781,7 @@ class _HostEditSheetState extends State<_HostEditSheet> {
                     style: const TextStyle(color: HomiziColors.inkSoft),
                   ),
                 ),
-            ],
+            ]),
           ),
         ),
       ),

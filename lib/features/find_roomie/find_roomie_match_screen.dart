@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:homizi/core/l10n/translate.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/routing/route_paths.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/core/widgets/state_views.dart';
@@ -71,7 +72,7 @@ class _Body extends ConsumerWidget {
     final text = Theme.of(context).textTheme;
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
-      children: [
+      children: homiziStaggered([
         ClipRRect(
           borderRadius: BorderRadius.circular(24),
           child: Stack(
@@ -177,7 +178,7 @@ class _Body extends ConsumerWidget {
             minimumSize: const Size.fromHeight(48),
           ),
         ),
-      ],
+      ]),
     );
   }
 }

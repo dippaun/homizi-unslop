@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:homizi/core/l10n/translate.dart';
 import 'package:homizi/core/location/city_locality_field.dart';
+import 'package:homizi/core/motion/homizi_app_bar.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/routing/route_paths.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/core/widgets/homizi_back.dart';
@@ -100,7 +102,7 @@ class _ServiceInfoScreenState extends ConsumerState<ServiceInfoScreen> {
     return Scaffold(
       key: Key('service-info-${widget.id}'),
       backgroundColor: HomiziColors.white,
-      appBar: AppBar(
+      appBar: HomiziAppBar(
         automaticallyImplyLeading: false,
         leading: const HomiziBackButton(),
         title: Text(homiziText(context, _title)),
@@ -111,7 +113,7 @@ class _ServiceInfoScreenState extends ConsumerState<ServiceInfoScreen> {
             ? _Confirm(title: _title)
             : ListView(
                 padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
-                children: [
+                children: homiziStaggered([
                   Text(homiziText(context, _body)),
                   const SizedBox(height: 16),
                   CityLocalityField(
@@ -166,7 +168,7 @@ class _ServiceInfoScreenState extends ConsumerState<ServiceInfoScreen> {
                       homiziText(context, _busy ? 'Sending…' : 'Send request'),
                     ),
                   ),
-                ],
+                ]),
               ),
       ),
     );
@@ -183,7 +185,7 @@ class _Confirm extends StatelessWidget {
     return ListView(
       key: const Key('service-info-saved'),
       padding: const EdgeInsets.fromLTRB(24, 32, 24, 32),
-      children: [
+      children: homiziStaggered([
         const Icon(Icons.check_circle, color: HomiziColors.success, size: 48),
         const SizedBox(height: 16),
         Text(
@@ -205,7 +207,7 @@ class _Confirm extends StatelessWidget {
           onPressed: () => context.go(RoutePaths.more),
           child: Text(homiziText(context, 'Back to More')),
         ),
-      ],
+      ]),
     );
   }
 }
@@ -220,7 +222,7 @@ class MyServicesScreen extends ConsumerWidget {
     return Scaffold(
       key: const Key('my-services-screen'),
       backgroundColor: HomiziColors.white,
-      appBar: AppBar(
+      appBar: HomiziAppBar(
         automaticallyImplyLeading: false,
         leading: const HomiziBackButton(),
         title: Text(homiziText(context, 'My Services')),
@@ -229,7 +231,7 @@ class MyServicesScreen extends ConsumerWidget {
         loading: () => const LoadingState(message: 'Loading your requests…'),
         error: (error, stack) => ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-          children: [
+          children: homiziStaggered([
             SizedBox(
               height: 280,
               child: ErrorState(
@@ -250,7 +252,7 @@ class MyServicesScreen extends ConsumerWidget {
                 title: 'No on-device requests',
                 message: 'Nothing saved on this device yet.',
               ),
-          ],
+          ]),
         ),
         data: (leads) {
           if (leads.isEmpty && local.isEmpty) {
@@ -264,7 +266,7 @@ class MyServicesScreen extends ConsumerWidget {
           }
           return ListView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-            children: [
+            children: homiziStaggered([
               for (final row in local)
                 ListTile(
                   key: Key('my-service-${row.id}'),
@@ -278,7 +280,7 @@ class MyServicesScreen extends ConsumerWidget {
                     '${lead.fromLocality}, ${lead.city} · ${lead.statusLabel}',
                   ),
                 ),
-            ],
+            ]),
           );
         },
       ),
@@ -298,14 +300,14 @@ class AboutHomiziScreen extends StatelessWidget {
     return Scaffold(
       key: const Key('about-homizi'),
       backgroundColor: HomiziColors.white,
-      appBar: AppBar(
+      appBar: HomiziAppBar(
         automaticallyImplyLeading: false,
         leading: const HomiziBackButton(),
         title: Text(homiziText(context, 'About Homizi')),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
-        children: [
+        children: homiziStaggered([
           Text(
             homiziText(context, 'Find a place. Find your people.'),
             style: Theme.of(context).textTheme.headlineSmall?.copyWith(
@@ -340,7 +342,7 @@ class AboutHomiziScreen extends StatelessWidget {
             onPressed: () => context.push(RoutePaths.help),
             child: Text(homiziText(context, 'Help & Support')),
           ),
-        ],
+        ]),
       ),
     );
   }

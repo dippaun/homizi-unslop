@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:homizi/core/l10n/translate.dart';
+import 'package:homizi/core/motion/homizi_app_bar.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/routing/route_paths.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/core/widgets/homizi_back.dart';
@@ -69,7 +71,7 @@ class ToolsScreen extends StatelessWidget {
     ];
     return Scaffold(
       backgroundColor: HomiziColors.white,
-      appBar: AppBar(
+      appBar: HomiziAppBar(
         automaticallyImplyLeading: false,
         leading: const HomiziBackButton(),
         title: Text(homiziText(context, 'Tools')),
@@ -81,7 +83,7 @@ class ToolsScreen extends StatelessWidget {
               variant: PageBackgroundVariant.skyline,
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
-                children: [
+                children: homiziStaggered([
                   Text(
                     homiziText(
                       context,
@@ -129,7 +131,7 @@ class ToolsScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 12),
                   ],
-                ],
+                ]),
               ),
             ),
           ),

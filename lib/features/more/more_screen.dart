@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:homizi/core/l10n/translate.dart';
+import 'package:homizi/core/motion/homizi_app_bar.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/routing/account_prompt.dart';
 import 'package:homizi/core/routing/route_paths.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
@@ -117,14 +119,14 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
     return Scaffold(
       key: const Key('more-screen'),
       backgroundColor: HomiziColors.white,
-      appBar: AppBar(
+      appBar: HomiziAppBar(
         automaticallyImplyLeading: false,
         leading: const HomiziBackButton(),
         title: Text(homiziText(context, 'More')),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
-        children: [
+        children: homiziStaggered([
           _BannerCard(
             cardKey: const Key('more-login'),
             color: HomiziColors.brandDarkRed,
@@ -154,83 +156,85 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
             onTap: () => context.push(RoutePaths.postProperty),
           ),
           const SizedBox(height: 12),
-          Material(
-            color: HomiziColors.accentWash,
-            borderRadius: BorderRadius.circular(20),
-            child: InkWell(
-              key: const Key('more-banner'),
+          HomiziPressScale(
+            child: Material(
+              color: HomiziColors.accentWash,
               borderRadius: BorderRadius.circular(20),
-              onTap: () {
-                setState(() => _exampleNoted = true);
-                context.push(
-                  '${RoutePaths.serviceRequest}?kind=${ServiceKind.cleaning.wire}',
-                );
-              },
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      key: const Key('more-banner-example'),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: HomiziColors.brandDarkRed,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        homiziText(context, 'Example only'),
-                        style: const TextStyle(
-                          color: HomiziColors.white,
-                          fontWeight: FontWeight.w800,
-                          fontSize: 11,
+              child: InkWell(
+                key: const Key('more-banner'),
+                borderRadius: BorderRadius.circular(20),
+                onTap: () {
+                  setState(() => _exampleNoted = true);
+                  context.push(
+                    '${RoutePaths.serviceRequest}?kind=${ServiceKind.cleaning.wire}',
+                  );
+                },
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        key: const Key('more-banner-example'),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
                         ),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      homiziText(
-                        context,
-                        'Because Your Home Deserves The Best.',
-                      ),
-                      style: const TextStyle(
-                        fontFamily: 'PlusJakartaSans',
-                        fontWeight: FontWeight.w800,
-                        fontSize: 18,
-                        color: HomiziColors.ink,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      homiziText(
-                        context,
-                        'Example: FLAT 15% OFF summer home services. This is not a live discount and not a price.',
-                      ),
-                      style: const TextStyle(color: HomiziColors.inkSoft),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      homiziText(context, 'Book now'),
-                      style: const TextStyle(
-                        color: HomiziColors.ink,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    if (_exampleNoted)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 8),
+                        decoration: BoxDecoration(
+                          color: HomiziColors.brandDarkRed,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
                         child: Text(
-                          homiziText(
-                            context,
-                            'The 15% line is an example. The request does not apply a discount.',
+                          homiziText(context, 'Example only'),
+                          style: const TextStyle(
+                            color: HomiziColors.white,
+                            fontWeight: FontWeight.w800,
+                            fontSize: 11,
                           ),
-                          style: const TextStyle(color: HomiziColors.inkSoft),
                         ),
                       ),
-                  ],
+                      const SizedBox(height: 8),
+                      Text(
+                        homiziText(
+                          context,
+                          'Because Your Home Deserves The Best.',
+                        ),
+                        style: const TextStyle(
+                          fontFamily: 'PlusJakartaSans',
+                          fontWeight: FontWeight.w800,
+                          fontSize: 18,
+                          color: HomiziColors.ink,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        homiziText(
+                          context,
+                          'Example: FLAT 15% OFF summer home services. This is not a live discount and not a price.',
+                        ),
+                        style: const TextStyle(color: HomiziColors.inkSoft),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        homiziText(context, 'Book now'),
+                        style: const TextStyle(
+                          color: HomiziColors.ink,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      if (_exampleNoted)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: Text(
+                            homiziText(
+                              context,
+                              'The 15% line is an example. The request does not apply a discount.',
+                            ),
+                            style: const TextStyle(color: HomiziColors.inkSoft),
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -291,7 +295,7 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
             subtitle: 'What this app is for',
             onTap: () => context.push(RoutePaths.about),
           ),
-        ],
+        ]),
       ),
     );
   }
@@ -320,73 +324,75 @@ class _BannerCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: color,
-      borderRadius: BorderRadius.circular(20),
-      child: InkWell(
-        key: cardKey,
+    return HomiziPressScale(
+      child: Material(
+        color: color,
         borderRadius: BorderRadius.circular(20),
-        onTap: onTap,
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
-            border: color == HomiziColors.white
-                ? Border.all(color: HomiziColors.line)
-                : null,
-          ),
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            children: [
-              Icon(icon, color: ink),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      homiziText(context, title),
-                      style: TextStyle(
-                        fontFamily: 'PlusJakartaSans',
+        child: InkWell(
+          key: cardKey,
+          borderRadius: BorderRadius.circular(20),
+          onTap: onTap,
+          child: Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(20),
+              border: color == HomiziColors.white
+                  ? Border.all(color: HomiziColors.line)
+                  : null,
+            ),
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              children: [
+                Icon(icon, color: ink),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        homiziText(context, title),
+                        style: TextStyle(
+                          fontFamily: 'PlusJakartaSans',
+                          fontWeight: FontWeight.w800,
+                          fontSize: 16,
+                          color: ink,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        homiziText(context, subtitle),
+                        style: TextStyle(
+                          color: ink == HomiziColors.white
+                              ? HomiziColors.white
+                              : HomiziColors.inkSoft,
+                          fontSize: 13,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (badge != null)
+                  Container(
+                    margin: const EdgeInsets.only(right: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: HomiziColors.success,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      homiziText(context, badge!),
+                      style: const TextStyle(
+                        color: HomiziColors.onSuccess,
                         fontWeight: FontWeight.w800,
-                        fontSize: 16,
-                        color: ink,
+                        fontSize: 11,
                       ),
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      homiziText(context, subtitle),
-                      style: TextStyle(
-                        color: ink == HomiziColors.white
-                            ? HomiziColors.white
-                            : HomiziColors.inkSoft,
-                        fontSize: 13,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              if (badge != null)
-                Container(
-                  margin: const EdgeInsets.only(right: 8),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 4,
                   ),
-                  decoration: BoxDecoration(
-                    color: HomiziColors.success,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Text(
-                    homiziText(context, badge!),
-                    style: const TextStyle(
-                      color: HomiziColors.onSuccess,
-                      fontWeight: FontWeight.w800,
-                      fontSize: 11,
-                    ),
-                  ),
-                ),
-              Icon(Icons.chevron_right, color: ink),
-            ],
+                Icon(Icons.chevron_right, color: ink),
+              ],
+            ),
           ),
         ),
       ),

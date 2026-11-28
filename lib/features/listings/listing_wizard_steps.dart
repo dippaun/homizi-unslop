@@ -6,6 +6,7 @@ import 'package:homizi/core/location/homizi_map_view.dart';
 import 'package:homizi/core/location/location_models.dart'
     show GeoFix, PlaceSuggestion, cityCentreFor;
 import 'package:homizi/core/location/place_autocomplete_field.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/theme/flow_accent.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/core/widgets/homizi_date_field.dart';
@@ -236,45 +237,49 @@ class _HostIntentCard extends StatelessWidget {
       curve: Curves.easeOutBack,
       builder: (context, scale, child) =>
           Transform.scale(scale: scale, child: child),
-      child: Material(
-        color: selected ? HomiziColors.logoOrange : option.$5,
-        borderRadius: BorderRadius.circular(22),
-        child: InkWell(
-          key: Key('listing-intent-${option.$1}'),
+      child: HomiziPressScale(
+        child: Material(
+          color: selected ? HomiziColors.logoOrange : option.$5,
           borderRadius: BorderRadius.circular(22),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(
-                  option.$4,
-                  color: selected
-                      ? HomiziColors.white
-                      : HomiziColors.logoOrange,
-                  size: 32,
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  homiziText(context, option.$2),
-                  style: TextStyle(
-                    fontFamily: 'PlusJakartaSans',
-                    color: selected ? HomiziColors.white : HomiziColors.ink,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 16,
-                    height: 1.2,
+          child: InkWell(
+            key: Key('listing-intent-${option.$1}'),
+            borderRadius: BorderRadius.circular(22),
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(
+                    option.$4,
+                    color: selected
+                        ? HomiziColors.white
+                        : HomiziColors.logoOrange,
+                    size: 32,
                   ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  homiziText(context, option.$3),
-                  style: TextStyle(
-                    color: selected ? HomiziColors.white : HomiziColors.inkSoft,
-                    height: 1.3,
+                  const SizedBox(height: 16),
+                  Text(
+                    homiziText(context, option.$2),
+                    style: TextStyle(
+                      fontFamily: 'PlusJakartaSans',
+                      color: selected ? HomiziColors.white : HomiziColors.ink,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 16,
+                      height: 1.2,
+                    ),
                   ),
-                ),
-              ],
+                  const SizedBox(height: 6),
+                  Text(
+                    homiziText(context, option.$3),
+                    style: TextStyle(
+                      color: selected
+                          ? HomiziColors.white
+                          : HomiziColors.inkSoft,
+                      height: 1.3,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

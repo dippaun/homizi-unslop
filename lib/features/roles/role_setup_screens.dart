@@ -5,6 +5,7 @@ import 'package:homizi/core/l10n/translate.dart';
 import 'package:homizi/core/location/city_locality_field.dart';
 import 'package:homizi/core/location/location_models.dart';
 import 'package:homizi/core/location/place_autocomplete_field.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/features/personalize/personalization.dart';
 import 'package:homizi/features/roles/role_flow.dart';
@@ -61,7 +62,7 @@ class _PartnerSetupScreenState extends ConsumerState<PartnerSetupScreen> {
       purple: true,
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
-        children: [
+        children: homiziStaggered([
           const RoleFlowIntro(
             'Agency name and RERA are optional. Cities help match seeker briefs.',
           ),
@@ -132,7 +133,7 @@ class _PartnerSetupScreenState extends ConsumerState<PartnerSetupScreen> {
             label: 'Continue',
             onPressed: _continue,
           ),
-        ],
+        ]),
       ),
     );
   }
@@ -186,7 +187,7 @@ class _SharerSetupScreenState extends ConsumerState<SharerSetupScreen> {
       title: 'Your room',
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
-        children: [
+        children: homiziStaggered([
           const RoleFlowIntro(
             'Tell flatmates the room, the house rules, and your share of the rent.',
           ),
@@ -272,7 +273,7 @@ class _SharerSetupScreenState extends ConsumerState<SharerSetupScreen> {
             label: 'Continue',
             onPressed: _continue,
           ),
-        ],
+        ]),
       ),
     );
   }

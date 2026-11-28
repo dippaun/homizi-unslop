@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:homizi/core/l10n/translate.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/routing/route_paths.dart';
 import 'package:homizi/core/routing/sign_in_gate.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
@@ -286,7 +287,7 @@ class _AuthCelebrationState extends ConsumerState<AuthCelebration>
             constraints: BoxConstraints(minHeight: constraints.maxHeight - 36),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
-              children: [
+              children: homiziStaggered([
                 const _HouseMark(),
                 const SizedBox(height: 18),
                 Text(
@@ -347,7 +348,7 @@ class _AuthCelebrationState extends ConsumerState<AuthCelebration>
                   onPressed: () => _goHome(rememberReturn: false),
                   child: Text(homiziText(context, 'Home')),
                 ),
-              ],
+              ]),
             ),
           ),
         );

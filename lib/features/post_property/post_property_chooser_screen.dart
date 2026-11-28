@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:homizi/core/l10n/translate.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/routing/route_paths.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/features/post_property/pg_owner_mode.dart';
@@ -61,7 +62,7 @@ class _PostPropertyChooserScreenState
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-        children: [
+        children: homiziStaggered([
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -165,7 +166,7 @@ class _PostPropertyChooserScreenState
             text:
                 'Your listing will be verified for genuine and trusted matches.',
           ),
-        ],
+        ]),
       ),
     );
   }
@@ -194,101 +195,105 @@ class _ChoiceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: selected ? HomiziColors.homiziLavender : HomiziColors.white,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-        side: BorderSide(
-          color: selected ? HomiziColors.homiziPurple : HomiziColors.line,
-          width: selected ? 1.5 : 1,
+    return HomiziPressScale(
+      child: Material(
+        color: selected ? HomiziColors.homiziLavender : HomiziColors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: BorderSide(
+            color: selected ? HomiziColors.homiziPurple : HomiziColors.line,
+            width: selected ? 1.5 : 1,
+          ),
         ),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        key: cardKey,
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SizedBox(
-                width: 72,
-                height: 72,
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(14),
-                      child: Image.asset(
-                        asset,
-                        width: 72,
-                        height: 72,
-                        fit: BoxFit.cover,
-                      ),
-                    ),
-                    Positioned(
-                      right: -4,
-                      bottom: -4,
-                      child: DecoratedBox(
-                        decoration: const BoxDecoration(
-                          color: HomiziColors.white,
-                          shape: BoxShape.circle,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          key: cardKey,
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(
+                  width: 72,
+                  height: 72,
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(14),
+                        child: Image.asset(
+                          asset,
+                          width: 72,
+                          height: 72,
+                          fit: BoxFit.cover,
                         ),
-                        child: Padding(
-                          padding: const EdgeInsets.all(4),
-                          child: Icon(
-                            icon,
-                            size: 16,
-                            color: HomiziColors.logoOrange,
+                      ),
+                      Positioned(
+                        right: -4,
+                        bottom: -4,
+                        child: DecoratedBox(
+                          decoration: const BoxDecoration(
+                            color: HomiziColors.white,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.all(4),
+                            child: Icon(
+                              icon,
+                              size: 16,
+                              color: HomiziColors.logoOrange,
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      homiziText(context, title),
-                      style: const TextStyle(
-                        fontFamily: 'PlusJakartaSans',
-                        color: HomiziColors.ink,
-                        fontWeight: FontWeight.w800,
-                        fontSize: 16,
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        homiziText(context, title),
+                        style: const TextStyle(
+                          fontFamily: 'PlusJakartaSans',
+                          color: HomiziColors.ink,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 16,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      homiziText(context, description),
-                      style: const TextStyle(
-                        color: HomiziColors.inkSoft,
-                        fontSize: 13,
-                        height: 1.3,
+                      const SizedBox(height: 4),
+                      Text(
+                        homiziText(context, description),
+                        style: const TextStyle(
+                          color: HomiziColors.inkSoft,
+                          fontSize: 13,
+                          height: 1.3,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 6,
-                      children: [
-                        for (final chip in chips) PostChip(label: chip),
-                      ],
-                    ),
-                  ],
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        children: [
+                          for (final chip in chips) PostChip(label: chip),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              Icon(
-                selected ? Icons.radio_button_checked : Icons.radio_button_off,
-                color: selected
-                    ? HomiziColors.homiziPurple
-                    : HomiziColors.muted,
-              ),
-            ],
+                Icon(
+                  selected
+                      ? Icons.radio_button_checked
+                      : Icons.radio_button_off,
+                  color: selected
+                      ? HomiziColors.homiziPurple
+                      : HomiziColors.muted,
+                ),
+              ],
+            ),
           ),
         ),
       ),

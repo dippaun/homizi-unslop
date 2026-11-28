@@ -6,6 +6,7 @@ import 'package:homizi/core/location/location_models.dart';
 import 'package:homizi/core/location/place_autocomplete_field.dart';
 import 'package:homizi/core/matching/match_bands.dart';
 import 'package:homizi/core/media/photo_source.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/core/widgets/match_score.dart';
 import 'package:homizi/features/roommates/finder/finder_models.dart';
@@ -116,24 +117,26 @@ class _RoundAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final button = Material(
-      color: color,
-      shape: const CircleBorder(),
-      elevation: 2,
-      shadowColor: HomiziColors.shadow,
-      child: InkWell(
-        key: actionKey,
-        customBorder: const CircleBorder(),
-        onTap: onPressed,
-        child: Container(
-          width: 56,
-          height: 56,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            border: Border.all(color: border),
+    final button = HomiziPressScale(
+      child: Material(
+        color: color,
+        shape: const CircleBorder(),
+        elevation: 2,
+        shadowColor: HomiziColors.shadow,
+        child: InkWell(
+          key: actionKey,
+          customBorder: const CircleBorder(),
+          onTap: onPressed,
+          child: Container(
+            width: 56,
+            height: 56,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(color: border),
+            ),
+            child: Icon(icon, color: iconColor),
           ),
-          child: Icon(icon, color: iconColor),
         ),
       ),
     );
@@ -268,7 +271,7 @@ class _RoommateFilterSheetState extends State<RoommateFilterSheet> {
           child: ListView(
             padding: EdgeInsets.fromLTRB(20, 12, 20, 16 + bottom),
             shrinkWrap: true,
-            children: [
+            children: homiziStaggered([
               Center(
                 child: Container(
                   width: 40,
@@ -376,12 +379,17 @@ class _RoommateFilterSheetState extends State<RoommateFilterSheet> {
                   occasionalDrinking: false,
                 ),
               ),
-              _choice('Sleep', _draft.sleep, const {
-                'any': 'Any',
-                'early': 'Early',
-                'flexible': 'Flexible',
-                'night': 'Night',
-              }, (value) => _draft = _draft.copyWith(sleep: value)),
+              _choice(
+                'Sleep',
+                _draft.sleep,
+                const {
+                  'any': 'Any',
+                  'early': 'Early',
+                  'flexible': 'Flexible',
+                  'night': 'Night',
+                },
+                (value) => _draft = _draft.copyWith(sleep: value),
+              ),
               _choice(
                 'Cleanliness',
                 '${_draft.cleanliness}',
@@ -389,24 +397,34 @@ class _RoommateFilterSheetState extends State<RoommateFilterSheet> {
                 (value) =>
                     _draft = _draft.copyWith(cleanliness: int.parse(value)),
               ),
-              _choice('Guests', _draft.guests, const {
-                'any': 'Any',
-                'rare': 'Rare',
-                'sometimes': 'Sometimes',
-                'often': 'Often',
-              }, (value) => _draft = _draft.copyWith(guests: value)),
+              _choice(
+                'Guests',
+                _draft.guests,
+                const {
+                  'any': 'Any',
+                  'rare': 'Rare',
+                  'sometimes': 'Sometimes',
+                  'often': 'Often',
+                },
+                (value) => _draft = _draft.copyWith(guests: value),
+              ),
               _choice(
                 'Pets',
                 _draft.petFriendly ? 'ok' : 'any',
                 const {'any': 'Any', 'ok': 'Pet friendly'},
                 (value) => _draft = _draft.copyWith(petFriendly: value == 'ok'),
               ),
-              _choice('Work from home', _draft.wfh, const {
-                'any': 'Any',
-                'home': 'Home',
-                'hybrid': 'Hybrid',
-                'office': 'Office',
-              }, (value) => _draft = _draft.copyWith(wfh: value)),
+              _choice(
+                'Work from home',
+                _draft.wfh,
+                const {
+                  'any': 'Any',
+                  'home': 'Home',
+                  'hybrid': 'Hybrid',
+                  'office': 'Office',
+                },
+                (value) => _draft = _draft.copyWith(wfh: value),
+              ),
               Text(
                 homiziText(
                   context,
@@ -510,7 +528,7 @@ class _RoommateFilterSheetState extends State<RoommateFilterSheet> {
                 onPressed: () => Navigator.pop(context, _draft),
                 child: Text(homiziText(context, 'Apply Filters')),
               ),
-            ],
+            ]),
           ),
         ),
       ),

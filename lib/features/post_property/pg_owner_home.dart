@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:homizi/core/format/inr.dart';
 import 'package:homizi/core/l10n/translate.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/routing/route_paths.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/features/discovery/poster_badge.dart';
@@ -32,7 +33,7 @@ class PgOwnerHome extends ConsumerWidget {
       appBar: const PostPropertyBar(),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-        children: [
+        children: homiziStaggered([
           const PosterKindBadge(kind: posterPg),
           const SizedBox(height: 10),
           Text(
@@ -97,7 +98,7 @@ class PgOwnerHome extends ConsumerWidget {
               );
             },
           ),
-        ],
+        ]),
       ),
     );
   }
@@ -173,49 +174,51 @@ class _PgCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
-      child: Material(
-        color: HomiziColors.white,
-        borderRadius: BorderRadius.circular(20),
-        child: InkWell(
-          onTap: onTap,
+      child: HomiziPressScale(
+        child: Material(
+          color: HomiziColors.white,
           borderRadius: BorderRadius.circular(20),
-          child: Ink(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: const Color(0xFFFFD7B0)),
-              gradient: const LinearGradient(
-                colors: [Color(0xFFFFFBF6), Color(0xFFFFF1E4)],
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(20),
+            child: Ink(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: const Color(0xFFFFD7B0)),
+                gradient: const LinearGradient(
+                  colors: [Color(0xFFFFFBF6), Color(0xFFFFF1E4)],
+                ),
               ),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(14),
-              child: Row(
-                children: [
-                  const Icon(Icons.night_shelter, color: Color(0xFF9A4B12)),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          title,
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w800,
-                            color: HomiziColors.ink,
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Row(
+                  children: [
+                    const Icon(Icons.night_shelter, color: Color(0xFF9A4B12)),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            title,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w800,
+                              color: HomiziColors.ink,
+                            ),
                           ),
-                        ),
-                        Text(
-                          place,
-                          style: const TextStyle(color: HomiziColors.inkSoft),
-                        ),
-                      ],
+                          Text(
+                            place,
+                            style: const TextStyle(color: HomiziColors.inkSoft),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                  Text(
-                    formatInr(rent),
-                    style: const TextStyle(fontWeight: FontWeight.w800),
-                  ),
-                ],
+                    Text(
+                      formatInr(rent),
+                      style: const TextStyle(fontWeight: FontWeight.w800),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

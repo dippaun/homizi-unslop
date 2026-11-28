@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:homizi/core/format/inr.dart';
 import 'package:homizi/core/l10n/translate.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/core/widgets/state_views.dart';
 import 'package:homizi/features/discovery/discovery_controller.dart';
@@ -63,7 +64,7 @@ class _Body extends ConsumerWidget {
     final roomie = findRoomieFirstName(person.name);
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
-      children: [
+      children: homiziStaggered([
         if (state.sample) ...[
           const FindRoomieSampleChip(),
           const SizedBox(height: 12),
@@ -160,7 +161,7 @@ class _Body extends ConsumerWidget {
               ? () => context.push(FindRoomiePaths.confirm(personId, home.id))
               : null,
         ),
-      ],
+      ]),
     );
   }
 }

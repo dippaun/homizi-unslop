@@ -3,6 +3,8 @@ import 'package:homizi/core/brand/homizi_mark.dart';
 import 'package:homizi/core/l10n/translate.dart';
 import 'package:homizi/core/layout/homizi_frame.dart';
 import 'package:homizi/core/matching/match_bands.dart';
+import 'package:homizi/core/motion/homizi_app_bar.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/core/widgets/homizi_back.dart';
 import 'package:homizi/core/widgets/match_score.dart';
@@ -34,7 +36,7 @@ class TenantFlowScaffold extends StatelessWidget {
     return Scaffold(
       key: pageKey,
       backgroundColor: HomiziColors.white,
-      appBar: AppBar(
+      appBar: HomiziAppBar(
         automaticallyImplyLeading: false,
         backgroundColor: HomiziColors.white,
         foregroundColor: HomiziColors.ink,
@@ -199,22 +201,24 @@ class _SideChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: selected ? HomiziColors.accent : HomiziColors.clear,
-      borderRadius: BorderRadius.circular(20),
-      child: InkWell(
-        key: chipKey,
-        onTap: onTap,
+    return HomiziPressScale(
+      child: Material(
+        color: selected ? HomiziColors.accent : HomiziColors.clear,
         borderRadius: BorderRadius.circular(20),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 10),
-          child: Text(
-            homiziText(context, label),
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: HomiziColors.ink,
-              fontWeight: FontWeight.w800,
-              fontFamily: 'PlusJakartaSans',
+        child: InkWell(
+          key: chipKey,
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(20),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 10),
+            child: Text(
+              homiziText(context, label),
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                color: HomiziColors.ink,
+                fontWeight: FontWeight.w800,
+                fontFamily: 'PlusJakartaSans',
+              ),
             ),
           ),
         ),

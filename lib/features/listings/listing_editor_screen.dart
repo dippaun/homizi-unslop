@@ -7,6 +7,8 @@ import 'package:homizi/core/config/app_config_provider.dart';
 import 'package:homizi/core/l10n/translate.dart';
 import 'package:homizi/core/location/location_models.dart' as geo;
 import 'package:homizi/core/location/location_providers.dart';
+import 'package:homizi/core/motion/homizi_app_bar.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/routing/route_paths.dart';
 import 'package:homizi/core/storage/device_string_store.dart';
 import 'package:homizi/core/theme/flow_accent.dart';
@@ -1070,7 +1072,7 @@ class _ListingEditorScreenState extends ConsumerState<ListingEditorScreen> {
           : HomiziColors.white,
       appBar: widget.postFlow
           ? PostPropertyBar(onBack: _listingBack)
-          : AppBar(
+          : HomiziAppBar(
               automaticallyImplyLeading: false,
               toolbarHeight: widget.spec ? 72 : null,
               backgroundColor: widget.spec ? HomiziColors.soft : null,
@@ -1144,7 +1146,7 @@ class _ListingEditorScreenState extends ConsumerState<ListingEditorScreen> {
                           20,
                           widget.postFlow ? 140 : 24,
                         ),
-                        children: [
+                        children: homiziStaggered([
                           if (widget.postFlow &&
                               widget.addressFirst &&
                               _stage == 0)
@@ -1553,7 +1555,7 @@ class _ListingEditorScreenState extends ConsumerState<ListingEditorScreen> {
                                 ),
                             ],
                           ],
-                        ],
+                        ]),
                       ),
                     ),
                   ],

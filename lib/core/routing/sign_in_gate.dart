@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:homizi/core/l10n/translate.dart';
+import 'package:homizi/core/motion/homizi_app_bar.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/routing/route_paths.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/core/widgets/homizi_back.dart';
@@ -161,9 +163,9 @@ class SignInContinuePage extends ConsumerWidget {
       child: Scaffold(
         key: const Key('sign-in-gate'),
         backgroundColor: HomiziColors.white,
-        appBar: AppBar(
+        appBar: const HomiziAppBar(
           automaticallyImplyLeading: false,
-          leading: const HomiziBackButton(),
+          leading: HomiziBackButton(),
           backgroundColor: HomiziColors.white,
           surfaceTintColor: HomiziColors.white,
           elevation: 0,
@@ -286,21 +288,23 @@ class _GradientCta extends StatelessWidget {
         ),
         borderRadius: BorderRadius.all(Radius.circular(16)),
       ),
-      child: Material(
-        color: HomiziColors.clear,
-        child: InkWell(
-          key: buttonKey,
-          onTap: onPressed,
-          borderRadius: const BorderRadius.all(Radius.circular(16)),
-          child: SizedBox(
-            height: 52,
-            child: Center(
-              child: Text(
-                label,
-                style: const TextStyle(
-                  color: HomiziColors.ink,
-                  fontWeight: FontWeight.w800,
-                  fontSize: 16,
+      child: HomiziPressScale(
+        child: Material(
+          color: HomiziColors.clear,
+          child: InkWell(
+            key: buttonKey,
+            onTap: onPressed,
+            borderRadius: const BorderRadius.all(Radius.circular(16)),
+            child: SizedBox(
+              height: 52,
+              child: Center(
+                child: Text(
+                  label,
+                  style: const TextStyle(
+                    color: HomiziColors.ink,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 16,
+                  ),
                 ),
               ),
             ),

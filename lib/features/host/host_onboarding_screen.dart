@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:homizi/core/config/app_config_provider.dart';
 import 'package:homizi/core/l10n/translate.dart';
+import 'package:homizi/core/motion/homizi_app_bar.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/routing/route_paths.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/core/widgets/homizi_back.dart';
@@ -567,7 +569,7 @@ class _HostOnboardingScreenState extends ConsumerState<HostOnboardingScreen> {
     return Scaffold(
       key: const Key('host-onboarding-screen'),
       backgroundColor: HomiziColors.white,
-      appBar: AppBar(
+      appBar: HomiziAppBar(
         automaticallyImplyLeading: false,
         backgroundColor: HomiziColors.white,
         surfaceTintColor: HomiziColors.white,
@@ -590,7 +592,7 @@ class _HostOnboardingScreenState extends ConsumerState<HostOnboardingScreen> {
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
                   keyboardDismissBehavior:
                       ScrollViewKeyboardDismissBehavior.onDrag,
-                  children: [
+                  children: homiziStaggered([
                     StepHeader(
                       step: _step + 1,
                       total: hostOnboardingStepCount,
@@ -615,11 +617,16 @@ class _HostOnboardingScreenState extends ConsumerState<HostOnboardingScreen> {
                           const SizedBox(height: 8),
                           Text(homiziText(context, copy.$2)),
                           const SizedBox(height: 20),
-                          _body(),
+                          HomiziStateSwitcher(
+                            child: KeyedSubtree(
+                              key: ValueKey<int>(_step),
+                              child: _body(),
+                            ),
+                          ),
                         ],
                       ),
                     ),
-                  ],
+                  ]),
                 ),
               ),
               Padding(
@@ -1080,37 +1087,38 @@ class _RoleCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: selected ? HomiziColors.accentWash : HomiziColors.white,
-      elevation: selected ? 0 : 2,
-      shadowColor: HomiziColors.shadowStrong,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      child: InkWell(
-        key: Key('host-role-${role.wire}'),
-        borderRadius: BorderRadius.circular(20),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      homiziText(context, role.title),
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
+    return HomiziPressScale(
+      child: Material(
+        color: selected ? HomiziColors.accentWash : HomiziColors.white,
+        elevation: selected ? 0 : 2,
+        shadowColor: HomiziColors.shadowStrong,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        child: InkWell(
+          key: Key('host-role-${role.wire}'),
+          borderRadius: BorderRadius.circular(20),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        homiziText(context, role.title),
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(fontWeight: FontWeight.w700),
                       ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(homiziText(context, hostRoleDetails[role] ?? '')),
-                  ],
+                      const SizedBox(height: 4),
+                      Text(homiziText(context, hostRoleDetails[role] ?? '')),
+                    ],
+                  ),
                 ),
-              ),
-              if (selected)
-                const Icon(Icons.check_circle, color: HomiziColors.accent),
-            ],
+                if (selected)
+                  const Icon(Icons.check_circle, color: HomiziColors.accent),
+              ],
+            ),
           ),
         ),
       ),

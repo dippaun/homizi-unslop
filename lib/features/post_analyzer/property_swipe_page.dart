@@ -6,6 +6,8 @@ import 'package:go_router/go_router.dart';
 import 'package:homizi/core/brand/homizi_mark.dart';
 import 'package:homizi/core/config/app_config_provider.dart';
 import 'package:homizi/core/l10n/translate.dart';
+import 'package:homizi/core/motion/homizi_app_bar.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/network/offline_failure.dart';
 import 'package:homizi/core/routing/route_paths.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
@@ -705,7 +707,7 @@ class PropertyDetailPreview extends StatelessWidget {
     return Scaffold(
       key: const Key('property-preview'),
       backgroundColor: HomiziColors.soft,
-      appBar: AppBar(
+      appBar: HomiziAppBar(
         automaticallyImplyLeading: false,
         leading: const _PopBack(),
         title: Text(homiziText(context, data.title)),
@@ -764,7 +766,7 @@ class InterestSentPage extends StatelessWidget {
     return Scaffold(
       key: const Key('property-interest-sent'),
       backgroundColor: HomiziColors.white,
-      appBar: AppBar(
+      appBar: HomiziAppBar(
         automaticallyImplyLeading: false,
         leading: const _PopBack(),
         title: Text(homiziText(context, 'Interest sent')),
@@ -774,7 +776,7 @@ class InterestSentPage extends StatelessWidget {
       ),
       body: ListView(
         padding: const EdgeInsets.all(24),
-        children: [
+        children: homiziStaggered([
           const Icon(Icons.check_circle, color: HomiziColors.success, size: 64),
           const SizedBox(height: 16),
           Text(
@@ -820,7 +822,7 @@ class InterestSentPage extends StatelessWidget {
             },
             child: Text(homiziText(context, 'View matches')),
           ),
-        ],
+        ]),
       ),
     );
   }

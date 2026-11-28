@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 import 'package:homizi/core/format/inr.dart';
 import 'package:homizi/core/l10n/translate.dart';
 import 'package:homizi/core/location/place_autocomplete_field.dart';
+import 'package:homizi/core/motion/homizi_app_bar.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/routing/route_paths.dart';
 import 'package:homizi/core/theme/flow_accent.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
@@ -145,7 +147,7 @@ class _HostSharedHomeScreenState extends ConsumerState<HostSharedHomeScreen> {
       backgroundColor: HomiziColors.surface,
       appBar: widget.postChrome
           ? const PostPropertyBar()
-          : AppBar(
+          : HomiziAppBar(
               automaticallyImplyLeading: false,
               leading: const HomiziBackButton(),
               title: Text(homiziText(context, 'Post a shared home')),
@@ -223,7 +225,7 @@ class _HostSharedHomeScreenState extends ConsumerState<HostSharedHomeScreen> {
     return ListView(
       key: const Key('host-shared-list'),
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
-      children: [
+      children: homiziStaggered([
         Text(
           homiziText(context, 'Add complete details'),
           style: text.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
@@ -549,7 +551,7 @@ class _HostSharedHomeScreenState extends ConsumerState<HostSharedHomeScreen> {
           onPressed: () => context.push(SharedHomePaths.hostRequests),
           child: Text(homiziText(context, 'See join requests')),
         ),
-      ],
+      ]),
     );
   }
 
@@ -594,7 +596,7 @@ class _HostSharedHomeScreenState extends ConsumerState<HostSharedHomeScreen> {
     return ListView(
       key: const Key('host-done-list'),
       padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
-      children: [
+      children: homiziStaggered([
         const ShDoneMark(),
         const SizedBox(height: 14),
         Text(
@@ -661,7 +663,7 @@ class _HostSharedHomeScreenState extends ConsumerState<HostSharedHomeScreen> {
             ),
           ),
         ],
-      ],
+      ]),
     );
   }
 }
@@ -753,7 +755,7 @@ class _HostJoinRequestsScreenState
     return Scaffold(
       key: const Key('host-requests-screen'),
       backgroundColor: HomiziColors.surface,
-      appBar: AppBar(
+      appBar: HomiziAppBar(
         automaticallyImplyLeading: false,
         leading: const HomiziBackButton(),
         title: Text(homiziText(context, 'Join requests')),

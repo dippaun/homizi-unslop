@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:homizi/core/l10n/translate.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/routing/route_paths.dart';
 import 'package:homizi/core/routing/sign_in_gate.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
@@ -61,7 +62,7 @@ class _RoomShareStartState extends ConsumerState<RoomShareStart> {
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-        children: [
+        children: homiziStaggered([
           Text(
             homiziText(context, 'What are you sharing?'),
             style: const TextStyle(
@@ -98,7 +99,7 @@ class _RoomShareStartState extends ConsumerState<RoomShareStart> {
               ),
             ],
           ),
-        ],
+        ]),
       ),
     );
   }

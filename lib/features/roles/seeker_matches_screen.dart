@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:homizi/core/format/inr.dart';
 import 'package:homizi/core/l10n/translate.dart';
 import 'package:homizi/core/layout/homizi_frame.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/routing/route_paths.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/core/widgets/homizi_back.dart';
@@ -218,7 +219,7 @@ class _SeekerMatchesScreenState extends ConsumerState<SeekerMatchesScreen> {
                     child: ListView(
                       key: const Key('seekers-shot'),
                       padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-                      children: [
+                      children: homiziStaggered([
                         Text(
                           homiziText(
                             context,
@@ -347,7 +348,7 @@ class _SeekerMatchesScreenState extends ConsumerState<SeekerMatchesScreen> {
                                     .toggleShortlist(row.profile.id),
                                 onOpen: () => _open(row, property!),
                               ),
-                      ],
+                      ]),
                     ),
                   ),
                 ],
@@ -796,33 +797,35 @@ class _SetPrioritiesBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
-      child: Material(
-        color: HomiziColors.accentWash,
-        borderRadius: BorderRadius.circular(14),
-        child: InkWell(
-          key: const Key('seekers-set-priorities'),
+      child: HomiziPressScale(
+        child: Material(
+          color: HomiziColors.accentWash,
           borderRadius: BorderRadius.circular(14),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Row(
-              children: [
-                const Icon(Icons.tune, color: HomiziColors.logoOrange),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    homiziText(
-                      context,
-                      'Set your priorities (budget, move-in, working professional, food, gender & age) to rank these profiles your way.',
-                    ),
-                    style: const TextStyle(
-                      color: HomiziColors.ink,
-                      fontSize: 13,
+          child: InkWell(
+            key: const Key('seekers-set-priorities'),
+            borderRadius: BorderRadius.circular(14),
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Row(
+                children: [
+                  const Icon(Icons.tune, color: HomiziColors.logoOrange),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      homiziText(
+                        context,
+                        'Set your priorities (budget, move-in, working professional, food, gender & age) to rank these profiles your way.',
+                      ),
+                      style: const TextStyle(
+                        color: HomiziColors.ink,
+                        fontSize: 13,
+                      ),
                     ),
                   ),
-                ),
-                const Icon(Icons.chevron_right, color: HomiziColors.ink),
-              ],
+                  const Icon(Icons.chevron_right, color: HomiziColors.ink),
+                ],
+              ),
             ),
           ),
         ),
