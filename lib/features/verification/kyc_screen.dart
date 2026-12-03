@@ -12,6 +12,7 @@ import 'package:homizi/features/verification/kyc_gateway.dart';
 import 'package:homizi/features/verification/kyc_launcher.dart';
 import 'package:homizi/features/verification/kyc_providers.dart';
 import 'package:homizi/ui/kit/kit.dart';
+import 'package:homizi/ui/kit/motion/homizi_lottie.dart';
 
 /// The steps of the Aadhaar + face check. Only the server (the Digio
 /// webhook) can move anyone to [verified].
@@ -649,10 +650,17 @@ class _KycScreenState extends ConsumerState<KycScreen>
       case KycPhase.verified:
         return [
           const SizedBox(height: 24),
-          const _Hero(
-            icon: Icons.verified,
-            color: HomiziColors.success,
-            wash: HomiziColors.successWash,
+          const Center(
+            child: HomiziLottie(
+              key: Key('kyc-success-lottie'),
+              asset: HomiziLottieAsset.kycDone,
+              size: 140,
+              fallback: _Hero(
+                icon: Icons.verified,
+                color: HomiziColors.success,
+                wash: HomiziColors.successWash,
+              ),
+            ),
           ),
           const SizedBox(height: 20),
           Text(

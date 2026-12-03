@@ -93,6 +93,7 @@ flutter:
     - assets/avatars/
     - assets/images/home/
     - assets/images/real/
+    - assets/lottie/
 
   fonts:
     - family: PlusJakartaSans

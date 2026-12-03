@@ -7,6 +7,7 @@ import 'package:homizi/core/network/offline_failure.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/features/demo/demo_copy.dart';
 import 'package:homizi/features/demo/demo_success.dart';
+import 'package:homizi/ui/kit/motion/homizi_lottie.dart';
 import 'package:homizi/ui/kit/motion/homizi_reveal.dart';
 import 'package:homizi/ui/kit/real_life_icons.dart';
 
@@ -134,18 +135,24 @@ class EmptyState extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Container(
-                width: 64,
-                height: 64,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: HomiziColors.logoOrange.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: const Icon(
-                  RealLifeIcons.house,
-                  color: HomiziColors.logoOrange,
-                  size: 30,
+              HomiziLottie(
+                key: const Key('empty-state-lottie'),
+                asset: HomiziLottieAsset.empty,
+                size: 120,
+                repeat: true,
+                fallback: Container(
+                  width: 64,
+                  height: 64,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: HomiziColors.logoOrange.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: const Icon(
+                    RealLifeIcons.house,
+                    color: HomiziColors.logoOrange,
+                    size: 30,
+                  ),
                 ),
               ),
               const SizedBox(height: 16),

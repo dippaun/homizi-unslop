@@ -8,6 +8,7 @@ import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/routing/route_paths.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/core/widgets/homizi_back.dart';
+import 'package:homizi/ui/kit/motion/homizi_lottie.dart';
 
 /// True while the staging demo is skipping login.
 bool demoModeOn(WidgetRef ref) {
@@ -102,18 +103,23 @@ class DemoSuccessBody extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(20, 32, 20, 32),
       children: homiziStaggered([
         const Center(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: HomiziColors.accentWash,
-              shape: BoxShape.circle,
-            ),
-            child: SizedBox(
-              width: 88,
-              height: 88,
-              child: Icon(
-                Icons.check_circle,
-                size: 48,
-                color: HomiziColors.accent,
+          child: HomiziLottie(
+            key: Key('demo-success-lottie'),
+            asset: HomiziLottieAsset.success,
+            size: 120,
+            fallback: DecoratedBox(
+              decoration: BoxDecoration(
+                color: HomiziColors.accentWash,
+                shape: BoxShape.circle,
+              ),
+              child: SizedBox(
+                width: 88,
+                height: 88,
+                child: Icon(
+                  Icons.check_circle,
+                  size: 48,
+                  color: HomiziColors.accent,
+                ),
               ),
             ),
           ),
