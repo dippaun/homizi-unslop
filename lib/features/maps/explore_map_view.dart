@@ -10,6 +10,7 @@ import 'package:homizi/features/discovery/domain/listing.dart';
 import 'package:homizi/features/maps/domain/geo.dart';
 import 'package:homizi/features/maps/map_pins.dart';
 import 'package:homizi/features/maps/map_runtime.dart';
+import 'package:homizi/ui/kit/motion/homizi_snap_sheet.dart';
 import 'package:latlong2/latlong.dart';
 
 class ExploreMapView extends StatefulWidget {
@@ -80,12 +81,15 @@ class _ExploreMapViewState extends State<ExploreMapView> {
       widget.onOpenListing(group.pins.first.listingId);
       return;
     }
-    showModalBottomSheet<void>(
+    showHomiziSnapSheet<void>(
       context: context,
-      showDragHandle: true,
+      snaps: const [0.5, 1],
+      initial: 0.5,
+      heightFactor: 0.7,
       builder: (context) {
         return SafeArea(
           child: ListView(
+            key: const Key('explore-cluster-sheet'),
             shrinkWrap: true,
             children: homiziStaggered([
               for (final pin in group.pins)

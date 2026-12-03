@@ -32,6 +32,7 @@ import 'package:homizi/features/nearby/nearby_places_page.dart';
 import 'package:homizi/features/nearby/nearby_places_service.dart';
 import 'package:homizi/features/office/office_location.dart';
 import 'package:homizi/features/office/office_repository.dart';
+import 'package:homizi/ui/kit/motion/homizi_snap_sheet.dart';
 
 /// "18 min (5.8 km)" when a provider measured the drive. Otherwise the
 /// shared unavailable label. Nothing here is guessed.
@@ -901,6 +902,54 @@ class _ListingNearbyMiniState extends ConsumerState<ListingNearbyMini> {
     setState(() => _rows = rows);
   }
 
+  /// The locality map in a snap sheet: half height first, drag up for the
+  /// full map and the nearby list.
+  void _openMapSheet() {
+    final rows = _nearbyPicks(_rows);
+    unawaited(
+      showHomiziSnapSheet<void>(
+        context: context,
+        snaps: const [0.5, 1],
+        initial: 0.5,
+        builder: (sheetContext) => ListView(
+          key: const Key('listing-map-sheet'),
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+          children: [
+            Text(
+              homiziText(sheetContext, 'Location'),
+              style: const TextStyle(
+                color: HomiziColors.ink,
+                fontWeight: FontWeight.w800,
+                fontSize: 20,
+              ),
+            ),
+            const SizedBox(height: 10),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(16),
+              child: ListingAreaMap(
+                listing: widget.listing,
+                height: 300,
+                showPin: true,
+                interactive: false,
+              ),
+            ),
+            const SizedBox(height: 12),
+            for (final row in rows) _NearbyPlaceRow(row: row),
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              onPressed: () {
+                Navigator.of(sheetContext).pop();
+                _open();
+              },
+              icon: const Icon(Icons.place_outlined),
+              label: Text(homiziText(sheetContext, 'All nearby places')),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   void _open() {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
@@ -955,14 +1004,22 @@ class _ListingNearbyMiniState extends ConsumerState<ListingNearbyMini> {
                 else
                   for (final row in picks) _NearbyPlaceRow(row: row),
                 const SizedBox(height: 8),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
-                  child: ListingAreaMap(
-                    listing: widget.listing,
-                    height: 132,
-                    showPin: true,
-                    showCaption: false,
-                    interactive: false,
+                GestureDetector(
+                  key: const Key('listing-map-thumb'),
+                  behavior: HitTestBehavior.opaque,
+                  onTap: homiziSnapSheetsOn(context) ? _openMapSheet : null,
+                  child: AbsorbPointer(
+                    absorbing: homiziSnapSheetsOn(context),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: ListingAreaMap(
+                        listing: widget.listing,
+                        height: 132,
+                        showPin: true,
+                        showCaption: false,
+                        interactive: false,
+                      ),
+                    ),
                   ),
                 ),
               ],
@@ -1558,8 +1615,61 @@ class ListingCostSection extends StatelessWidget {
   final RentingCost cost;
   final bool detailed;
 
+  void _openSheet(BuildContext context) {
+    unawaited(
+      showHomiziSnapSheet<void>(
+        context: context,
+        snaps: const [0.6, 1],
+        initial: 0.6,
+        builder: (sheetContext) => ListView(
+          key: const Key('listing-cost-sheet'),
+          padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+          children: [
+            Text(
+              homiziText(sheetContext, 'Cost of renting'),
+              style: const TextStyle(
+                color: HomiziColors.ink,
+                fontWeight: FontWeight.w800,
+                fontSize: 20,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              homiziText(
+                sheetContext,
+                'Move-in ${formatInr(cost.moveInTotal)}',
+              ),
+              style: const TextStyle(color: HomiziColors.muted),
+            ),
+            const SizedBox(height: 12),
+            RentCostBreakdown(cost: cost, detailed: detailed, showIntro: false),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (homiziSnapSheetsOn(context)) {
+      return ListTile(
+        key: const Key('listing-cost-section'),
+        contentPadding: EdgeInsets.zero,
+        onTap: () => _openSheet(context),
+        title: Text(
+          homiziText(context, 'Cost of renting'),
+          style: const TextStyle(
+            color: HomiziColors.ink,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        subtitle: Text(
+          homiziText(context, 'Move-in ${formatInr(cost.moveInTotal)}'),
+          style: const TextStyle(color: HomiziColors.muted),
+        ),
+        trailing: const Icon(Icons.expand_less, color: HomiziColors.ink),
+      );
+    }
     return Theme(
       data: Theme.of(context).copyWith(dividerColor: HomiziColors.clear),
       child: ExpansionTile(
