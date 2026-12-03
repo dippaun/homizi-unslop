@@ -194,7 +194,12 @@ void main() {
     router.go('/listing/lst_koramangala');
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
-    expect(find.byKey(const Key('contact-gate')), findsOneWidget);
+    // The privacy card now sits in the last pinned section, below the fold,
+    // so it is built but off screen.
+    expect(
+      find.byKey(const Key('contact-gate'), skipOffstage: false),
+      findsOneWidget,
+    );
   });
 
   testWidgets('home screenshots stay opt-in', (tester) async {

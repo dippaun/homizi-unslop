@@ -1,6 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:homizi/core/motion/flutter_test_env.dart';
 import 'package:homizi/core/motion/homizi_motion.dart';
+
+/// flutter_animate starts every [Animate] on a zero-length timer, which
+/// `flutter test` reports as pending when a test ends on the frame that
+/// mounted it. So under `flutter test` these widgets skip the animation and
+/// show their end state, as `homiziPageSettle` does for paging.
+bool get homiziAnimates => !homiziUnderFlutterTest;
 
 /// Fade and small rise for something that arrives while the page is already
 /// on screen, such as the next page of an infinite list. Uses the same
@@ -36,7 +43,7 @@ class _HomiziRevealState extends State<HomiziReveal> {
 
   @override
   Widget build(BuildContext context) {
-    if (homiziReduceMotion(context)) {
+    if (!homiziAnimates || homiziReduceMotion(context)) {
       return widget.child;
     }
     return Animate(
@@ -77,7 +84,7 @@ class HomiziScrollLinked extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (homiziReduceMotion(context)) {
+    if (!homiziAnimates || homiziReduceMotion(context)) {
       return ListenableBuilder(
         listenable: controller,
         child: child,

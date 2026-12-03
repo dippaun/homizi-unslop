@@ -7,6 +7,7 @@ import 'package:homizi/core/network/offline_failure.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/features/demo/demo_copy.dart';
 import 'package:homizi/features/demo/demo_success.dart';
+import 'package:homizi/ui/kit/motion/homizi_reveal.dart';
 import 'package:homizi/ui/kit/real_life_icons.dart';
 
 enum ViewStatus { ready, loading, empty, error }
@@ -245,7 +246,7 @@ class _SettleIn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (homiziReduceMotion(context)) {
+    if (!homiziAnimates || homiziReduceMotion(context)) {
       return child;
     }
     return child.animate().scale(

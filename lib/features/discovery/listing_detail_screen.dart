@@ -318,6 +318,10 @@ class _ListingDetailScreenState extends ConsumerState<ListingDetailScreen> {
             HomiziStagger(
               child: CustomScrollView(
                 controller: _scroll,
+                // The page is a handful of sections. Building them all keeps
+                // it as it was when it was one long column (find-in-page,
+                // screen readers, the contact gate).
+                scrollCacheExtent: const ScrollCacheExtent.pixels(6000),
                 slivers: [
                   SliverToBoxAdapter(
                     child: Column(

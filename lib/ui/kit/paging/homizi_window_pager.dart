@@ -2,14 +2,13 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:homizi/core/motion/flutter_test_env.dart';
 import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
 
 /// Pause before a next page lands, so the skeleton footer is seen and the
-/// new cards do not jump in mid-scroll. `flutter test` sets FLUTTER_TEST and
-/// gets no pause.
-const Duration homiziPageSettle = bool.fromEnvironment('FLUTTER_TEST')
-    ? Duration.zero
-    : Duration(milliseconds: 320);
+/// new cards do not jump in mid-scroll. `flutter test` gets no pause.
+Duration get homiziPageSettle =>
+    homiziUnderFlutterTest ? Duration.zero : const Duration(milliseconds: 320);
 
 /// Feeds an infinite-scroll list from a list that is already on the phone.
 ///
@@ -21,7 +20,8 @@ const Duration homiziPageSettle = bool.fromEnvironment('FLUTTER_TEST')
 /// A source that can fail or load by page (a server query) can call [fail]
 /// and [retry] and the list shows the first-page or next-page error.
 class HomiziWindowPager<T> {
-  HomiziWindowPager({required this.pageSize, this.settle = homiziPageSettle});
+  HomiziWindowPager({required this.pageSize, Duration? settle})
+    : settle = settle ?? homiziPageSettle;
 
   final int pageSize;
   final Duration settle;
