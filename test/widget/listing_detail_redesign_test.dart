@@ -18,6 +18,100 @@ import 'package:homizi/features/profile_create/own_verification.dart';
 import 'package:homizi/features/session/session_controller.dart';
 import 'package:homizi/features/session/session_state.dart';
 
+/// The vertical listing-detail view, not the photo strip.
+Finder detailScrollable() => find
+    .descendant(
+      of: find.byType(CustomScrollView),
+      matching: find.byWidgetPredicate(
+        (widget) => widget is Scrollable && widget.axis == Axis.vertical,
+      ),
+    )
+    .first;
+
+/// Keep the target between the pinned header and the bottom action bar
+/// so a tap hits the control. [Scrollable.ensureVisible] can leave a
+/// sliver child under that chrome.
+Future<void> showBelowChrome(WidgetTester tester, Finder finder) async {
+  final state = tester.state<ScrollableState>(detailScrollable());
+  for (var i = 0; i < 30; i++) {
+    final rect = tester.getRect(finder);
+    final mid = (rect.top + rect.bottom) / 2;
+    final hit = finder.hitTestable().evaluate().isNotEmpty;
+    if (hit && rect.top >= 130 && rect.bottom <= 780) {
+      return;
+    }
+    // Too high (under the glass/header) → scroll up. Too low (under the
+    // action bar) → scroll down.
+    final adjust = mid < 400 ? -220.0 : 220.0;
+    final next = (state.position.pixels + adjust).clamp(
+      0.0,
+      state.position.maxScrollExtent,
+    );
+    if ((next - state.position.pixels).abs() < 0.5) {
+      return;
+    }
+    state.position.jumpTo(next);
+    await tester.pump();
+  }
+}
+
+/// The nearby list and the commute line load after the section is first
+/// built, which is only when its sliver scrolls into cache.
+Future<void> waitForDetail(WidgetTester tester, Finder finder) async {
+  for (var i = 0; i < 25; i++) {
+    if (finder.evaluate().isNotEmpty) {
+      return;
+    }
+    await tester.pump(const Duration(milliseconds: 50));
+  }
+}
+
+Future<void> revealDetail(WidgetTester tester, Finder finder) async {
+  if (finder.evaluate().isNotEmpty) {
+    await showBelowChrome(tester, finder);
+    return;
+  }
+  final state = tester.state<ScrollableState>(detailScrollable());
+
+  Future<bool> step(double delta) async {
+    final pos = state.position;
+    final extent = pos.maxScrollExtent;
+    final next = (pos.pixels + delta).clamp(0.0, extent);
+    if ((next - pos.pixels).abs() < 0.5) {
+      await tester.drag(detailScrollable(), Offset(0, -delta));
+    } else {
+      pos.jumpTo(next);
+    }
+    await tester.pump();
+    return finder.evaluate().isNotEmpty;
+  }
+
+  for (final delta in const [450.0, -450.0]) {
+    var stuck = 0;
+    for (var i = 0; i < 40; i++) {
+      final pixels = state.position.pixels;
+      final extent = state.position.maxScrollExtent;
+      if (await step(delta)) {
+        await showBelowChrome(tester, finder);
+        return;
+      }
+      if ((state.position.pixels - pixels).abs() < 0.5 &&
+          (state.position.maxScrollExtent - extent).abs() < 0.5) {
+        stuck += 1;
+        if (stuck >= 3) {
+          break;
+        }
+      } else {
+        stuck = 0;
+      }
+    }
+  }
+  fail(
+    'Could not reveal $finder after scrolling '
+    '(pixels=${state.position.pixels}, max=${state.position.maxScrollExtent})',
+  );
+}
+
 void main() {
   test('office commute formats a measured drive and nothing else', () {
     expect(
@@ -74,8 +168,6 @@ void main() {
     expect(find.text('1/6'), findsOneWidget);
     expect(find.text('Living room photo'), findsWidgets);
     expect(find.text('Sunlit 2BHK in Koramangala'), findsOneWidget);
-    expect(find.text('0%'), findsWidgets);
-    expect(find.byKey(const Key('why-match-icons')), findsOneWidget);
     expect(find.byKey(const Key('listing-detail-place')), findsOneWidget);
     expect(find.textContaining('Koramangala, Bengaluru'), findsWidgets);
     expect(find.textContaining('₹ 22,000'), findsOneWidget);
@@ -89,15 +181,22 @@ void main() {
     expect(find.text('Lift'), findsOneWidget);
     expect(find.text('Power Backup'), findsOneWidget);
     expect(find.text('Parking'), findsWidgets);
+    await revealDetail(tester, find.byKey(const Key('listing-office-commute')));
     expect(find.byKey(const Key('listing-office-commute')), findsOneWidget);
     expect(find.text('Add office'), findsOneWidget);
     expect(find.byKey(const Key('listing-nearby-places')), findsOneWidget);
     expect(find.byKey(const Key('listing-area-map')), findsOneWidget);
+    await revealDetail(tester, find.byKey(const Key('listing-view-profile')));
     expect(find.text('Rohan M.'), findsWidgets);
     expect(find.text('Verified Host'), findsOneWidget);
     expect(find.byKey(const Key('listing-view-profile')), findsOneWidget);
+    await revealDetail(tester, find.text('Why this matches?'));
+    await tester.pumpAndSettle();
     expect(find.text('Why this matches?'), findsOneWidget);
+    expect(find.text('0%'), findsWidgets);
+    expect(find.byKey(const Key('why-match-icons')), findsOneWidget);
     expect(find.textContaining('missing'), findsWidgets);
+    await revealDetail(tester, find.text('Cost of renting'));
     expect(find.text('Cost of renting'), findsOneWidget);
     expect(find.byKey(const Key('listing-skip')), findsOneWidget);
     expect(find.byKey(const Key('listing-save')), findsOneWidget);
@@ -112,22 +211,27 @@ void main() {
     );
     expect(find.byIcon(Icons.flag_outlined), findsNothing);
     expect(find.text('Listing'), findsNothing);
+    await revealDetail(
+      tester,
+      find.text('The street address appears after a visit is agreed.'),
+    );
     expect(
       find.text('The street address appears after a visit is agreed.'),
       findsOneWidget,
     );
+    await revealDetail(tester, find.byKey(const Key('contact-gate')));
     expect(find.byKey(const Key('contact-gate')), findsOneWidget);
     expect(find.textContaining('+91'), findsNothing);
     expect(find.textContaining('@'), findsNothing);
 
-    await tester.ensureVisible(find.byKey(const Key('listing-thumb-1')));
+    await revealDetail(tester, find.byKey(const Key('listing-thumb-1')));
     await tester.tap(find.byKey(const Key('listing-thumb-1')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('2/6'), findsOneWidget);
     expect(find.text('Bedroom photo'), findsWidgets);
 
-    await tester.ensureVisible(find.byKey(const Key('listing-hero')));
+    await revealDetail(tester, find.byKey(const Key('listing-hero')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('listing-hero')));
     await tester.pumpAndSettle();
@@ -148,7 +252,7 @@ void main() {
     ).pop();
     await tester.pumpAndSettle();
 
-    await tester.ensureVisible(find.byKey(const Key('listing-view-profile')));
+    await revealDetail(tester, find.byKey(const Key('listing-view-profile')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('listing-view-profile')));
     await tester.pumpAndSettle();
@@ -158,7 +262,7 @@ void main() {
     await tester.pageBack();
     await tester.pumpAndSettle();
 
-    await tester.ensureVisible(find.byKey(const Key('listing-cost-section')));
+    await revealDetail(tester, find.byKey(const Key('listing-cost-section')));
     await tester.tap(find.byKey(const Key('listing-cost-section')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('listing-cost-move-in')), findsOneWidget);
@@ -271,8 +375,8 @@ void main() {
 
     router.pop();
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.byKey(const Key('listing-add-office')));
-    await tester.pumpAndSettle();
+    await revealDetail(tester, find.byKey(const Key('listing-add-office')));
+    expect(find.byKey(const Key('listing-add-office')), findsOneWidget);
     await tester.tap(find.byKey(const Key('listing-add-office')));
     await tester.pumpAndSettle();
     expect(find.text('Add your office'), findsOneWidget);
@@ -281,13 +385,13 @@ void main() {
   testWidgets('nearby card opens the shared nearby page', (tester) async {
     await _pump(tester, 'lst_koramangala', const Size(390, 900));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.byKey(const Key('listing-nearby-places')));
-    await tester.pumpAndSettle();
+    await revealDetail(tester, find.byKey(const Key('listing-nearby-places')));
+    await waitForDetail(tester, find.textContaining('Metro'));
     expect(find.textContaining('Metro'), findsWidgets);
     expect(find.textContaining('Mall'), findsWidgets);
     expect(find.textContaining('hospital'), findsWidgets);
 
-    await tester.ensureVisible(find.byKey(const Key('listing-nearby-places')));
+    await revealDetail(tester, find.byKey(const Key('listing-nearby-places')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('listing-nearby-places')));
     await tester.pumpAndSettle();
@@ -327,12 +431,13 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.byKey(const Key('listing-office-commute')));
-    await tester.pumpAndSettle();
+    await revealDetail(tester, find.byKey(const Key('listing-office-commute')));
+    await waitForDetail(tester, find.textContaining('Car 18 min'));
 
     expect(find.textContaining('Car 18 min'), findsOneWidget);
     expect(find.text('Add office'), findsNothing);
     expect(find.text('Close to office'), findsNothing);
+    await revealDetail(tester, find.byKey(const Key('why-match-icons')));
     expect(find.byKey(const Key('why-match-icons')), findsOneWidget);
   });
 
@@ -346,7 +451,7 @@ void main() {
       phoneVerified: true,
     );
 
-    await tester.ensureVisible(find.text('Message'));
+    await revealDetail(tester, find.text('Message'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Message'));
     await tester.pumpAndSettle();
