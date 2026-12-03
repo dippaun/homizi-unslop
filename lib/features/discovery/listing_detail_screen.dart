@@ -1,7 +1,10 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_sticky_header/flutter_sticky_header.dart';
 import 'package:go_router/go_router.dart';
 import 'package:homizi/core/config/app_config_provider.dart';
 import 'package:homizi/core/format/place_label.dart';
@@ -313,198 +316,223 @@ class _ListingDetailScreenState extends ConsumerState<ListingDetailScreen> {
         child: Stack(
           children: [
             HomiziStagger(
-              child: ListView(
+              child: CustomScrollView(
                 controller: _scroll,
-                padding: EdgeInsets.zero,
-                children: [
-                  ListingDetailGallery(
-                    scrollController: _scroll,
-                    assets: listing.photoAssets,
-                    labels: labels,
-                    heroTag: listing.heroTag,
-                    verified: badges.verifiedListing,
-                    saved: saved,
-                    onSave: discovery.busy
-                        ? null
-                        : () => unawaited(_toggleSave(listing.id)),
-                    onShare: () => _share(listing),
-                    onReport: () => context.push(
-                      RoutePaths.reportLocation(
-                        targetType: 'property',
-                        targetId: listing.id,
-                        blockedUserId: listing.hostUserId,
-                      ),
-                    ),
-                  ),
-                  if (listing.photoCount < 3)
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: OutlinedButton.icon(
-                          key: const Key('request-photos'),
-                          onPressed: () => unawaited(_requestPhotos()),
-                          icon: const Icon(Icons.add_a_photo_outlined),
-                          label: Text(homiziText(context, 'Request photos')),
-                        ),
-                      ),
-                    ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+                slivers: [
+                  SliverToBoxAdapter(
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        HomiziStaggerItem(
-                          index: 0,
-                          child: ListingTitleBlock(
-                            listing: listing,
-                            match: matchScore,
+                        ListingDetailGallery(
+                          scrollController: _scroll,
+                          assets: listing.photoAssets,
+                          labels: labels,
+                          heroTag: listing.heroTag,
+                          verified: badges.verifiedListing,
+                          saved: saved,
+                          onSave: discovery.busy
+                              ? null
+                              : () => unawaited(_toggleSave(listing.id)),
+                          onShare: () => _share(listing),
+                          onReport: () => context.push(
+                            RoutePaths.reportLocation(
+                              targetType: 'property',
+                              targetId: listing.id,
+                              blockedUserId: listing.hostUserId,
+                            ),
                           ),
                         ),
-                        const SizedBox(height: 8),
-                        HomiziStaggerItem(
-                          index: 1,
-                          child: ListingPlaceRow(listing: listing),
-                        ),
-                        const SizedBox(height: 12),
-                        HomiziStaggerItem(
-                          index: 2,
-                          child: ListingPriceBlock(listing: listing),
-                        ),
-                        const SizedBox(height: 16),
-                        HomiziStaggerItem(
-                          index: 3,
-                          child: ListingSpecRow(listing: listing),
-                        ),
-                        const SizedBox(height: 20),
-                        HomiziStaggerItem(
-                          index: 4,
-                          child: ListingAmenityGrid(listing: listing),
-                        ),
-                        const SizedBox(height: 16),
-                        ListingPlaceCards(
+                        if (listing.photoCount < 3)
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+                            child: Align(
+                              alignment: Alignment.centerLeft,
+                              child: OutlinedButton.icon(
+                                key: const Key('request-photos'),
+                                onPressed: () => unawaited(_requestPhotos()),
+                                icon: const Icon(Icons.add_a_photo_outlined),
+                                label: Text(
+                                  homiziText(context, 'Request photos'),
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  _GlassGap(height: _glassHeight(context)),
+                  _DetailSection(
+                    title: 'About this home',
+                    sectionKey: const Key('listing-section-about'),
+                    children: [
+                      HomiziStaggerItem(
+                        index: 0,
+                        child: ListingTitleBlock(
                           listing: listing,
-                          point: areaPoint,
-                          onCommute: _onCommute,
+                          match: matchScore,
                         ),
+                      ),
+                      const SizedBox(height: 8),
+                      HomiziStaggerItem(
+                        index: 1,
+                        child: ListingPlaceRow(listing: listing),
+                      ),
+                      const SizedBox(height: 12),
+                      HomiziStaggerItem(
+                        index: 2,
+                        child: ListingPriceBlock(listing: listing),
+                      ),
+                      const SizedBox(height: 16),
+                      HomiziStaggerItem(
+                        index: 3,
+                        child: ListingSpecRow(listing: listing),
+                      ),
+                      const SizedBox(height: 20),
+                      HomiziStaggerItem(
+                        index: 4,
+                        child: ListingAmenityGrid(listing: listing),
+                      ),
+                    ],
+                  ),
+                  _DetailSection(
+                    title: 'Location',
+                    sectionKey: const Key('listing-section-location'),
+                    children: [
+                      ListingPlaceCards(
+                        listing: listing,
+                        point: areaPoint,
+                        onCommute: _onCommute,
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        homiziText(
+                          context,
+                          'The circle is the locality, not the building. The exact point stays hidden until a visit is agreed.',
+                        ),
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: HomiziColors.muted,
+                        ),
+                      ),
+                    ],
+                  ),
+                  _DetailSection(
+                    title: 'Host and trust',
+                    sectionKey: const Key('listing-section-host'),
+                    children: [
+                      ListingHostRow(
+                        listing: listing,
+                        verifiedHost: badges.hostVerified || badges.verified,
+                        replyLabel: hours == null
+                            ? null
+                            : replyWithinLabel(hours),
+                      ),
+                      const SizedBox(height: 10),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          if (badges.verified)
+                            VerifiedBadge(
+                              label: homiziText(context, 'Verified'),
+                              showCheck: true,
+                            ),
+                          if (badges.verifiedListing)
+                            const VerifiedBadge(
+                              label: 'Verified listing',
+                              showCheck: true,
+                            ),
+                          VerifiedBadge(
+                            label: badges.photosVerified
+                                ? 'Photos verified'
+                                : 'Photos declared',
+                            showCheck: badges.photosVerified,
+                          ),
+                          VerifiedBadge(label: listing.hostKind),
+                        ],
+                      ),
+                      if (listing.trust.any) ...[
+                        const SizedBox(height: 8),
+                        TrustBadgeRow(badges: listing.trust),
+                      ],
+                      if (!listing.trust.anyIdentity) ...[
                         const SizedBox(height: 8),
                         Text(
                           homiziText(
                             context,
-                            'The circle is the locality, not the building. The exact point stays hidden until a visit is agreed.',
+                            'Aadhaar and face badges appear only after Digio confirms them.',
                           ),
-                          style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(color: HomiziColors.muted),
+                          key: const Key('listing-identity-note'),
+                          style: Theme.of(context).textTheme.bodySmall,
                         ),
-                        const SizedBox(height: 20),
-                        ListingHostRow(
-                          listing: listing,
-                          verifiedHost: badges.hostVerified || badges.verified,
-                          replyLabel: hours == null
-                              ? null
-                              : replyWithinLabel(hours),
-                        ),
-                        const SizedBox(height: 10),
+                      ],
+                      const SizedBox(height: 20),
+                      ListingWhyMatch(listing: listing, match: matchScore),
+                      const SizedBox(height: 8),
+                      if (!_summaryIsBoilerplate(listing.summary)) ...[
+                        Text(homiziText(context, listing.summary)),
+                        const SizedBox(height: 12),
+                      ],
+                      if (listing.friendlyTags.isNotEmpty) ...[
                         Wrap(
                           spacing: 8,
                           runSpacing: 8,
                           children: [
-                            if (badges.verified)
-                              VerifiedBadge(
-                                label: homiziText(context, 'Verified'),
-                                showCheck: true,
+                            for (final tag in listing.friendlyTags)
+                              Chip(
+                                key: Key('detail-tag-$tag'),
+                                label: Text(
+                                  homiziText(
+                                    context,
+                                    listingFriendlyTagLabel(tag),
+                                  ),
+                                ),
+                                side: BorderSide.none,
+                                backgroundColor: HomiziColors.accentWash,
                               ),
-                            if (badges.verifiedListing)
-                              const VerifiedBadge(
-                                label: 'Verified listing',
-                                showCheck: true,
-                              ),
-                            VerifiedBadge(
-                              label: badges.photosVerified
-                                  ? 'Photos verified'
-                                  : 'Photos declared',
-                              showCheck: badges.photosVerified,
-                            ),
-                            VerifiedBadge(label: listing.hostKind),
                           ],
                         ),
-                        if (listing.trust.any) ...[
-                          const SizedBox(height: 8),
-                          TrustBadgeRow(badges: listing.trust),
-                        ],
-                        if (!listing.trust.anyIdentity) ...[
-                          const SizedBox(height: 8),
-                          Text(
-                            homiziText(
-                              context,
-                              'Aadhaar and face badges appear only after Digio confirms them.',
-                            ),
-                            key: const Key('listing-identity-note'),
-                            style: Theme.of(context).textTheme.bodySmall,
-                          ),
-                        ],
-                        const SizedBox(height: 20),
-                        ListingWhyMatch(listing: listing, match: matchScore),
-                        const SizedBox(height: 8),
-                        if (!_summaryIsBoilerplate(listing.summary)) ...[
-                          Text(homiziText(context, listing.summary)),
-                          const SizedBox(height: 12),
-                        ],
-                        if (listing.friendlyTags.isNotEmpty) ...[
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
-                            children: [
-                              for (final tag in listing.friendlyTags)
-                                Chip(
-                                  key: Key('detail-tag-$tag'),
-                                  label: Text(
-                                    homiziText(
-                                      context,
-                                      listingFriendlyTagLabel(tag),
-                                    ),
-                                  ),
-                                  side: BorderSide.none,
-                                  backgroundColor: HomiziColors.accentWash,
-                                ),
-                            ],
-                          ),
-                          const SizedBox(height: 12),
-                        ],
-                        ListingLowerSection(
-                          listing: listing,
-                          cost: cost,
-                          detailed: publishedHome != null,
-                          addressShown: _address.showsLine,
-                          addressLine: _address.line,
-                          landmark: _address.landmark,
-                          gate: gate,
-                          matchId: match?.matchId,
-                          onMessage: () => unawaited(
-                            openProfileChat(
-                              context,
-                              ref,
-                              otherUserId: listing.hostUserId,
-                              name:
-                                  match?.otherDisplayName ??
-                                  listing.hostDisplayName,
-                              avatarUrl: listing.hostAvatarUrl,
-                              listingId: listing.id,
-                              listingTitle: listing.title,
-                            ),
+                        const SizedBox(height: 12),
+                      ],
+                    ],
+                  ),
+                  _DetailSection(
+                    title: 'Cost and details',
+                    sectionKey: const Key('listing-section-cost'),
+                    last: true,
+                    children: [
+                      ListingLowerSection(
+                        listing: listing,
+                        cost: cost,
+                        detailed: publishedHome != null,
+                        addressShown: _address.showsLine,
+                        addressLine: _address.line,
+                        landmark: _address.landmark,
+                        gate: gate,
+                        matchId: match?.matchId,
+                        onMessage: () => unawaited(
+                          openProfileChat(
+                            context,
+                            ref,
+                            otherUserId: listing.hostUserId,
+                            name:
+                                match?.otherDisplayName ??
+                                listing.hostDisplayName,
+                            avatarUrl: listing.hostAvatarUrl,
+                            listingId: listing.id,
+                            listingTitle: listing.title,
                           ),
                         ),
-                        if (match != null)
-                          OwnContactShare(
-                            match: match,
-                            onDeviceOnly:
-                                !ref
-                                    .watch(appConfigProvider)
-                                    .connectsToSupabase ||
-                                ref.watch(forceDemoModeProvider),
-                          ),
-                      ],
-                    ),
+                      ),
+                      if (match != null)
+                        OwnContactShare(
+                          match: match,
+                          onDeviceOnly:
+                              !ref
+                                  .watch(appConfigProvider)
+                                  .connectsToSupabase ||
+                              ref.watch(forceDemoModeProvider),
+                        ),
+                    ],
                   ),
                 ],
               ),
@@ -623,5 +651,115 @@ class EmptyMessage extends StatelessWidget {
         child: Text(homiziText(context, text)),
       ),
     );
+  }
+}
+
+/// Height of the glass title that fades in over the page once the photo has
+/// scrolled away. Pinned section headers sit just below it.
+double _glassHeight(BuildContext context) =>
+    MediaQuery.paddingOf(context).top + 52;
+
+/// One section of the detail page, with a header that pins under the glass
+/// title while its content scrolls past.
+class _DetailSection extends StatelessWidget {
+  const _DetailSection({
+    required this.title,
+    required this.sectionKey,
+    required this.children,
+    this.last = false,
+  });
+
+  final String title;
+  final Key sectionKey;
+  final List<Widget> children;
+  final bool last;
+
+  @override
+  Widget build(BuildContext context) {
+    return SliverStickyHeader.builder(
+      key: sectionKey,
+      builder: (context, state) =>
+          _SectionHeader(title: title, pinned: state.isPinned),
+      sliver: SliverPadding(
+        padding: EdgeInsets.fromLTRB(20, 4, 20, last ? 24 : 20),
+        sliver: SliverToBoxAdapter(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: children,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SectionHeader extends StatelessWidget {
+  const _SectionHeader({required this.title, required this.pinned});
+
+  final String title;
+  final bool pinned;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: HomiziColors.white,
+        border: Border(
+          bottom: BorderSide(
+            color: pinned ? HomiziColors.line : HomiziColors.clear,
+          ),
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
+        child: Align(
+          alignment: Alignment.centerLeft,
+          child: Text(
+            homiziText(context, title),
+            style: Theme.of(context).textTheme.titleSmall?.copyWith(
+              color: HomiziColors.ink,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A sliver that takes no room in the scroll but tells the slivers after it
+/// that the top [height] of the viewport is covered, so pinned headers stop
+/// below the glass title instead of under it.
+class _GlassGap extends SingleChildRenderObjectWidget {
+  const _GlassGap({required this.height});
+
+  final double height;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderGlassGap(height);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderGlassGap renderObject) {
+    renderObject.height = height;
+  }
+}
+
+class _RenderGlassGap extends RenderSliver {
+  _RenderGlassGap(this._height);
+
+  double _height;
+
+  set height(double value) {
+    if (_height != value) {
+      _height = value;
+      markNeedsLayout();
+    }
+  }
+
+  @override
+  void performLayout() {
+    final paint = math.min(_height, constraints.remainingPaintExtent);
+    geometry = SliverGeometry(paintExtent: paint, maxPaintExtent: _height);
   }
 }

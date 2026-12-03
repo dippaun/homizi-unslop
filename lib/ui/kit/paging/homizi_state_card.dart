@@ -32,45 +32,47 @@ class HomiziStateCard extends StatelessWidget {
     ]);
     return HomiziMixScope.ensure(
       context,
-      Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        child: Box(
-          style: style,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(
-                icon,
-                color: (isError ? HomiziTokens.error : HomiziTokens.accent)
-                    .resolve(context),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    StyledText(
-                      homiziText(context, title),
-                      style: TextStyler()
-                          .fontWeight(.w800)
-                          .color(HomiziTokens.ink()),
-                    ),
-                    const SizedBox(height: 4),
-                    StyledText(
-                      homiziText(context, message),
-                      style: TextStyler().color(HomiziTokens.inkSoft()),
-                    ),
-                    if (actionLabel != null && onAction != null) ...[
-                      const SizedBox(height: 8),
-                      OutlinedButton(
-                        onPressed: onAction,
-                        child: Text(homiziText(context, actionLabel!)),
-                      ),
-                    ],
-                  ],
+      Builder(
+        builder: (context) => Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: Box(
+            style: style,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(
+                  icon,
+                  color: (isError ? HomiziTokens.error : HomiziTokens.accent)
+                      .resolve(context),
                 ),
-              ),
-            ],
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      StyledText(
+                        homiziText(context, title),
+                        style: TextStyler()
+                            .fontWeight(.w800)
+                            .color(HomiziTokens.ink()),
+                      ),
+                      const SizedBox(height: 4),
+                      StyledText(
+                        homiziText(context, message),
+                        style: TextStyler().color(HomiziTokens.inkSoft()),
+                      ),
+                      if (actionLabel != null && onAction != null) ...[
+                        const SizedBox(height: 8),
+                        OutlinedButton(
+                          onPressed: onAction,
+                          child: Text(homiziText(context, actionLabel!)),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
