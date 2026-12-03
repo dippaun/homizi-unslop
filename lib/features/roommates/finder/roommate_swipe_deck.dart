@@ -74,6 +74,8 @@ class _RoommateSwipeDeckState extends State<RoommateSwipeDeck>
   var _generation = 0;
   var _pending = 0;
   var _canUndo = false;
+  FinderPerson? _lastSkipped;
+  var _skipGeneration = -1;
 
   @override
   void initState() {
@@ -113,10 +115,18 @@ class _RoommateSwipeDeckState extends State<RoommateSwipeDeck>
     if (_sameIds(rest, next)) {
       return;
     }
+    if (rest.isNotEmpty && next.isNotEmpty && rest.first == next.first) {
+      // Same person on top (a reload or re-rank behind it): keep the swiped
+      // history so Undo and the swipe position survive.
+      _cards = [..._cards.take(_top), ...widget.people];
+      return;
+    }
     _cards = [...widget.people];
     _top = 0;
     _generation++;
-    _canUndo = false;
+    // Undo of the last skip still works after a reload; it then goes
+    // through onUndo directly instead of the swiper's history.
+    _canUndo = _canUndo && _lastSkipped != null;
   }
 
   static bool _sameIds(List<String> a, List<String> b) {
@@ -141,6 +151,10 @@ class _RoommateSwipeDeckState extends State<RoommateSwipeDeck>
     setState(() {
       _top = current ?? _cards.length;
       _canUndo = direction == CardSwiperDirection.left && widget.onUndo != null;
+      if (_canUndo) {
+        _lastSkipped = person;
+        _skipGeneration = _generation;
+      }
     });
     final Future<void> done;
     if (direction == CardSwiperDirection.right) {
@@ -163,6 +177,23 @@ class _RoommateSwipeDeckState extends State<RoommateSwipeDeck>
     return true;
   }
 
+  void _undo() {
+    final person = _lastSkipped;
+    final undo = widget.onUndo;
+    if (person == null || undo == null) {
+      return;
+    }
+    if (_skipGeneration == _generation) {
+      _swiper.undo();
+      return;
+    }
+    setState(() {
+      _canUndo = false;
+      _lastSkipped = null;
+    });
+    undo(person);
+  }
+
   bool _onUndone(int? previous, int restored, CardSwiperDirection direction) {
     final undo = widget.onUndo;
     if (undo == null ||
@@ -174,6 +205,7 @@ class _RoommateSwipeDeckState extends State<RoommateSwipeDeck>
     setState(() {
       _top = restored;
       _canUndo = false;
+      _lastSkipped = null;
     });
     _pending++;
     undo(_cards[restored]);
@@ -397,11 +429,7 @@ class _RoommateSwipeDeckState extends State<RoommateSwipeDeck>
               _swipeCard(context, index, dx, dy),
         ),
         if (_canUndo)
-          Positioned(
-            left: 12,
-            top: 12,
-            child: _UndoButton(onPressed: _swiper.undo),
-          ),
+          Positioned(left: 12, top: 12, child: _UndoButton(onPressed: _undo)),
       ],
     );
   }
