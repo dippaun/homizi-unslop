@@ -27,6 +27,7 @@ import 'package:homizi/features/post_property/pg_owner_mode.dart';
 import 'package:homizi/features/roles/role_provider.dart';
 import 'package:homizi/features/shell/min_touch.dart';
 import 'package:homizi/ui/kit/kit.dart';
+import 'package:homizi/ui/kit/motion/homizi_refresh.dart';
 
 /// Conversations for the signed-in person, or the on-device demo when there
 /// is no session. Opening a row uses the same thread as match chat.
@@ -310,44 +311,47 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
       for (final row in shown)
         if (!_roommateChat(row)) row,
     ];
-    return ListView(
-      key: const Key('chat-inbox-list'),
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-      children: homiziStaggered([
-        SplitSection(
-          sectionKey: const Key('chat-section-roommates'),
-          icon: Icons.groups_outlined,
-          title: 'Roommates',
-          count: roommateTotal,
-          tint: HomiziColors.homiziLavender,
-          accent: HomiziColors.homiziPurple,
-          emptyLine: searching
-              ? 'No roommate chats match this search.'
-              : 'No roommate chats yet. Message someone from their profile.',
-          children: [for (final row in roommates) _thread(context, row, now)],
-        ),
-        SplitSection(
-          sectionKey: const Key('chat-section-flats'),
-          icon: Icons.apartment_outlined,
-          title: 'Flats',
-          count: visible.length - roommateTotal,
-          tint: HomiziColors.accentWash,
-          accent: HomiziColors.logoOrange,
-          emptyLine: searching
-              ? 'No flat chats match this search.'
-              : 'No flat chats yet. Message an owner, broker, or PG from their listing.',
-          children: [for (final row in flats) _thread(context, row, now)],
-        ),
-        if (_pager.hasMore)
-          _InboxPageFooter(
-            key: ValueKey('chat-inbox-more-${_pager.loaded}'),
-            loading: paging.isLoading,
-            failed: paging.error != null,
-            onVisible: () => _pager.fetchNext(_rebuild),
-            onRetry: () => _pager.retry(_rebuild),
-            row: _thread,
+    return HomiziRefresh(
+      onRefresh: _load,
+      child: ListView(
+        key: const Key('chat-inbox-list'),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+        children: homiziStaggered([
+          SplitSection(
+            sectionKey: const Key('chat-section-roommates'),
+            icon: Icons.groups_outlined,
+            title: 'Roommates',
+            count: roommateTotal,
+            tint: HomiziColors.homiziLavender,
+            accent: HomiziColors.homiziPurple,
+            emptyLine: searching
+                ? 'No roommate chats match this search.'
+                : 'No roommate chats yet. Message someone from their profile.',
+            children: [for (final row in roommates) _thread(context, row, now)],
           ),
-      ]),
+          SplitSection(
+            sectionKey: const Key('chat-section-flats'),
+            icon: Icons.apartment_outlined,
+            title: 'Flats',
+            count: visible.length - roommateTotal,
+            tint: HomiziColors.accentWash,
+            accent: HomiziColors.logoOrange,
+            emptyLine: searching
+                ? 'No flat chats match this search.'
+                : 'No flat chats yet. Message an owner, broker, or PG from their listing.',
+            children: [for (final row in flats) _thread(context, row, now)],
+          ),
+          if (_pager.hasMore)
+            _InboxPageFooter(
+              key: ValueKey('chat-inbox-more-${_pager.loaded}'),
+              loading: paging.isLoading,
+              failed: paging.error != null,
+              onVisible: () => _pager.fetchNext(_rebuild),
+              onRetry: () => _pager.retry(_rebuild),
+              row: _thread,
+            ),
+        ]),
+      ),
     );
   }
 

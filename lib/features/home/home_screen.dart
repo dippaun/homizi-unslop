@@ -17,6 +17,7 @@ import 'package:homizi/features/roles/role_provider.dart';
 import 'package:homizi/features/session/session_controller.dart';
 import 'package:homizi/features/session/sign_in_source.dart';
 import 'package:homizi/features/shell/min_touch.dart';
+import 'package:homizi/ui/kit/motion/homizi_refresh.dart';
 
 /// Phone-width column for the landing page on a wide web window.
 const homeHubMaxWidth = 480.0;
@@ -94,29 +95,35 @@ class _HomeBody extends StatelessWidget {
     final top = MediaQuery.paddingOf(context).top;
     return HomiziStagger(
       count: 3,
-      child: ListView(
-        key: const Key('home-scroll'),
-        controller: controller,
-        padding: EdgeInsets.only(top: top, bottom: 28),
-        children: [
-          HomiziStaggerItem(index: 0, child: _Hero(controller: controller)),
-          const SizedBox(height: 8),
-          const HomiziStaggerItem(
-            index: 1,
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: _page),
-              child: _ActionGrid(),
+      child: Consumer(
+        builder: (context, ref, list) => HomiziRefresh(
+          onRefresh: () => ref.read(discoveryProvider.notifier).refresh(),
+          child: list!,
+        ),
+        child: ListView(
+          key: const Key('home-scroll'),
+          controller: controller,
+          padding: EdgeInsets.only(top: top, bottom: 28),
+          children: [
+            HomiziStaggerItem(index: 0, child: _Hero(controller: controller)),
+            const SizedBox(height: 8),
+            const HomiziStaggerItem(
+              index: 1,
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: _page),
+                child: _ActionGrid(),
+              ),
             ),
-          ),
-          const SizedBox(height: 8),
-          const HomiziStaggerItem(
-            index: 2,
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: _page),
-              child: _RentalStrip(),
+            const SizedBox(height: 8),
+            const HomiziStaggerItem(
+              index: 2,
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: _page),
+                child: _RentalStrip(),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

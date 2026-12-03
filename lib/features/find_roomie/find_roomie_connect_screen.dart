@@ -19,6 +19,7 @@ import 'package:homizi/features/session/sign_in_source.dart';
 import 'package:homizi/shared/widgets/homizi_match_card.dart';
 import 'package:homizi/shared/widgets/homizi_match_card_skeleton.dart';
 import 'package:homizi/ui/kit/kit.dart';
+import 'package:homizi/ui/kit/motion/homizi_refresh.dart';
 
 class FindRoomieConnectScreen extends ConsumerWidget {
   const FindRoomieConnectScreen({super.key});
@@ -96,50 +97,53 @@ class _BodyState extends ConsumerState<_Body> {
       people,
       resetKey: '${place.city}|${people.length}',
     );
-    return CustomScrollView(
-      key: const Key('find-roomie-connect-list'),
-      slivers: [
-        SliverPadding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-          sliver: SliverList.list(
-            children: homiziStaggered([
-              Text(
-                homiziText(
-                  context,
-                  'Connect with someone you could live with.',
+    return HomiziRefresh(
+      onRefresh: () => ref.read(findRoomieProvider.notifier).load(),
+      child: CustomScrollView(
+        key: const Key('find-roomie-connect-list'),
+        slivers: [
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            sliver: SliverList.list(
+              children: homiziStaggered([
+                Text(
+                  homiziText(
+                    context,
+                    'Connect with someone you could live with.',
+                  ),
+                  style: text.bodyLarge?.copyWith(color: HomiziColors.inkSoft),
                 ),
-                style: text.bodyLarge?.copyWith(color: HomiziColors.inkSoft),
-              ),
-              const SizedBox(height: 8),
-              if (state.sample) const FindRoomieSampleChip(),
-              const SizedBox(height: 16),
-            ]),
+                const SizedBox(height: 8),
+                if (state.sample) const FindRoomieSampleChip(),
+                const SizedBox(height: 16),
+              ]),
+            ),
           ),
-        ),
-        SliverPadding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 28),
-          sliver: HomiziPagedSliver<RoommateSeeker>(
-            state: paging,
-            fetchNextPage: () => _pager.fetchNext(_rebuild),
-            onRetry: () => _pager.retry(_rebuild),
-            errorTitle: 'Could not load roommates',
-            skeleton: (context) => const HomiziMatchCardSkeleton(),
-            itemBuilder: (context, person, index) => HomiziReveal(
-              enabled: index >= 6,
-              seen: _revealed,
-              id: person.id,
-              child: Padding(
-                padding: const EdgeInsets.only(bottom: 16),
-                child: _PersonCard(
-                  state: state,
-                  person: person,
-                  finder: finder,
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 28),
+            sliver: HomiziPagedSliver<RoommateSeeker>(
+              state: paging,
+              fetchNextPage: () => _pager.fetchNext(_rebuild),
+              onRetry: () => _pager.retry(_rebuild),
+              errorTitle: 'Could not load roommates',
+              skeleton: (context) => const HomiziMatchCardSkeleton(),
+              itemBuilder: (context, person, index) => HomiziReveal(
+                enabled: index >= 6,
+                seen: _revealed,
+                id: person.id,
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 16),
+                  child: _PersonCard(
+                    state: state,
+                    person: person,
+                    finder: finder,
+                  ),
                 ),
               ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
