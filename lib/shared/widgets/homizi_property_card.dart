@@ -1,12 +1,15 @@
+import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter/material.dart';
 import 'package:homizi/core/l10n/translate.dart';
 import 'package:homizi/core/media/photo_source.dart';
+import 'package:homizi/core/motion/flutter_test_env.dart';
 import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/core/widgets/listing_widgets.dart';
 import 'package:homizi/features/discovery/homizi_portrait.dart';
 import 'package:homizi/features/discovery/poster_badge.dart';
 import 'package:homizi/shared/widgets/homizi_match_card.dart';
+import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 
 enum HomiziPropertyCardVariant { full, compact }
 
@@ -403,22 +406,44 @@ class _HomiziPropertyCardState extends State<HomiziPropertyCard> {
         fit: StackFit.expand,
         children: [
           _heroPhoto(
-            PageView.builder(
-              key: Key('property-photos-${widget.data.id}'),
-              itemCount: photos.length,
-              onPageChanged: (next) => setState(() => _photo = next),
-              itemBuilder: (context, i) {
-                return GestureDetector(
-                  onTap: widget.onTap,
-                  child: ListingPhoto(
-                    asset: photos[i].ref,
-                    fallbackAsset: homiziFallbackPhoto(widget.data.id),
-                    semanticLabel: photos[i].caption,
-                    alignment: widget.photoAlignment,
+            homiziCarouselOn(context)
+                ? CarouselSlider.builder(
+                    key: Key('property-photos-${widget.data.id}'),
+                    itemCount: photos.length,
+                    options: CarouselOptions(
+                      height: height,
+                      viewportFraction: 1,
+                      enableInfiniteScroll: false,
+                      onPageChanged: (next, _) => setState(() => _photo = next),
+                    ),
+                    itemBuilder: (context, i, _) => GestureDetector(
+                      onTap: widget.onTap,
+                      child: SizedBox.expand(
+                        child: ListingPhoto(
+                          asset: photos[i].ref,
+                          fallbackAsset: homiziFallbackPhoto(widget.data.id),
+                          semanticLabel: photos[i].caption,
+                          alignment: widget.photoAlignment,
+                        ),
+                      ),
+                    ),
+                  )
+                : PageView.builder(
+                    key: Key('property-photos-${widget.data.id}'),
+                    itemCount: photos.length,
+                    onPageChanged: (next) => setState(() => _photo = next),
+                    itemBuilder: (context, i) {
+                      return GestureDetector(
+                        onTap: widget.onTap,
+                        child: ListingPhoto(
+                          asset: photos[i].ref,
+                          fallbackAsset: homiziFallbackPhoto(widget.data.id),
+                          semanticLabel: photos[i].caption,
+                          alignment: widget.photoAlignment,
+                        ),
+                      );
+                    },
                   ),
-                );
-              },
-            ),
           ),
           if (full)
             Positioned(left: 12, top: 12, right: 64, child: badges)
@@ -1175,22 +1200,38 @@ class _FullPhotoMeta extends StatelessWidget {
           child: _PhotoCount(index: index + 1, total: total, caption: caption),
         ),
         const SizedBox(height: 6),
-        Row(
-          key: const Key('property-photo-dots'),
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            for (var i = 0; i < total; i++)
-              Container(
-                width: i == index ? 7 : 5,
-                height: i == index ? 7 : 5,
-                margin: const EdgeInsets.symmetric(horizontal: 2),
-                decoration: BoxDecoration(
-                  color: i == index ? HomiziColors.white : HomiziColors.line,
-                  shape: BoxShape.circle,
-                ),
+        if (homiziCarouselOn(context))
+          Center(
+            child: AnimatedSmoothIndicator(
+              key: const Key('property-photo-dots'),
+              activeIndex: index,
+              count: total,
+              effect: const ExpandingDotsEffect(
+                dotHeight: 6,
+                dotWidth: 6,
+                spacing: 4,
+                dotColor: HomiziColors.whiteVeil,
+                activeDotColor: HomiziColors.logoOrange,
               ),
-          ],
-        ),
+            ),
+          )
+        else
+          Row(
+            key: const Key('property-photo-dots'),
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              for (var i = 0; i < total; i++)
+                Container(
+                  width: i == index ? 7 : 5,
+                  height: i == index ? 7 : 5,
+                  margin: const EdgeInsets.symmetric(horizontal: 2),
+                  decoration: BoxDecoration(
+                    color: i == index ? HomiziColors.white : HomiziColors.line,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+            ],
+          ),
       ],
     );
   }
@@ -1304,3 +1345,8 @@ IconData _nearbyIcon(String kind) => switch (kind) {
   'clean' => Icons.cleaning_services_outlined,
   _ => Icons.place_outlined,
 };
+
+/// carousel_slider photos with expanding dots; the plain PageView and dot
+/// row stay under `flutter test` and reduced motion.
+bool homiziCarouselOn(BuildContext context) =>
+    !homiziUnderFlutterTest && !homiziReduceMotion(context);

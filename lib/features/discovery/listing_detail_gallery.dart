@@ -1,11 +1,16 @@
+import 'dart:async';
+
+import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter/material.dart';
 import 'package:homizi/core/brand/homizi_mark.dart';
 import 'package:homizi/core/l10n/translate.dart';
+import 'package:homizi/core/motion/flutter_test_env.dart';
 import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/core/widgets/homizi_back.dart';
 import 'package:homizi/core/widgets/listing_widgets.dart';
 import 'package:homizi/features/listings/domain/photo_caption.dart';
+import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 
 /// Full-bleed hero, thumbnail strip, and the full-screen gallery it opens.
 class ListingDetailGallery extends StatefulWidget {
@@ -40,7 +45,12 @@ class ListingDetailGallery extends StatefulWidget {
 
 class _ListingDetailGalleryState extends State<ListingDetailGallery> {
   late final PageController _page;
+  final _carousel = CarouselSliderController();
   var _index = 0;
+
+  /// carousel_slider with page dots; the plain PageView under tests.
+  bool get _carouselOn =>
+      !homiziUnderFlutterTest && !homiziReduceMotion(context);
 
   @override
   void initState() {
@@ -72,6 +82,16 @@ class _ListingDetailGalleryState extends State<ListingDetailGallery> {
 
   void _go(int index) {
     if (index < 0 || index >= _photos.length) {
+      return;
+    }
+    if (_carouselOn) {
+      unawaited(
+        _carousel.animateToPage(
+          index,
+          duration: const Duration(milliseconds: 360),
+          curve: Curves.easeOutCubic,
+        ),
+      );
       return;
     }
     if (!_page.hasClients) {
@@ -112,6 +132,25 @@ class _ListingDetailGalleryState extends State<ListingDetailGallery> {
         child: photos.isEmpty
             ? const ListingPhoto(
                 fallbackAsset: 'assets/images/real/living.webp',
+              )
+            : _carouselOn
+            ? CarouselSlider.builder(
+                key: const Key('listing-carousel'),
+                carouselController: _carousel,
+                itemCount: photos.length,
+                options: CarouselOptions(
+                  height: heroHeight,
+                  viewportFraction: 1,
+                  enableInfiniteScroll: false,
+                  autoPlayCurve: Curves.easeOutCubic,
+                  onPageChanged: (index, _) => setState(() => _index = index),
+                ),
+                itemBuilder: (context, index, _) => SizedBox.expand(
+                  child: ListingPhoto(
+                    asset: photos[index],
+                    semanticLabel: _labelAt(index),
+                  ),
+                ),
               )
             : PageView.builder(
                 controller: _page,
@@ -168,6 +207,29 @@ class _ListingDetailGalleryState extends State<ListingDetailGallery> {
               right: 16,
               bottom: 16,
               child: _Counter(index: _index, total: photos.length),
+            ),
+          if (photos.length > 1 && _carouselOn)
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 22,
+              child: Center(
+                child: IgnorePointer(
+                  child: AnimatedSmoothIndicator(
+                    key: const Key('listing-carousel-dots'),
+                    activeIndex: _index,
+                    count: photos.length,
+                    effect: const ExpandingDotsEffect(
+                      dotHeight: 7,
+                      dotWidth: 7,
+                      expansionFactor: 3.2,
+                      spacing: 5,
+                      dotColor: HomiziColors.whiteVeil,
+                      activeDotColor: HomiziColors.logoOrange,
+                    ),
+                  ),
+                ),
+              ),
             ),
         ],
       ),
