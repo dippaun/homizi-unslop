@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/theme/flow_accent.dart';
-import 'package:homizi/core/theme/homizi_colors.dart';
+import 'package:homizi/ui/kit/mix/homizi_tokens.dart';
 import 'package:homizi/ui/kit/real_life_icons.dart';
 
 /// Icon chip that stays a [FilterChip] or [ChoiceChip]. Multi-select uses
@@ -27,48 +27,60 @@ class IconChoiceChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final post = FlowAccentScope.active(context);
-    final color = post ? HomiziColors.homiziPurple : HomiziColors.logoOrange;
-    final wash = post
-        ? HomiziColors.homiziLavender
-        : HomiziColors.logoOrange.withValues(alpha: 0.10);
-    final avatar = Icon(
-      icon ?? iconForChoice(_labelText(label)),
-      size: 18,
-      color: color,
-    );
-    const labelStyle = TextStyle(color: HomiziColors.ink);
-    final side = BorderSide(
-      color: selected ? color : HomiziColors.line,
-      width: selected ? 1.5 : 1,
-    );
-    if (multi) {
-      return HomiziPressScale(
-        child: FilterChip(
-          avatar: avatar,
-          label: label,
-          selected: selected,
-          showCheckmark: showCheckmark,
-          selectedColor: wash,
-          checkmarkColor: HomiziColors.ink,
-          backgroundColor: HomiziColors.white,
-          labelStyle: labelStyle,
-          side: side,
-          onSelected: onSelected,
-        ),
-      );
-    }
-    return HomiziPressScale(
-      child: ChoiceChip(
-        avatar: avatar,
-        label: label,
-        selected: selected,
-        showCheckmark: showCheckmark,
-        selectedColor: wash,
-        checkmarkColor: HomiziColors.ink,
-        backgroundColor: HomiziColors.white,
-        labelStyle: labelStyle,
-        side: side,
-        onSelected: onSelected,
+    return HomiziMixScope.ensure(
+      context,
+      Builder(
+        builder: (context) {
+          // Colours are Mix tokens. The Post Property flow swaps the accent
+          // and wash tokens; every other flow uses the orange pair.
+          final color = (post ? HomiziTokens.flowAccent : HomiziTokens.accent)
+              .resolve(context);
+          final wash = (post ? HomiziTokens.flowWash : HomiziTokens.accentTint)
+              .resolve(context);
+          final ink = HomiziTokens.ink.resolve(context);
+          final line = HomiziTokens.line.resolve(context);
+          final surface = HomiziTokens.surface.resolve(context);
+          final avatar = Icon(
+            icon ?? iconForChoice(_labelText(label)),
+            size: 18,
+            color: color,
+          );
+          final labelStyle = TextStyle(color: ink);
+          final side = BorderSide(
+            color: selected ? color : line,
+            width: selected ? 1.5 : 1,
+          );
+          if (multi) {
+            return HomiziPressScale(
+              child: FilterChip(
+                avatar: avatar,
+                label: label,
+                selected: selected,
+                showCheckmark: showCheckmark,
+                selectedColor: wash,
+                checkmarkColor: ink,
+                backgroundColor: surface,
+                labelStyle: labelStyle,
+                side: side,
+                onSelected: onSelected,
+              ),
+            );
+          }
+          return HomiziPressScale(
+            child: ChoiceChip(
+              avatar: avatar,
+              label: label,
+              selected: selected,
+              showCheckmark: showCheckmark,
+              selectedColor: wash,
+              checkmarkColor: ink,
+              backgroundColor: surface,
+              labelStyle: labelStyle,
+              side: side,
+              onSelected: onSelected,
+            ),
+          );
+        },
       ),
     );
   }

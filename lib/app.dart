@@ -16,6 +16,7 @@ import 'package:homizi/features/shell/homizi_nav.dart';
 import 'package:homizi/features/shell/role_nav.dart';
 import 'package:homizi/features/tenant/tenant_resume.dart';
 import 'package:homizi/l10n/app_localizations.dart';
+import 'package:homizi/ui/kit/mix/homizi_tokens.dart';
 
 class HomiziApp extends ConsumerWidget {
   const HomiziApp({super.key});
@@ -39,11 +40,13 @@ class HomiziApp extends ConsumerWidget {
       routerConfig: router,
       debugShowCheckedModeBanner: false,
       builder: (context, child) {
-        return _Chrome(
-          router: router,
-          hideSignIn: hideSignIn,
-          child: HomiziErrorBoundary(
-            child: child ?? const HomiziErrorFallback(detail: ''),
+        return HomiziMixScope(
+          child: _Chrome(
+            router: router,
+            hideSignIn: hideSignIn,
+            child: HomiziErrorBoundary(
+              child: child ?? const HomiziErrorFallback(detail: ''),
+            ),
           ),
         );
       },
