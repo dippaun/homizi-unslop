@@ -30,15 +30,20 @@ environment:
 # the latest version available on pub.dev. To see which dependencies have newer
 # versions available, run `flutter pub outdated`.
 dependencies:
+  animated_toggle_switch: ^0.8.7
+  animations: 2.2.0
+  carousel_slider: ^5.1.2
   cupertino_icons: ^1.0.8
   # Pinned so go_router stays on the Flutter 3.44 / Dart 3.12 line.
   # material_ui 1.4+ and cupertino_ui 1.1.1+ require Flutter 3.47.
   cupertino_ui: 1.0.2
+  custom_refresh_indicator: ^4.1.0
   firebase_core: ^5.0.0
   firebase_messaging: ^17.0.0
   flutter:
     sdk: flutter
   flutter_animate: ^4.5.2
+  flutter_card_swiper: ^7.2.0
   flutter_localizations:
     sdk: flutter
   flutter_map: ^8.3.2
@@ -50,6 +55,7 @@ dependencies:
   image_picker: ^1.2.4
   infinite_scroll_pagination: ^6.0.0
   latlong2: ^0.10.1
+  lottie: 3.5.1
   material_ui: 1.2.0
   mix: ^2.5.0
   pdf: ^3.11.3
@@ -58,9 +64,12 @@ dependencies:
   # 10.x uses Flutter 3.44 built-in Kotlin. 8.14.2 sets languageVersion 1.6.
   sentry_flutter: 10.1.0
   skeletonizer: ^3.0.0
+  smooth_page_indicator: ^3.0.0
+  smooth_sheets: 1.2.1
   supabase_flutter: ^2.18.2
   url_launcher: ^6.3.2
   web: ^1.1.1
+  wolt_modal_sheet: 0.11.0
 
 dev_dependencies:
   flutter_lints: ^6.0.0

@@ -11,7 +11,9 @@ import 'package:homizi/core/widgets/listing_widgets.dart';
 import 'package:homizi/features/browse/browse_place.dart';
 import 'package:homizi/features/discovery/discovery_controller.dart';
 import 'package:homizi/features/discovery/domain/listing.dart';
+import 'package:homizi/features/discovery/domain/listing_match.dart';
 import 'package:homizi/features/discovery/listing_badges.dart';
+import 'package:homizi/features/discovery/listing_detail_screen.dart';
 import 'package:homizi/features/discovery/listing_match_providers.dart';
 import 'package:homizi/features/discovery/match_breakdown_sheet.dart';
 import 'package:homizi/features/discovery/poster_badge.dart';
@@ -19,6 +21,7 @@ import 'package:homizi/features/discovery/verification_chip.dart';
 import 'package:homizi/features/listings/domain/poster_kind.dart';
 import 'package:homizi/features/listings/published_search.dart';
 import 'package:homizi/shared/widgets/homizi_match_card.dart';
+import 'package:homizi/ui/kit/motion/homizi_container_transform.dart';
 
 class ListingCard extends ConsumerWidget {
   const ListingCard({required this.listing, super.key});
@@ -46,6 +49,36 @@ class ListingCard extends ConsumerWidget {
       listingVerified: badges.verifiedListing,
       identityVerified: listing.trust.anyIdentity,
     );
+    return HomiziContainerTransform(
+      fallbackOpen: () => context.push(RoutePaths.listing(listing.id)),
+      openBuilder: (_) => ListingDetailScreen(listingId: listing.id),
+      closedBuilder: (context, open) => _card(
+        context,
+        ref,
+        open: open,
+        saved: saved,
+        busy: busy,
+        match: match,
+        otherCity: otherCity,
+        place: place,
+        verified: verified,
+        badges: badges,
+      ),
+    );
+  }
+
+  Widget _card(
+    BuildContext context,
+    WidgetRef ref, {
+    required VoidCallback open,
+    required bool saved,
+    required bool busy,
+    required ListingMatch match,
+    required String? otherCity,
+    required String place,
+    required bool verified,
+    required ListingBadges badges,
+  }) {
     return HomiziMatchCard(
       cardKey: Key('listing-card-${listing.id}'),
       title: listing.title,
@@ -54,7 +87,7 @@ class ListingCard extends ConsumerWidget {
       photos: listing.photoAssets,
       photoSeed: listing.id,
       verified: verified || badges.verifiedListing,
-      onTap: () => context.push(RoutePaths.listing(listing.id)),
+      onTap: open,
       matchPercent: match.showBadge ? match.score : null,
       matchKey: Key('match-badge-${listing.id}'),
       onMatchTap: match.showBadge
