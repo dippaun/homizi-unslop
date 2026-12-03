@@ -67,6 +67,8 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
   var _pane = _ExplorePane.homes;
   var _view = _ExploreView.list;
   final _pager = HomiziWindowPager<Listing>(pageSize: explorePageSize);
+  final _scroll = ScrollController();
+  final _revealed = <Object>{};
 
   @override
   void initState() {
@@ -80,6 +82,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
     _search.dispose();
     _recentRevision.dispose();
     _pager.dispose();
+    _scroll.dispose();
     super.dispose();
   }
 
@@ -346,6 +349,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
         kind: HomiziAiKind.homes,
         placeholder: const _ExploreSkeleton(),
         child: CustomScrollView(
+          controller: _scroll,
           slivers: [
             const SliverAppBar(
               pinned: true,
@@ -599,6 +603,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
               ),
               SliverStickyHeader.builder(
                 builder: (context, stuck) => _StickyFilterBar(
+                  controller: _scroll,
                   pinned: stuck.isPinned,
                   child: SizedBox(
                     height: 40,
@@ -810,10 +815,16 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                           skeleton: (context) => const ListingCardSkeleton(),
                           onRetry: () => _pager.retry(_rebuild),
                           errorTitle: 'Could not load homes',
-                          itemBuilder: (context, listing, index) => _FeedItem(
-                            listing: listing,
-                            heading: headings[listing.id],
-                          ),
+                          itemBuilder: (context, listing, index) =>
+                              HomiziReveal(
+                                enabled: index >= explorePageSize,
+                                seen: _revealed,
+                                id: listing.id,
+                                child: _FeedItem(
+                                  listing: listing,
+                                  heading: headings[listing.id],
+                                ),
+                              ),
                         ),
                       ),
                   ],
@@ -884,24 +895,45 @@ class _FeedItem extends StatelessWidget {
 /// Pinned filter and sort row. Solid at rest; gains a hairline once it is
 /// stuck under the app bar.
 class _StickyFilterBar extends StatelessWidget {
-  const _StickyFilterBar({required this.pinned, required this.child});
+  const _StickyFilterBar({
+    required this.controller,
+    required this.pinned,
+    required this.child,
+  });
 
+  final ScrollController controller;
   final bool pinned;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      key: const Key('explore-sticky-filter-bar'),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        border: Border(
-          bottom: BorderSide(
-            color: pinned ? HomiziColors.line : HomiziColors.clear,
-          ),
-        ),
-      ),
+    return HomiziScrollLinked(
+      controller: controller,
+      begin: 120,
+      end: 360,
       child: Padding(padding: const EdgeInsets.only(bottom: 4), child: child),
+      builder: (context, t, child) => DecoratedBox(
+        key: const Key('explore-sticky-filter-bar'),
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.surface,
+          border: Border(
+            bottom: BorderSide(
+              color: pinned ? HomiziColors.line : HomiziColors.clear,
+            ),
+          ),
+          // Fades in as the page scrolls, so the bar lifts off the cards.
+          boxShadow: [
+            BoxShadow(
+              color: HomiziColors.shadow.withValues(
+                alpha: HomiziColors.shadow.a * t,
+              ),
+              blurRadius: 12,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: child,
+      ),
     );
   }
 }

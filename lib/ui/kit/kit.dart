@@ -11,6 +11,7 @@ export 'kit_choice.dart';
 export 'kit_field.dart';
 export 'mix/homizi_styles.dart';
 export 'mix/homizi_tokens.dart';
+export 'motion/homizi_reveal.dart';
 export 'option_tile.dart';
 export 'page_background.dart';
 export 'page_variant.dart';

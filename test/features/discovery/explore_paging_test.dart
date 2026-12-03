@@ -56,6 +56,8 @@ void main() {
     // Each page that lands makes the list longer: it is endless, not a
     // single batch.
     expect(extent(), greaterThan(start));
+    // Let the arriving cards finish their fade.
+    await tester.pump(const Duration(seconds: 1));
   });
 
   testWidgets('explore filter and sort bar stays pinned while scrolling', (

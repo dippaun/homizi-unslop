@@ -53,6 +53,7 @@ class _Body extends ConsumerStatefulWidget {
 
 class _BodyState extends ConsumerState<_Body> {
   final _pager = HomiziWindowPager<RoommateSeeker>(pageSize: 6);
+  final _revealed = <Object>{};
 
   @override
   void dispose() {
@@ -123,9 +124,18 @@ class _BodyState extends ConsumerState<_Body> {
             onRetry: () => _pager.retry(_rebuild),
             errorTitle: 'Could not load roommates',
             skeleton: (context) => const HomiziMatchCardSkeleton(),
-            itemBuilder: (context, person, index) => Padding(
-              padding: const EdgeInsets.only(bottom: 16),
-              child: _PersonCard(state: state, person: person, finder: finder),
+            itemBuilder: (context, person, index) => HomiziReveal(
+              enabled: index >= 6,
+              seen: _revealed,
+              id: person.id,
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 16),
+                child: _PersonCard(
+                  state: state,
+                  person: person,
+                  finder: finder,
+                ),
+              ),
             ),
           ),
         ),
