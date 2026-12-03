@@ -21,7 +21,7 @@ const Duration homiziPageSettle = bool.fromEnvironment('FLUTTER_TEST')
 /// A source that can fail or load by page (a server query) can call [fail]
 /// and [retry] and the list shows the first-page or next-page error.
 class HomiziWindowPager<T> {
-  HomiziWindowPager({this.pageSize = 8, this.settle = homiziPageSettle});
+  HomiziWindowPager({required this.pageSize, this.settle = homiziPageSettle});
 
   final int pageSize;
   final Duration settle;

@@ -37,12 +37,17 @@ class HomiziAiMatchGate extends StatefulWidget {
     required this.loading,
     required this.kind,
     required this.child,
+    this.placeholder,
     super.key,
   });
 
   final bool loading;
   final HomiziAiKind kind;
   final Widget child;
+
+  /// Shown in place of the full-screen loader while loading, so the screen
+  /// loads as a skeleton of its own layout. The hold time is unchanged.
+  final Widget? placeholder;
 
   @override
   State<HomiziAiMatchGate> createState() => _HomiziAiMatchGateState();
@@ -104,7 +109,7 @@ class _HomiziAiMatchGateState extends State<HomiziAiMatchGate> {
   @override
   Widget build(BuildContext context) {
     if (widget.loading || _show) {
-      return HomiziAiMatchLoader(kind: widget.kind);
+      return widget.placeholder ?? HomiziAiMatchLoader(kind: widget.kind);
     }
     return widget.child;
   }

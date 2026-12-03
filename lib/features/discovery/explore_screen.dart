@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_sticky_header/flutter_sticky_header.dart';
 import 'package:go_router/go_router.dart';
 import 'package:homizi/core/brand/homizi_mark.dart';
 import 'package:homizi/core/config/app_config_provider.dart';
@@ -26,6 +27,7 @@ import 'package:homizi/features/discovery/domain/listing_sort.dart';
 import 'package:homizi/features/discovery/domain/locality.dart';
 import 'package:homizi/features/discovery/feed_controller.dart';
 import 'package:homizi/features/discovery/listing_card.dart';
+import 'package:homizi/features/discovery/listing_card_skeleton.dart';
 import 'package:homizi/features/discovery/listing_match_providers.dart';
 import 'package:homizi/features/discovery/poster_kind_filter.dart';
 import 'package:homizi/features/explore/explore_gateway.dart';
@@ -64,8 +66,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
   var _grouped = false;
   var _pane = _ExplorePane.homes;
   var _view = _ExploreView.list;
-  var _shown = explorePageSize;
-  String? _windowKey;
+  final _pager = HomiziWindowPager<Listing>(pageSize: explorePageSize);
 
   @override
   void initState() {
@@ -78,8 +79,17 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
     _search.removeListener(_publishQuery);
     _search.dispose();
     _recentRevision.dispose();
+    _pager.dispose();
     super.dispose();
   }
+
+  void _rebuild() {
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
+  void _showMore() => _pager.fetchNext(_rebuild);
 
   void _publishQuery() {
     ref.read(listingFilterProvider.notifier).setQuery(_search.text);
@@ -295,9 +305,15 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
       matchScores: sort == ListingSort.bestMatch ? scores : const {},
     );
     final windowKey = '${filters.signature}|$sort|$_grouped';
-    final shown = _windowKey == windowKey ? _shown : explorePageSize;
-    final window = windowFeed(ordered, shown: shown);
-    final listings = window.visible;
+    final paging = _pager.stateFor(ordered, resetKey: windowKey);
+    final headings = _feedHeadings(
+      listings: ordered,
+      sort: sort,
+      matches: {
+        for (final listing in ordered) listing.id: scoreListing(listing),
+      },
+    );
+    final listings = ordered.take(_pager.loaded).toList();
     final searching = filters.query.trim().isNotEmpty;
     final role = ref.watch(sessionProvider).role;
     final showOwners = role == AccountRole.host || role == AccountRole.both;
@@ -328,6 +344,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
       body: HomiziAiMatchGate(
         loading: status == ViewStatus.loading,
         kind: HomiziAiKind.homes,
+        placeholder: const _ExploreSkeleton(),
         child: CustomScrollView(
           slivers: [
             const SliverAppBar(
@@ -580,205 +597,228 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                   ),
                 ),
               ),
-              SliverToBoxAdapter(
-                child: SizedBox(
-                  height: 40,
-                  child: ListView(
-                    scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.only(right: 8),
-                        child: FilterChip(
-                          key: const Key('explore-view-toggle'),
-                          label: Text(
-                            homiziText(
-                              context,
-                              _view == _ExploreView.list ? 'Map' : 'List',
-                            ),
+              SliverStickyHeader.builder(
+                builder: (context, stuck) => _StickyFilterBar(
+                  pinned: stuck.isPinned,
+                  child: SizedBox(
+                    height: 40,
+                    child: ListView(
+                      scrollDirection: Axis.horizontal,
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: ActionChip(
+                            key: const Key('explore-sort-chip'),
+                            avatar: const Icon(Icons.sort, size: 18),
+                            label: Text(homiziText(context, 'Sort')),
+                            onPressed: _openSortSheet,
                           ),
-                          selected: _view == _ExploreView.map,
-                          onSelected: (_) {
-                            setState(() {
-                              _view = _view == _ExploreView.list
-                                  ? _ExploreView.map
-                                  : _ExploreView.list;
-                            });
-                          },
                         ),
-                      ),
-                      for (final chip in quickChips)
                         Padding(
                           padding: const EdgeInsets.only(right: 8),
                           child: FilterChip(
-                            key: Key('quick-chip-$chip'),
+                            key: const Key('explore-view-toggle'),
                             label: Text(
-                              homiziText(context, quickChipLabel(chip)),
+                              homiziText(
+                                context,
+                                _view == _ExploreView.list ? 'Map' : 'List',
+                              ),
                             ),
-                            selected: filters.quickChip == chip,
-                            onSelected: (selected) {
-                              ref
-                                  .read(listingFilterProvider.notifier)
-                                  .replace(
-                                    selected
-                                        ? filters.copyWith(quickChip: chip)
-                                        : filters.copyWith(
-                                            clearQuickChip: true,
-                                          ),
-                                  );
+                            selected: _view == _ExploreView.map,
+                            onSelected: (_) {
+                              setState(() {
+                                _view = _view == _ExploreView.list
+                                    ? _ExploreView.map
+                                    : _ExploreView.list;
+                              });
                             },
                           ),
                         ),
-                    ],
-                  ),
-                ),
-              ),
-              if (status == ViewStatus.ready && window.hasMore && !_grouped)
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
-                    child: Wrap(
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      spacing: 8,
-                      children: [
-                        Text(
-                          homiziText(
-                            context,
-                            'Showing ${window.visible.length} of ${window.total}',
-                          ),
-                        ),
-                        if (!filters.isDefault)
-                          TextButton(
-                            key: const Key('save-this-search'),
-                            onPressed: () => unawaited(_saveSearch(filters)),
-                            child: Text(
-                              homiziText(context, 'Save this search'),
+                        for (final chip in quickChips)
+                          Padding(
+                            padding: const EdgeInsets.only(right: 8),
+                            child: FilterChip(
+                              key: Key('quick-chip-$chip'),
+                              label: Text(
+                                homiziText(context, quickChipLabel(chip)),
+                              ),
+                              selected: filters.quickChip == chip,
+                              onSelected: (selected) {
+                                ref
+                                    .read(listingFilterProvider.notifier)
+                                    .replace(
+                                      selected
+                                          ? filters.copyWith(quickChip: chip)
+                                          : filters.copyWith(
+                                              clearQuickChip: true,
+                                            ),
+                                    );
+                              },
                             ),
                           ),
-                        TextButton(
-                          key: const Key('show-more-homes'),
-                          onPressed: () {
-                            setState(() {
-                              _windowKey = windowKey;
-                              _shown = shown + explorePageSize;
-                            });
-                          },
-                          child: Text(homiziText(context, 'Show more homes')),
-                        ),
                       ],
                     ),
                   ),
                 ),
-              if (offline) const SliverToBoxAdapter(child: OfflineNote()),
-              if (ref.watch(showStatePreviewProvider))
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                    child: StatePreviewBar(
-                      status: preview,
-                      onChanged: ref
-                          .read(viewPreviewProvider('explore').notifier)
-                          .setStatus,
-                    ),
-                  ),
-                ),
-              if (_grouped && status == ViewStatus.ready)
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                    child: Text(
-                      homiziText(
-                        context,
-                        'Grouped by locality. A map needs a maps provider, so homes are listed by area.',
-                      ),
-                    ),
-                  ),
-                ),
-              if (_view == _ExploreView.map && status == ViewStatus.ready)
-                SliverFillRemaining(
-                  child: ExploreMapView(
-                    listings: ordered,
-                    tileUrl: ref.watch(appConfigProvider).osmTileUrl,
-                    userAgent: ref.watch(appConfigProvider).osmUserAgent,
-                    onOpenListing: (id) => context.push(RoutePaths.listing(id)),
-                  ),
-                )
-              else if (status != ViewStatus.ready)
-                SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: AsyncStateBody(
-                    status: status,
-                    loadingMessage: 'Looking for published homes…',
-                    emptyTitle: 'No homes match',
-                    emptyMessage: filters.isDefault && !searching
-                        ? 'Published listings will show up here.'
-                        : 'Try a wider budget or clear the filters.',
-                    emptyActionLabel: filters.isDefault && !searching
-                        ? null
-                        : 'Clear filters',
-                    onEmptyAction: filters.isDefault && !searching
-                        ? null
-                        : () {
-                            _search.clear();
-                            ref.read(listingFilterProvider.notifier).reset();
-                          },
-                    errorTitle: 'Could not load homes',
-                    errorMessage:
-                        discovery.error ??
-                        'The demo feed failed on purpose. Retry returns to the sample listings.',
-                    onRetry: () {
-                      ref
-                          .read(viewPreviewProvider('explore').notifier)
-                          .setStatus(ViewStatus.ready);
-                      if (ref.read(discoveryProvider).error != null) {
-                        unawaited(
-                          ref.read(discoveryProvider.notifier).refresh(),
-                        );
-                      }
-                    },
-                    child: const SizedBox.shrink(),
-                  ),
-                )
-              else if (_grouped)
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-                  sliver: SliverList.list(
-                    children: [
-                      for (final entry in groupListingsByLocality(
-                        ordered,
-                      ).entries)
-                        ExpansionTile(
-                          key: Key('locality-group-${entry.key}'),
-                          initiallyExpanded: ordered.length <= explorePageSize,
-                          title: Text(homiziText(context, entry.key)),
-                          subtitle: Text(
-                            homiziText(context, '${entry.value.length} homes'),
-                          ),
-                          children: [
-                            for (final listing in entry.value) ...[
-                              ListingCard(listing: listing),
-                              const SizedBox(height: 16),
+                sliver: SliverMainAxisGroup(
+                  slivers: [
+                    if (status == ViewStatus.ready &&
+                        _pager.hasMore &&
+                        !_grouped)
+                      SliverToBoxAdapter(
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+                          child: Wrap(
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            spacing: 8,
+                            children: [
+                              Text(
+                                homiziText(
+                                  context,
+                                  'Showing ${_pager.loaded} of ${_pager.total}',
+                                ),
+                              ),
+                              if (!filters.isDefault)
+                                TextButton(
+                                  key: const Key('save-this-search'),
+                                  onPressed: () =>
+                                      unawaited(_saveSearch(filters)),
+                                  child: Text(
+                                    homiziText(context, 'Save this search'),
+                                  ),
+                                ),
+                              TextButton(
+                                key: const Key('show-more-homes'),
+                                onPressed: _showMore,
+                                child: Text(
+                                  homiziText(context, 'Show more homes'),
+                                ),
+                              ),
                             ],
+                          ),
+                        ),
+                      ),
+                    if (offline) const SliverToBoxAdapter(child: OfflineNote()),
+                    if (ref.watch(showStatePreviewProvider))
+                      SliverToBoxAdapter(
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                          child: StatePreviewBar(
+                            status: preview,
+                            onChanged: ref
+                                .read(viewPreviewProvider('explore').notifier)
+                                .setStatus,
+                          ),
+                        ),
+                      ),
+                    if (_grouped && status == ViewStatus.ready)
+                      SliverToBoxAdapter(
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                          child: Text(
+                            homiziText(
+                              context,
+                              'Grouped by locality. A map needs a maps provider, so homes are listed by area.',
+                            ),
+                          ),
+                        ),
+                      ),
+                    if (_view == _ExploreView.map && status == ViewStatus.ready)
+                      SliverFillRemaining(
+                        child: ExploreMapView(
+                          listings: ordered,
+                          tileUrl: ref.watch(appConfigProvider).osmTileUrl,
+                          userAgent: ref.watch(appConfigProvider).osmUserAgent,
+                          onOpenListing: (id) =>
+                              context.push(RoutePaths.listing(id)),
+                        ),
+                      )
+                    else if (status != ViewStatus.ready)
+                      SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: AsyncStateBody(
+                          status: status,
+                          loadingMessage: 'Looking for published homes…',
+                          emptyTitle: 'No homes match',
+                          emptyMessage: filters.isDefault && !searching
+                              ? 'Published listings will show up here.'
+                              : 'Try a wider budget or clear the filters.',
+                          emptyActionLabel: filters.isDefault && !searching
+                              ? null
+                              : 'Clear filters',
+                          onEmptyAction: filters.isDefault && !searching
+                              ? null
+                              : () {
+                                  _search.clear();
+                                  ref
+                                      .read(listingFilterProvider.notifier)
+                                      .reset();
+                                },
+                          errorTitle: 'Could not load homes',
+                          errorMessage:
+                              discovery.error ??
+                              'The demo feed failed on purpose. Retry returns to the sample listings.',
+                          onRetry: () {
+                            ref
+                                .read(viewPreviewProvider('explore').notifier)
+                                .setStatus(ViewStatus.ready);
+                            if (ref.read(discoveryProvider).error != null) {
+                              unawaited(
+                                ref.read(discoveryProvider.notifier).refresh(),
+                              );
+                            }
+                          },
+                          child: const SizedBox.shrink(),
+                        ),
+                      )
+                    else if (_grouped)
+                      SliverPadding(
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                        sliver: SliverList.list(
+                          children: [
+                            for (final entry in groupListingsByLocality(
+                              ordered,
+                            ).entries)
+                              ExpansionTile(
+                                key: Key('locality-group-${entry.key}'),
+                                initiallyExpanded:
+                                    ordered.length <= explorePageSize,
+                                title: Text(homiziText(context, entry.key)),
+                                subtitle: Text(
+                                  homiziText(
+                                    context,
+                                    '${entry.value.length} homes',
+                                  ),
+                                ),
+                                children: [
+                                  for (final listing in entry.value) ...[
+                                    ListingCard(listing: listing),
+                                    const SizedBox(height: 16),
+                                  ],
+                                ],
+                              ),
                           ],
                         ),
-                    ],
-                  ),
-                )
-              else
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-                  sliver: SliverList.list(
-                    children: _feedChildren(
-                      context,
-                      listings: listings,
-                      sort: sort,
-                      matches: {
-                        for (final listing in listings)
-                          listing.id: scoreListing(listing),
-                      },
-                    ),
-                  ),
+                      )
+                    else
+                      SliverPadding(
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                        sliver: HomiziPagedSliver<Listing>(
+                          state: paging,
+                          fetchNextPage: _showMore,
+                          skeleton: (context) => const ListingCardSkeleton(),
+                          onRetry: () => _pager.retry(_rebuild),
+                          errorTitle: 'Could not load homes',
+                          itemBuilder: (context, listing, index) => _FeedItem(
+                            listing: listing,
+                            heading: headings[listing.id],
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
+              ),
             ],
           ],
         ),
@@ -787,40 +827,141 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
   }
 }
 
-List<Widget> _feedChildren(
-  BuildContext context, {
+/// The heading that sits above a home, keyed by home id. Walks the whole
+/// ordered list once, so a heading lands on the same home however many pages
+/// are loaded.
+Map<String, String> _feedHeadings({
   required List<Listing> listings,
   required ListingSort sort,
   required Map<String, ListingMatch> matches,
 }) {
-  final children = <Widget>[];
+  final headings = <String, String>{};
   var showedBest = false;
   var showedRest = false;
   for (final listing in listings) {
     final best =
         sort == ListingSort.bestMatch && (matches[listing.id]?.isBest ?? false);
     if (best && !showedBest) {
-      children.add(
-        const _FeedHeading(
-          title: 'Best matches for you',
-          headingKey: Key('best-matches-section'),
-        ),
-      );
+      headings[listing.id] = 'Best matches for you';
       showedBest = true;
     }
     if (!best && showedBest && !showedRest) {
-      children.add(
-        const _FeedHeading(
-          title: 'More homes',
-          headingKey: Key('more-homes-section'),
-        ),
-      );
+      headings[listing.id] = 'More homes';
       showedRest = true;
     }
-    children.add(ListingCard(listing: listing));
-    children.add(const SizedBox(height: 16));
   }
-  return children;
+  return headings;
+}
+
+class _FeedItem extends StatelessWidget {
+  const _FeedItem({required this.listing, this.heading});
+
+  final Listing listing;
+  final String? heading;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (heading == 'Best matches for you')
+          const _FeedHeading(
+            title: 'Best matches for you',
+            headingKey: Key('best-matches-section'),
+          )
+        else if (heading == 'More homes')
+          const _FeedHeading(
+            title: 'More homes',
+            headingKey: Key('more-homes-section'),
+          ),
+        ListingCard(listing: listing),
+        const SizedBox(height: 16),
+      ],
+    );
+  }
+}
+
+/// Pinned filter and sort row. Solid at rest; gains a hairline once it is
+/// stuck under the app bar.
+class _StickyFilterBar extends StatelessWidget {
+  const _StickyFilterBar({required this.pinned, required this.child});
+
+  final bool pinned;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      key: const Key('explore-sticky-filter-bar'),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surface,
+        border: Border(
+          bottom: BorderSide(
+            color: pinned ? HomiziColors.line : HomiziColors.clear,
+          ),
+        ),
+      ),
+      child: Padding(padding: const EdgeInsets.only(bottom: 4), child: child),
+    );
+  }
+}
+
+/// What Explore looks like while homes load: the same app bar, a row of
+/// chips and three card skeletons.
+class _ExploreSkeleton extends StatelessWidget {
+  const _ExploreSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomScrollView(
+      key: const Key('explore-skeleton'),
+      physics: const NeverScrollableScrollPhysics(),
+      slivers: [
+        const SliverAppBar(
+          pinned: true,
+          automaticallyImplyLeading: false,
+          leading: HomiziBackButton(),
+          title: ScreenTitle('Explore'),
+        ),
+        SliverToBoxAdapter(
+          child: HomiziSkeleton(
+            child: SizedBox(
+              height: 48,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                physics: const NeverScrollableScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+                children: [
+                  for (final label in const [
+                    'Sort',
+                    'Map',
+                    'Under 15k',
+                    'Furnished',
+                  ])
+                    Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: Chip(label: Text(label)),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        const SliverPadding(
+          padding: EdgeInsets.fromLTRB(16, 8, 16, 24),
+          sliver: SliverToBoxAdapter(
+            child: Column(
+              children: [
+                ListingCardSkeleton(),
+                ListingCardSkeleton(),
+                ListingCardSkeleton(),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 class _FeedHeading extends StatelessWidget {

@@ -8,8 +8,10 @@ import 'package:homizi/features/browse/browse_place.dart';
 import 'package:homizi/features/discovery/discovery_controller.dart';
 import 'package:homizi/features/discovery/domain/listing_sort.dart';
 import 'package:homizi/features/discovery/listing_card.dart';
+import 'package:homizi/features/discovery/listing_card_skeleton.dart';
 import 'package:homizi/features/discovery/listing_match_providers.dart';
 import 'package:homizi/features/matching/homizi_ai_loader.dart';
+import 'package:homizi/ui/kit/kit.dart';
 
 /// Match-sorted homes on the hub. Recent searches and recent areas stay off
 /// this page; they are not built here.
@@ -39,12 +41,13 @@ class HomeMatches extends ConsumerWidget {
       for (final listing in ordered)
         if (!(matches[listing.id]?.isBest ?? false)) listing,
     ].take(4).toList();
-    if (best.isEmpty && rest.isEmpty) {
+    if (!loading && best.isEmpty && rest.isEmpty) {
       return const SizedBox.shrink();
     }
     return HomiziAiMatchGate(
       loading: loading,
       kind: HomiziAiKind.homes,
+      placeholder: const _HomeMatchesSkeleton(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -89,6 +92,34 @@ class HomeMatches extends ConsumerWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Home's match section while homes load: the heading and two card skeletons.
+class _HomeMatchesSkeleton extends StatelessWidget {
+  const _HomeMatchesSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      key: const Key('home-matches-skeleton'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SizedBox(height: 16),
+        HomiziSkeleton(
+          child: Text(
+            homiziText(context, 'Best matches for you'),
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w800,
+              color: HomiziColors.ink,
+            ),
+          ),
+        ),
+        const SizedBox(height: 16),
+        const ListingCardSkeleton(),
+        const ListingCardSkeleton(),
+      ],
     );
   }
 }
