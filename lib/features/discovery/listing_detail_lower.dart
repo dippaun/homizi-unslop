@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:homizi/core/format/inr.dart';
 import 'package:homizi/core/l10n/translate.dart';
@@ -8,6 +10,7 @@ import 'package:homizi/features/discovery/contact_gate_panel.dart';
 import 'package:homizi/features/discovery/domain/contact_gate.dart';
 import 'package:homizi/features/discovery/domain/listing.dart';
 import 'package:homizi/features/listings/domain/listing_wizard.dart';
+import 'package:homizi/ui/kit/motion/homizi_snap_sheet.dart';
 
 /// Cost, facts, privacy, and message. Skyline stays a faint backdrop.
 class ListingLowerSection extends StatelessWidget {
@@ -132,7 +135,9 @@ class _ListingCostCardState extends State<ListingCostCard> {
           child: InkWell(
             key: const Key('listing-cost-section'),
             borderRadius: BorderRadius.circular(20),
-            onTap: () => setState(() => _open = !_open),
+            onTap: () => homiziSnapSheetsOn(context)
+                ? _openSheet(context, shown)
+                : setState(() => _open = !_open),
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Column(
@@ -176,67 +181,7 @@ class _ListingCostCardState extends State<ListingCostCard> {
                     child: _open
                         ? Padding(
                             padding: const EdgeInsets.only(top: 12),
-                            child: Column(
-                              children: [
-                                for (final line in shown)
-                                  Padding(
-                                    padding: const EdgeInsets.only(bottom: 8),
-                                    child: Row(
-                                      children: [
-                                        Icon(
-                                          line.$1,
-                                          size: 18,
-                                          color: HomiziColors.homiziPurple,
-                                        ),
-                                        const SizedBox(width: 8),
-                                        Expanded(
-                                          child: Text(
-                                            homiziText(context, line.$2),
-                                            style: const TextStyle(
-                                              color: HomiziColors.ink,
-                                              fontWeight: FontWeight.w600,
-                                            ),
-                                          ),
-                                        ),
-                                        Text(
-                                          formatInr(line.$3),
-                                          key: line.$2 == 'Move-in total'
-                                              ? const Key(
-                                                  'listing-cost-move-in',
-                                                )
-                                              : Key('listing-cost-${line.$2}'),
-                                          style: const TextStyle(
-                                            color: HomiziColors.ink,
-                                            fontWeight: FontWeight.w800,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                const Divider(),
-                                Row(
-                                  children: [
-                                    const Expanded(
-                                      child: Text(
-                                        'Move-in total',
-                                        style: TextStyle(
-                                          color: HomiziColors.ink,
-                                          fontWeight: FontWeight.w800,
-                                        ),
-                                      ),
-                                    ),
-                                    Text(
-                                      formatInr(widget.cost.moveInTotal),
-                                      key: const Key('listing-cost-move-in'),
-                                      style: const TextStyle(
-                                        color: HomiziColors.ink,
-                                        fontWeight: FontWeight.w800,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            ),
+                            child: _lines(context, shown),
                           )
                         : const SizedBox(width: double.infinity),
                   ),
@@ -244,6 +189,98 @@ class _ListingCostCardState extends State<ListingCostCard> {
               ),
             ),
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _lines(BuildContext context, List<(IconData, String, int)> shown) {
+    return Column(
+      children: [
+        for (final line in shown)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Row(
+              children: [
+                Icon(line.$1, size: 18, color: HomiziColors.homiziPurple),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    homiziText(context, line.$2),
+                    style: const TextStyle(
+                      color: HomiziColors.ink,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                Text(
+                  formatInr(line.$3),
+                  key: line.$2 == 'Move-in total'
+                      ? const Key('listing-cost-move-in')
+                      : Key('listing-cost-${line.$2}'),
+                  style: const TextStyle(
+                    color: HomiziColors.ink,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        const Divider(),
+        Row(
+          children: [
+            const Expanded(
+              child: Text(
+                'Move-in total',
+                style: TextStyle(
+                  color: HomiziColors.ink,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+            Text(
+              formatInr(widget.cost.moveInTotal),
+              key: const Key('listing-cost-move-in'),
+              style: const TextStyle(
+                color: HomiziColors.ink,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  void _openSheet(BuildContext context, List<(IconData, String, int)> shown) {
+    unawaited(
+      showHomiziSnapSheet<void>(
+        context: context,
+        snaps: const [0.6, 1],
+        initial: 0.6,
+        builder: (sheetContext) => ListView(
+          key: const Key('listing-cost-sheet'),
+          padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+          children: [
+            Text(
+              homiziText(sheetContext, 'Cost of renting'),
+              style: const TextStyle(
+                color: HomiziColors.ink,
+                fontWeight: FontWeight.w800,
+                fontSize: 20,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              homiziText(
+                sheetContext,
+                'Move-in ${formatInr(widget.cost.moveInTotal)}',
+              ),
+              style: const TextStyle(color: HomiziColors.muted),
+            ),
+            const SizedBox(height: 16),
+            _lines(sheetContext, shown),
+          ],
         ),
       ),
     );

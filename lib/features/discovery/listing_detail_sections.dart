@@ -1615,61 +1615,8 @@ class ListingCostSection extends StatelessWidget {
   final RentingCost cost;
   final bool detailed;
 
-  void _openSheet(BuildContext context) {
-    unawaited(
-      showHomiziSnapSheet<void>(
-        context: context,
-        snaps: const [0.6, 1],
-        initial: 0.6,
-        builder: (sheetContext) => ListView(
-          key: const Key('listing-cost-sheet'),
-          padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
-          children: [
-            Text(
-              homiziText(sheetContext, 'Cost of renting'),
-              style: const TextStyle(
-                color: HomiziColors.ink,
-                fontWeight: FontWeight.w800,
-                fontSize: 20,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              homiziText(
-                sheetContext,
-                'Move-in ${formatInr(cost.moveInTotal)}',
-              ),
-              style: const TextStyle(color: HomiziColors.muted),
-            ),
-            const SizedBox(height: 12),
-            RentCostBreakdown(cost: cost, detailed: detailed, showIntro: false),
-          ],
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
-    if (homiziSnapSheetsOn(context)) {
-      return ListTile(
-        key: const Key('listing-cost-section'),
-        contentPadding: EdgeInsets.zero,
-        onTap: () => _openSheet(context),
-        title: Text(
-          homiziText(context, 'Cost of renting'),
-          style: const TextStyle(
-            color: HomiziColors.ink,
-            fontWeight: FontWeight.w800,
-          ),
-        ),
-        subtitle: Text(
-          homiziText(context, 'Move-in ${formatInr(cost.moveInTotal)}'),
-          style: const TextStyle(color: HomiziColors.muted),
-        ),
-        trailing: const Icon(Icons.expand_less, color: HomiziColors.ink),
-      );
-    }
     return Theme(
       data: Theme.of(context).copyWith(dividerColor: HomiziColors.clear),
       child: ExpansionTile(
