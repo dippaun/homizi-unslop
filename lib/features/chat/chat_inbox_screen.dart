@@ -12,7 +12,6 @@ import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/core/widgets/homizi_home_bar.dart';
 import 'package:homizi/core/widgets/listing_widgets.dart';
 import 'package:homizi/core/widgets/split_section.dart';
-import 'package:homizi/core/widgets/state_views.dart';
 import 'package:homizi/features/chat/chat_repository.dart';
 import 'package:homizi/features/chat/domain/chat_format.dart';
 import 'package:homizi/features/chat/domain/chat_rules.dart';
@@ -27,6 +26,7 @@ import 'package:homizi/features/post_property/partner_shell.dart';
 import 'package:homizi/features/post_property/pg_owner_mode.dart';
 import 'package:homizi/features/roles/role_provider.dart';
 import 'package:homizi/features/shell/min_touch.dart';
+import 'package:homizi/ui/kit/kit.dart';
 
 /// Conversations for the signed-in person, or the on-device demo when there
 /// is no session. Opening a row uses the same thread as match chat.
@@ -42,6 +42,7 @@ class ChatInboxScreen extends ConsumerStatefulWidget {
 
 class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
   final _search = TextEditingController();
+  final _pager = HomiziWindowPager<ConversationPreview>(pageSize: 8);
   var _loading = true;
   String? _error;
   List<ConversationPreview> _rows = const [];
@@ -63,6 +64,7 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
   void dispose() {
     unawaited(_live?.cancel());
     unawaited(_direct?.cancel());
+    _pager.dispose();
     _search.dispose();
     super.dispose();
   }
@@ -200,7 +202,13 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
         backgroundColor: HomiziColors.white,
         appBar: widget.embedded ? null : const HomiziHomeBar(),
         body: _loading
-            ? const LoadingState(message: 'Opening the conversation…')
+            ? Semantics(
+                label: homiziText(context, 'Opening the conversation…'),
+                child: KeyedSubtree(
+                  key: const Key('loading-state'),
+                  child: _InboxSkeleton(row: _thread),
+                ),
+              )
             : Column(
                 children: [
                   Padding(
@@ -246,16 +254,43 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
                       ),
                     ),
                   ),
-                  if (_error != null)
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                      child: LiveNotice(message: homiziText(context, _error!)),
-                    ),
-                  Expanded(child: _sections(context, visible, now)),
+                  if (_error != null && _rows.isEmpty)
+                    Expanded(
+                      child: Center(
+                        child: HomiziStateCard(
+                          key: const Key('chat-inbox-error'),
+                          isError: true,
+                          icon: Icons.cloud_off_outlined,
+                          title: 'Conversations did not load',
+                          message: _error!,
+                          actionLabel: 'Try again',
+                          onAction: () {
+                            setState(() => _loading = true);
+                            unawaited(_load());
+                          },
+                        ),
+                      ),
+                    )
+                  else ...[
+                    if (_error != null)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                        child: LiveNotice(
+                          message: homiziText(context, _error!),
+                        ),
+                      ),
+                    Expanded(child: _sections(context, visible, now)),
+                  ],
                 ],
               ),
       ),
     );
+  }
+
+  void _rebuild() {
+    if (mounted) {
+      setState(() {});
+    }
   }
 
   Widget _sections(
@@ -264,12 +299,15 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
     DateTime now,
   ) {
     final searching = _search.text.trim().isNotEmpty;
+    final paging = _pager.stateFor(visible, resetKey: _search.text.trim());
+    final shown = visible.take(_pager.loaded).toList();
+    final roommateTotal = visible.where(_roommateChat).length;
     final roommates = [
-      for (final row in visible)
+      for (final row in shown)
         if (_roommateChat(row)) row,
     ];
     final flats = [
-      for (final row in visible)
+      for (final row in shown)
         if (!_roommateChat(row)) row,
     ];
     return ListView(
@@ -280,7 +318,7 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
           sectionKey: const Key('chat-section-roommates'),
           icon: Icons.groups_outlined,
           title: 'Roommates',
-          count: roommates.length,
+          count: roommateTotal,
           tint: HomiziColors.homiziLavender,
           accent: HomiziColors.homiziPurple,
           emptyLine: searching
@@ -292,7 +330,7 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
           sectionKey: const Key('chat-section-flats'),
           icon: Icons.apartment_outlined,
           title: 'Flats',
-          count: flats.length,
+          count: visible.length - roommateTotal,
           tint: HomiziColors.accentWash,
           accent: HomiziColors.logoOrange,
           emptyLine: searching
@@ -300,6 +338,15 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
               : 'No flat chats yet. Message an owner, broker, or PG from their listing.',
           children: [for (final row in flats) _thread(context, row, now)],
         ),
+        if (_pager.hasMore)
+          _InboxPageFooter(
+            key: ValueKey('chat-inbox-more-${_pager.loaded}'),
+            loading: paging.isLoading,
+            failed: paging.error != null,
+            onVisible: () => _pager.fetchNext(_rebuild),
+            onRetry: () => _pager.retry(_rebuild),
+            row: _thread,
+          ),
       ]),
     );
   }
@@ -406,6 +453,97 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+final _sampleRows = [
+  for (var i = 0; i < 6; i++)
+    ConversationPreview(
+      matchId: 'skeleton-$i',
+      name: 'Placeholder name',
+      lastMessage: 'A placeholder message that fills the row',
+      lastAt: DateTime(2026),
+      unread: 0,
+      listingTitle: 'Placeholder listing',
+    ),
+];
+
+/// The inbox while it loads: real conversation rows on placeholder data.
+class _InboxSkeleton extends StatelessWidget {
+  const _InboxSkeleton({required this.row});
+
+  final Widget Function(BuildContext, ConversationPreview, DateTime) row;
+
+  @override
+  Widget build(BuildContext context) {
+    final now = DateTime(2026);
+    return HomiziSkeleton(
+      child: ListView(
+        physics: const NeverScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+        children: [
+          for (final sample in _sampleRows)
+            IgnorePointer(child: row(context, sample, now)),
+        ],
+      ),
+    );
+  }
+}
+
+/// End of the loaded inbox rows. When it scrolls into reach it asks for the
+/// next page, and shows a skeleton row (or a retry) while it waits.
+class _InboxPageFooter extends StatefulWidget {
+  const _InboxPageFooter({
+    required this.loading,
+    required this.failed,
+    required this.onVisible,
+    required this.onRetry,
+    required this.row,
+    super.key,
+  });
+
+  final bool loading;
+  final bool failed;
+  final VoidCallback onVisible;
+  final VoidCallback onRetry;
+  final Widget Function(BuildContext, ConversationPreview, DateTime) row;
+
+  @override
+  State<_InboxPageFooter> createState() => _InboxPageFooterState();
+}
+
+class _InboxPageFooterState extends State<_InboxPageFooter> {
+  @override
+  void initState() {
+    super.initState();
+    if (!widget.failed) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          widget.onVisible();
+        }
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (widget.failed) {
+      return HomiziStateCard(
+        key: const Key('chat-inbox-next-page-error'),
+        isError: true,
+        icon: Icons.cloud_off_outlined,
+        title: 'Could not load more',
+        message: 'The rest of your conversations did not load.',
+        actionLabel: 'Try again',
+        onAction: widget.onRetry,
+      );
+    }
+    return HomiziSkeleton(
+      key: const Key('chat-inbox-next-page-skeleton'),
+      child: IgnorePointer(
+        child: widget.row(context, _sampleRows.first, DateTime(2026)),
       ),
     );
   }

@@ -266,6 +266,7 @@ class AsyncStateBody extends StatelessWidget {
     required this.child,
     this.emptyActionLabel,
     this.onEmptyAction,
+    this.loadingPlaceholder,
     super.key,
   });
 
@@ -280,10 +281,23 @@ class AsyncStateBody extends StatelessWidget {
   final String? emptyActionLabel;
   final VoidCallback? onEmptyAction;
 
+  /// A skeleton of the real layout, shown instead of the spinner while
+  /// loading. It keeps the `loading-state` key and a spoken label.
+  final Widget? loadingPlaceholder;
+
   @override
   Widget build(BuildContext context) {
     return switch (status) {
-      ViewStatus.loading => LoadingState(message: loadingMessage),
+      ViewStatus.loading =>
+        loadingPlaceholder == null
+            ? LoadingState(message: loadingMessage)
+            : Semantics(
+                label: homiziText(context, loadingMessage),
+                child: KeyedSubtree(
+                  key: const Key('loading-state'),
+                  child: loadingPlaceholder!,
+                ),
+              ),
       ViewStatus.empty => EmptyState(
         title: emptyTitle,
         message: emptyMessage,

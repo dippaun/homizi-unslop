@@ -15,6 +15,7 @@ import 'package:homizi/core/widgets/state_views.dart';
 import 'package:homizi/features/discovery/discovery_controller.dart';
 import 'package:homizi/features/discovery/feed_controller.dart';
 import 'package:homizi/features/discovery/listing_card.dart';
+import 'package:homizi/features/discovery/listing_card_skeleton.dart';
 import 'package:homizi/features/shell/min_touch.dart';
 
 class SavedScreen extends ConsumerWidget {
@@ -64,6 +65,13 @@ class SavedScreen extends ConsumerWidget {
                 child: AsyncStateBody(
                   status: status,
                   loadingMessage: 'Loading saved homes…',
+                  loadingPlaceholder: const SingleChildScrollView(
+                    physics: NeverScrollableScrollPhysics(),
+                    padding: EdgeInsets.all(16),
+                    child: Column(
+                      children: [ListingCardSkeleton(), ListingCardSkeleton()],
+                    ),
+                  ),
                   emptyTitle: 'No saved homes',
                   emptyMessage:
                       'Bookmark a listing from Explore. In demo mode the bookmark stays on this device. A server save cannot be deleted from this build.',

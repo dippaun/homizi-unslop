@@ -35,6 +35,7 @@ import 'package:homizi/features/session/sign_in_source.dart';
 import 'package:homizi/features/shell/min_touch.dart';
 import 'package:homizi/features/trust/trust_badge_row.dart';
 import 'package:homizi/shared/widgets/homizi_match_card.dart';
+import 'package:homizi/shared/widgets/homizi_match_card_skeleton.dart';
 
 class MatchesScreen extends ConsumerWidget {
   const MatchesScreen({super.key});
@@ -125,6 +126,16 @@ class MatchesScreen extends ConsumerWidget {
                       child: AsyncStateBody(
                         status: status,
                         loadingMessage: 'Checking mutual interest…',
+                        loadingPlaceholder: const SingleChildScrollView(
+                          physics: NeverScrollableScrollPhysics(),
+                          padding: EdgeInsets.fromLTRB(16, 8, 16, 24),
+                          child: Column(
+                            children: [
+                              HomiziMatchCardSkeleton(),
+                              HomiziMatchCardSkeleton(),
+                            ],
+                          ),
+                        ),
                         emptyTitle: 'No mutual matches yet',
                         emptyMessage:
                             'A match is created only when both sides like each other. Like the Koramangala demo home to see a sample card. Passing later does not remove it. Contact appears only when the server says it is visible.',

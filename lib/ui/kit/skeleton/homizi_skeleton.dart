@@ -42,10 +42,13 @@ class HomiziSkeleton extends StatelessWidget {
                   highlightColor: highlight,
                   duration: const Duration(milliseconds: 1400),
                 );
-          return Skeletonizer(
-            effect: effect,
-            containersColor: base,
-            child: child,
+          // The placeholder text is never read out.
+          return ExcludeSemantics(
+            child: Skeletonizer(
+              effect: effect,
+              containersColor: base,
+              child: child,
+            ),
           );
         },
       ),

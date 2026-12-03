@@ -17,6 +17,8 @@ import 'package:homizi/features/roommates/finder/finder_models.dart';
 import 'package:homizi/features/roommates/finder/roommate_qualities.dart';
 import 'package:homizi/features/session/sign_in_source.dart';
 import 'package:homizi/shared/widgets/homizi_match_card.dart';
+import 'package:homizi/shared/widgets/homizi_match_card_skeleton.dart';
+import 'package:homizi/ui/kit/kit.dart';
 
 class FindRoomieConnectScreen extends ConsumerWidget {
   const FindRoomieConnectScreen({super.key});
@@ -28,19 +30,45 @@ class FindRoomieConnectScreen extends ConsumerWidget {
       title: 'Find Your Roomie',
       shotKey: const Key('find-roomie-shot-connect'),
       body: state.loading
-          ? const LoadingState(message: 'Finding roommates…')
+          ? Semantics(
+              label: homiziText(context, 'Finding roommates…'),
+              child: const KeyedSubtree(
+                key: Key('loading-state'),
+                child: _PeopleSkeleton(),
+              ),
+            )
           : _Body(state: state),
     );
   }
 }
 
-class _Body extends ConsumerWidget {
+class _Body extends ConsumerStatefulWidget {
   const _Body({required this.state});
 
   final FindRoomieState state;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_Body> createState() => _BodyState();
+}
+
+class _BodyState extends ConsumerState<_Body> {
+  final _pager = HomiziWindowPager<RoommateSeeker>(pageSize: 6);
+
+  @override
+  void dispose() {
+    _pager.dispose();
+    super.dispose();
+  }
+
+  void _rebuild() {
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final state = widget.state;
     if (!ref.watch(signedInProvider)) {
       return const _LoginPrompt();
     }
@@ -63,22 +91,60 @@ class _Body extends ConsumerWidget {
       );
     }
     final text = Theme.of(context).textTheme;
-    return ListView(
+    final paging = _pager.stateFor(
+      people,
+      resetKey: '${place.city}|${people.length}',
+    );
+    return CustomScrollView(
       key: const Key('find-roomie-connect-list'),
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
-      children: homiziStaggered([
-        Text(
-          homiziText(context, 'Connect with someone you could live with.'),
-          style: text.bodyLarge?.copyWith(color: HomiziColors.inkSoft),
+      slivers: [
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+          sliver: SliverList.list(
+            children: homiziStaggered([
+              Text(
+                homiziText(
+                  context,
+                  'Connect with someone you could live with.',
+                ),
+                style: text.bodyLarge?.copyWith(color: HomiziColors.inkSoft),
+              ),
+              const SizedBox(height: 8),
+              if (state.sample) const FindRoomieSampleChip(),
+              const SizedBox(height: 16),
+            ]),
+          ),
         ),
-        const SizedBox(height: 8),
-        if (state.sample) const FindRoomieSampleChip(),
-        const SizedBox(height: 16),
-        for (final person in people) ...[
-          _PersonCard(state: state, person: person, finder: finder),
-          const SizedBox(height: 16),
-        ],
-      ]),
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 28),
+          sliver: HomiziPagedSliver<RoommateSeeker>(
+            state: paging,
+            fetchNextPage: () => _pager.fetchNext(_rebuild),
+            onRetry: () => _pager.retry(_rebuild),
+            errorTitle: 'Could not load roommates',
+            skeleton: (context) => const HomiziMatchCardSkeleton(),
+            itemBuilder: (context, person, index) => Padding(
+              padding: const EdgeInsets.only(bottom: 16),
+              child: _PersonCard(state: state, person: person, finder: finder),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _PeopleSkeleton extends StatelessWidget {
+  const _PeopleSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return const SingleChildScrollView(
+      physics: NeverScrollableScrollPhysics(),
+      padding: EdgeInsets.fromLTRB(16, 16, 16, 28),
+      child: Column(
+        children: [HomiziMatchCardSkeleton(), HomiziMatchCardSkeleton()],
+      ),
     );
   }
 }
