@@ -40,6 +40,8 @@ import 'package:homizi/features/session/session_controller.dart';
 import 'package:homizi/features/session/session_state.dart';
 import 'package:homizi/features/session/sign_in_source.dart';
 import 'package:homizi/ui/kit/kit.dart';
+import 'package:homizi/ui/kit/motion/homizi_snap_sheet.dart';
+import 'package:wolt_modal_sheet/wolt_modal_sheet.dart';
 
 enum _ExplorePane { homes, tools }
 
@@ -99,6 +101,10 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
   }
 
   void _openSortSheet() {
+    if (homiziSnapSheetsOn(context)) {
+      _openSortFilterSteps();
+      return;
+    }
     final signedIn = ref.read(signedInProvider);
     showModalBottomSheet<void>(
       context: context,
@@ -212,6 +218,182 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
           ),
         );
       },
+    );
+  }
+
+  /// Sort, then filter: a two-step wolt_modal_sheet. Picking a sort slides
+  /// to the filters; "Show homes" closes the sheet.
+  void _openSortFilterSteps() {
+    final signedIn = ref.read(signedInProvider);
+    final step = ValueNotifier<int>(0);
+    final choices = <(ListingSort, String, IconData)>[
+      if (signedIn)
+        (ListingSort.bestMatch, 'Best match', Icons.verified_outlined),
+      (ListingSort.newest, 'Newest', Icons.schedule_outlined),
+      (ListingSort.rentLow, 'Rent, low to high', RealLifeIcons.wallet),
+      (ListingSort.rentHigh, 'Rent, high to low', RealLifeIcons.wallet),
+      (ListingSort.moveIn, 'Move-in, earliest', RealLifeIcons.calendar),
+      (ListingSort.mostViewed, 'Most viewed', Icons.visibility_outlined),
+    ];
+    Widget title(BuildContext context, String text) => Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      child: Text(
+        homiziText(context, text),
+        style: const TextStyle(
+          color: HomiziColors.ink,
+          fontWeight: FontWeight.w800,
+          fontSize: 18,
+        ),
+      ),
+    );
+    unawaited(
+      WoltModalSheet.show<void>(
+        context: context,
+        useRootNavigator: true,
+        pageIndexNotifier: step,
+        modalTypeBuilder: (_) => WoltModalType.bottomSheet(),
+        modalBarrierColor: HomiziColors.shadowStrong,
+        pageListBuilder: (sheetContext) => [
+          WoltModalSheetPage(
+            id: 'explore-sort',
+            backgroundColor: HomiziColors.white,
+            surfaceTintColor: HomiziColors.clear,
+            hasTopBarLayer: false,
+            topBarTitle: title(sheetContext, 'Sort homes'),
+            isTopBarLayerAlwaysVisible: false,
+            child: Padding(
+              key: const Key('explore-sort-step'),
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  title(sheetContext, 'Step 1 of 2 · Sort homes'),
+                  const SizedBox(height: 12),
+                  StatefulBuilder(
+                    builder: (context, setSheet) => OptionGrid(
+                      children: [
+                        for (final (sort, label, icon) in choices)
+                          OptionTile(
+                            label: homiziText(context, label),
+                            icon: icon,
+                            selected: _sort == sort,
+                            onTap: () {
+                              setState(() => _sort = sort);
+                              setSheet(() {});
+                              step.value = 1;
+                            },
+                          ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  TextButton(
+                    key: const Key('explore-sort-next'),
+                    onPressed: () => step.value = 1,
+                    child: Text(homiziText(sheetContext, 'Next: filters')),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          WoltModalSheetPage(
+            id: 'explore-filter',
+            backgroundColor: HomiziColors.white,
+            surfaceTintColor: HomiziColors.clear,
+            hasTopBarLayer: false,
+            leadingNavBarWidget: IconButton(
+              key: const Key('explore-filter-back'),
+              tooltip: homiziText(sheetContext, 'Back to sort'),
+              icon: const Icon(Icons.arrow_back, color: HomiziColors.ink),
+              onPressed: () => step.value = 0,
+            ),
+            stickyActionBar: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+              child: FilledButton(
+                key: const Key('explore-filter-done'),
+                onPressed: () => Navigator.of(sheetContext).pop(),
+                child: Text(homiziText(sheetContext, 'Show homes')),
+              ),
+            ),
+            child: Padding(
+              key: const Key('explore-filter-step'),
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
+              child: Consumer(
+                builder: (context, ref, _) {
+                  final current = ref.watch(listingFilterProvider);
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      title(context, 'Step 2 of 2 · Filters'),
+                      const SizedBox(height: 16),
+                      Text(
+                        homiziText(context, 'Posted by'),
+                        style: const TextStyle(
+                          color: HomiziColors.ink,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      PosterKindFilter(
+                        selected: current.posterKinds,
+                        onChanged: (kinds) => ref
+                            .read(listingFilterProvider.notifier)
+                            .replace(current.copyWith(posterKinds: kinds)),
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        homiziText(context, 'Quick filters'),
+                        style: const TextStyle(
+                          color: HomiziColors.ink,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          for (final chip in quickChips)
+                            FilterChip(
+                              key: Key('sheet-quick-chip-$chip'),
+                              label: Text(
+                                homiziText(context, quickChipLabel(chip)),
+                              ),
+                              selected: current.quickChip == chip,
+                              onSelected: (selected) => ref
+                                  .read(listingFilterProvider.notifier)
+                                  .replace(
+                                    selected
+                                        ? current.copyWith(quickChip: chip)
+                                        : current.copyWith(
+                                            clearQuickChip: true,
+                                          ),
+                                  ),
+                            ),
+                        ],
+                      ),
+                      if (signedIn) ...[
+                        const SizedBox(height: 8),
+                        ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: const Icon(Icons.tune),
+                          title: Text(homiziText(context, 'All filters')),
+                          onTap: () {
+                            Navigator.of(sheetContext).pop();
+                            unawaited(
+                              this.context.push(RoutePaths.searchStart),
+                            );
+                          },
+                        ),
+                      ],
+                    ],
+                  );
+                },
+              ),
+            ),
+          ),
+        ],
+      ).whenComplete(step.dispose),
     );
   }
 
