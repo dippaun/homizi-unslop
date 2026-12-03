@@ -11,6 +11,7 @@ import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/core/widgets/match_score.dart';
 import 'package:homizi/features/roommates/finder/finder_models.dart';
 import 'package:homizi/shared/widgets/homizi_full_photo_card.dart';
+import 'package:homizi/ui/kit/motion/homizi_toggles.dart';
 
 String finderHeadline(int? percent) {
   if (percent == null) {
@@ -298,17 +299,30 @@ class _RoommateFilterSheetState extends State<RoommateFilterSheet> {
                 ),
               ),
               const SizedBox(height: 8),
-              SegmentedButton<String>(
-                showSelectedIcon: false,
-                segments: const [
-                  ButtonSegment(value: 'any', label: Text('Any')),
-                  ButtonSegment(value: 'man', label: Text('Male')),
-                  ButtonSegment(value: 'woman', label: Text('Female')),
-                ],
-                selected: {_draft.gender},
-                onSelectionChanged: (value) {
-                  setState(() => _draft = _draft.copyWith(gender: value.first));
+              HomiziChoiceToggle<String>(
+                current: _draft.gender,
+                onChanged: (value) {
+                  setState(() => _draft = _draft.copyWith(gender: value));
                 },
+                choices: const [
+                  HomiziChoice('any', 'Any'),
+                  HomiziChoice('man', 'Male', icon: Icons.male_rounded),
+                  HomiziChoice('woman', 'Female', icon: Icons.female_rounded),
+                ],
+                fallback: SegmentedButton<String>(
+                  showSelectedIcon: false,
+                  segments: const [
+                    ButtonSegment(value: 'any', label: Text('Any')),
+                    ButtonSegment(value: 'man', label: Text('Male')),
+                    ButtonSegment(value: 'woman', label: Text('Female')),
+                  ],
+                  selected: {_draft.gender},
+                  onSelectionChanged: (value) {
+                    setState(
+                      () => _draft = _draft.copyWith(gender: value.first),
+                    );
+                  },
+                ),
               ),
               const SizedBox(height: 16),
               Text(

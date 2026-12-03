@@ -15,6 +15,7 @@ import 'package:homizi/features/post_property/post_resume.dart';
 import 'package:homizi/features/roles/role_provider.dart';
 import 'package:homizi/features/session/sign_in_source.dart';
 import 'package:homizi/ui/kit/kit.dart';
+import 'package:homizi/ui/kit/motion/homizi_toggles.dart';
 
 /// Tenant "Post your property" starts here. Shared room or full house,
 /// then registration if it is not finished, then the listing flow.
@@ -81,23 +82,37 @@ class _RoomShareStartState extends ConsumerState<RoomShareStart> {
             style: const TextStyle(color: HomiziColors.inkSoft, height: 1.35),
           ),
           const SizedBox(height: 16),
-          OptionGrid(
-            children: [
-              OptionTile(
-                key: const Key('room-share-shared'),
-                label: 'Shared room',
+          HomiziChoiceToggle<String>(
+            key: const Key('room-share-toggle'),
+            height: 52,
+            current: _kind,
+            onChanged: (value) => setState(() => _kind = value),
+            choices: const [
+              HomiziChoice(
+                'shared',
+                'Shared room',
                 icon: Icons.groups_outlined,
-                selected: _kind == 'shared',
-                onTap: () => setState(() => _kind = 'shared'),
               ),
-              OptionTile(
-                key: const Key('room-share-full'),
-                label: 'Full house',
-                icon: Icons.home_outlined,
-                selected: _kind == 'full',
-                onTap: () => setState(() => _kind = 'full'),
-              ),
+              HomiziChoice('full', 'Full house', icon: Icons.home_outlined),
             ],
+            fallback: OptionGrid(
+              children: [
+                OptionTile(
+                  key: const Key('room-share-shared'),
+                  label: 'Shared room',
+                  icon: Icons.groups_outlined,
+                  selected: _kind == 'shared',
+                  onTap: () => setState(() => _kind = 'shared'),
+                ),
+                OptionTile(
+                  key: const Key('room-share-full'),
+                  label: 'Full house',
+                  icon: Icons.home_outlined,
+                  selected: _kind == 'full',
+                  onTap: () => setState(() => _kind = 'full'),
+                ),
+              ],
+            ),
           ),
         ]),
       ),

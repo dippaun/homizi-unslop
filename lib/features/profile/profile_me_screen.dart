@@ -65,6 +65,7 @@ import 'package:homizi/features/session/session_controller.dart';
 import 'package:homizi/features/verification/domain/kyc_rules.dart';
 import 'package:homizi/features/verification/kyc_providers.dart';
 import 'package:homizi/ui/kit/kit.dart';
+import 'package:homizi/ui/kit/motion/homizi_toggles.dart';
 
 /// Signed-in profile dashboard. The Profile tab and `/profile/me`.
 class ProfileMeScreen extends ConsumerStatefulWidget {
@@ -1337,7 +1338,7 @@ class _ProfileMeScreenState extends ConsumerState<ProfileMeScreen> {
           ),
           Material(
             color: HomiziColors.white,
-            child: SwitchListTile(
+            child: HomiziSwitchTile(
               key: const Key('profile-roommate-post'),
               contentPadding: EdgeInsets.zero,
               title: Text(homiziText(context, 'List me as a roommate seeker')),

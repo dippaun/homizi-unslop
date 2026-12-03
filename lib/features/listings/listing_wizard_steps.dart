@@ -18,6 +18,7 @@ import 'package:homizi/features/listings/rent_cost_breakdown.dart';
 import 'package:homizi/features/listings/room_share_offer.dart';
 import 'package:homizi/features/nearby/nearby_icons.dart';
 import 'package:homizi/ui/kit/kit.dart';
+import 'package:homizi/ui/kit/motion/homizi_toggles.dart';
 
 OutlineInputBorder _fieldBorder(Color color, [double width = 1.5]) {
   return OutlineInputBorder(
@@ -820,22 +821,31 @@ class LivingStep extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const _ChoiceLabel(icon: Icons.chair_outlined, label: 'Furnishing'),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final item in const [
-              ('furnished', 'Furnished'),
-              ('semi_furnished', 'Semi-furnished'),
-              ('unfurnished', 'Non-furnished'),
-            ])
-              FilterChip(
-                key: Key('listing-furnishing-${item.$1}'),
-                label: Text(homiziText(context, item.$2)),
-                selected: draft.furnishing == item.$1,
-                onSelected: (_) => onFurnishing(item.$1),
-              ),
+        HomiziChoiceToggle<String>(
+          current: draft.furnishing,
+          onChanged: onFurnishing,
+          choices: const [
+            HomiziChoice('furnished', 'Furnished'),
+            HomiziChoice('semi_furnished', 'Semi-furnished'),
+            HomiziChoice('unfurnished', 'Non-furnished'),
           ],
+          fallback: Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final item in const [
+                ('furnished', 'Furnished'),
+                ('semi_furnished', 'Semi-furnished'),
+                ('unfurnished', 'Non-furnished'),
+              ])
+                FilterChip(
+                  key: Key('listing-furnishing-${item.$1}'),
+                  label: Text(homiziText(context, item.$2)),
+                  selected: draft.furnishing == item.$1,
+                  onSelected: (_) => onFurnishing(item.$1),
+                ),
+            ],
+          ),
         ),
         const SizedBox(height: 16),
         wizardAnchor(
@@ -1170,21 +1180,30 @@ class RulesStep extends StatelessWidget {
         const SizedBox(height: 16),
         wizardAnchor(context, 'gender', Text(homiziText(context, 'Open for'))),
         const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          children: [
-            for (final item in const [
-              ('male', 'Male'),
-              ('female', 'Female'),
-              ('any', 'Any'),
-            ])
-              FilterChip(
-                key: Key('listing-gender-${item.$1}'),
-                label: Text(homiziText(context, item.$2)),
-                selected: draft.genderPreference == item.$1,
-                onSelected: (_) => onGender(item.$1),
-              ),
+        HomiziChoiceToggle<String>(
+          current: draft.genderPreference,
+          onChanged: onGender,
+          choices: const [
+            HomiziChoice('male', 'Male', icon: Icons.male_rounded),
+            HomiziChoice('female', 'Female', icon: Icons.female_rounded),
+            HomiziChoice('any', 'Any'),
           ],
+          fallback: Wrap(
+            spacing: 8,
+            children: [
+              for (final item in const [
+                ('male', 'Male'),
+                ('female', 'Female'),
+                ('any', 'Any'),
+              ])
+                FilterChip(
+                  key: Key('listing-gender-${item.$1}'),
+                  label: Text(homiziText(context, item.$2)),
+                  selected: draft.genderPreference == item.$1,
+                  onSelected: (_) => onGender(item.$1),
+                ),
+            ],
+          ),
         ),
         const SizedBox(height: 16),
         wizardAnchor(

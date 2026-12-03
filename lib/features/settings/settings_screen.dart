@@ -29,6 +29,7 @@ import 'package:homizi/features/session/session_state.dart';
 import 'package:homizi/features/shell/min_touch.dart';
 import 'package:homizi/l10n/app_localizations.dart';
 import 'package:homizi/ui/kit/kit.dart';
+import 'package:homizi/ui/kit/motion/homizi_toggles.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -369,7 +370,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ),
                   onTap: () => context.push(RoutePaths.notifications),
                 ),
-                SwitchListTile(
+                HomiziSwitchTile(
                   title: Text(
                     homiziText(context, 'Match alerts on this device'),
                   ),
@@ -388,7 +389,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   },
                 ),
                 const _SettingsHeading('Roommate finder'),
-                SwitchListTile(
+                HomiziSwitchTile(
                   key: const Key('settings-roommate-post'),
                   title: Text(homiziText(context, 'Post as a roommate finder')),
                   subtitle: Text(
@@ -414,7 +415,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   },
                 ),
                 const _SettingsHeading('Privacy & safety'),
-                SwitchListTile(
+                HomiziSwitchTile(
                   key: const Key('analytics-sharing'),
                   title: Text(homiziText(context, 'Product analytics')),
                   subtitle: Text(
