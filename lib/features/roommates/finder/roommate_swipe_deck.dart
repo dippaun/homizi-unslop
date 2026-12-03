@@ -2,7 +2,10 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_card_swiper/flutter_card_swiper.dart';
 import 'package:homizi/core/l10n/translate.dart';
+import 'package:homizi/core/motion/flutter_test_env.dart';
+import 'package:homizi/core/motion/homizi_motion.dart';
 import 'package:homizi/core/theme/homizi_colors.dart';
 import 'package:homizi/core/widgets/state_views.dart';
 import 'package:homizi/features/roommates/finder/finder_models.dart';
@@ -26,6 +29,7 @@ class RoommateSwipeDeck extends StatefulWidget {
     required this.onReview,
     required this.onPreferences,
     this.viewerCity = '',
+    this.onUndo,
     super.key,
   });
 
@@ -41,6 +45,9 @@ class RoommateSwipeDeck extends StatefulWidget {
   final VoidCallback onReview;
   final VoidCallback onPreferences;
   final String viewerCity;
+
+  /// Brings a skipped person back to the top of the deck.
+  final ValueChanged<FinderPerson>? onUndo;
 
   @override
   State<RoommateSwipeDeck> createState() => _RoommateSwipeDeckState();
@@ -59,6 +66,15 @@ class _RoommateSwipeDeckState extends State<RoommateSwipeDeck>
   var _fromPhoto = false;
   var _origin = Offset.zero;
 
+  // flutter_card_swiper deck. The swiper keeps its own index over a frozen
+  // copy of the people, so a swipe animates out before the list shrinks.
+  final _swiper = CardSwiperController();
+  var _cards = <FinderPerson>[];
+  var _top = 0;
+  var _generation = 0;
+  var _pending = 0;
+  var _canUndo = false;
+
   @override
   void initState() {
     super.initState();
@@ -76,6 +92,7 @@ class _RoommateSwipeDeckState extends State<RoommateSwipeDeck>
   @override
   void didUpdateWidget(covariant RoommateSwipeDeck oldWidget) {
     super.didUpdateWidget(oldWidget);
+    _syncCards();
     final previous = oldWidget.people.isEmpty
         ? null
         : oldWidget.people.first.id;
@@ -85,8 +102,93 @@ class _RoommateSwipeDeckState extends State<RoommateSwipeDeck>
     }
   }
 
+  /// Keeps the frozen copy while it still agrees with [RoommateSwipeDeck.people].
+  /// Anything else (filters, Review again) starts a fresh deck.
+  void _syncCards() {
+    if (_pending > 0) {
+      return;
+    }
+    final rest = [for (final person in _cards.skip(_top)) person.id];
+    final next = [for (final person in widget.people) person.id];
+    if (_sameIds(rest, next)) {
+      return;
+    }
+    _cards = [...widget.people];
+    _top = 0;
+    _generation++;
+    _canUndo = false;
+  }
+
+  static bool _sameIds(List<String> a, List<String> b) {
+    if (a.length != b.length) {
+      return false;
+    }
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  bool get _swipes => !homiziUnderFlutterTest && !homiziReduceMotion(context);
+
+  bool _onSwiped(int previous, int? current, CardSwiperDirection direction) {
+    if (previous < 0 || previous >= _cards.length) {
+      return true;
+    }
+    final person = _cards[previous];
+    setState(() {
+      _top = current ?? _cards.length;
+      _canUndo = direction == CardSwiperDirection.left && widget.onUndo != null;
+    });
+    final Future<void> done;
+    if (direction == CardSwiperDirection.right) {
+      done = widget.onInterested(person);
+    } else if (direction == CardSwiperDirection.top) {
+      done = widget.onLater(person);
+    } else {
+      done = widget.onSkip(person);
+    }
+    _pending++;
+    unawaited(
+      done.whenComplete(() {
+        _pending--;
+        if (mounted) {
+          setState(_syncCards);
+          _focus.requestFocus();
+        }
+      }),
+    );
+    return true;
+  }
+
+  bool _onUndone(int? previous, int restored, CardSwiperDirection direction) {
+    final undo = widget.onUndo;
+    if (undo == null ||
+        direction != CardSwiperDirection.left ||
+        restored < 0 ||
+        restored >= _cards.length) {
+      return false;
+    }
+    setState(() {
+      _top = restored;
+      _canUndo = false;
+    });
+    _pending++;
+    undo(_cards[restored]);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _pending--;
+      if (mounted) {
+        setState(_syncCards);
+      }
+    });
+    return true;
+  }
+
   @override
   void dispose() {
+    unawaited(_swiper.dispose());
     _motion.dispose();
     _focus.dispose();
     _scroll.dispose();
@@ -99,6 +201,19 @@ class _RoommateSwipeDeckState extends State<RoommateSwipeDeck>
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
     if (event is! KeyDownEvent || _busy) {
       return KeyEventResult.ignored;
+    }
+    if (_swipes) {
+      final direction = switch (event.logicalKey) {
+        LogicalKeyboardKey.arrowRight => CardSwiperDirection.right,
+        LogicalKeyboardKey.arrowLeft => CardSwiperDirection.left,
+        LogicalKeyboardKey.arrowUp => CardSwiperDirection.top,
+        _ => null,
+      };
+      if (direction == null) {
+        return KeyEventResult.ignored;
+      }
+      _swiper.swipe(direction);
+      return KeyEventResult.handled;
     }
     switch (event.logicalKey) {
       case LogicalKeyboardKey.arrowRight:
@@ -240,8 +355,135 @@ class _RoommateSwipeDeckState extends State<RoommateSwipeDeck>
       focusNode: _focus,
       autofocus: true,
       onKeyEvent: _onKey,
-      child: person == null ? _empty(context) : _card(context, person),
+      child: _swipes
+          ? _swiperDeck(context)
+          : (person == null ? _empty(context) : _card(context, person)),
     );
+  }
+
+  Widget _swiperDeck(BuildContext context) {
+    if (_cards.isEmpty && widget.people.isNotEmpty) {
+      _syncCards();
+    }
+    if (_top >= _cards.length || widget.people.isEmpty && _pending == 0) {
+      return _empty(context);
+    }
+    final count = _cards.length;
+    return Stack(
+      key: const Key('roommate-card'),
+      fit: StackFit.expand,
+      children: [
+        CardSwiper(
+          key: ValueKey('roommate-swiper-$_generation'),
+          controller: _swiper,
+          cardsCount: count,
+          initialIndex: _top,
+          isLoop: false,
+          numberOfCardsDisplayed: count < 2 ? 1 : 2,
+          padding: const EdgeInsets.only(bottom: 18),
+          backCardOffset: const Offset(0, 18),
+          scale: 0.95,
+          maxAngle: 14,
+          threshold: 60,
+          duration: const Duration(milliseconds: 260),
+          allowedSwipeDirection: const AllowedSwipeDirection.only(
+            left: true,
+            right: true,
+            up: true,
+          ),
+          onSwipe: _onSwiped,
+          onUndo: _onUndone,
+          cardBuilder: (context, index, dx, dy) =>
+              _swipeCard(context, index, dx, dy),
+        ),
+        if (_canUndo)
+          Positioned(
+            left: 12,
+            top: 12,
+            child: _UndoButton(onPressed: _swiper.undo),
+          ),
+      ],
+    );
+  }
+
+  Widget? _swipeCard(BuildContext context, int index, int dx, int dy) {
+    if (index < 0 || index >= _cards.length) {
+      return null;
+    }
+    final person = _cards[index];
+    final top = index == _top;
+    if (!top) {
+      return IgnorePointer(
+        child: RoommateDeckCard(
+          person: person,
+          percent: null,
+          reasons: const [],
+          quiet: true,
+          viewerCity: widget.viewerCity,
+          onOpen: () {},
+          onSkip: () {},
+          onInterested: () {},
+        ),
+      );
+    }
+    final score = scoreFinderPerson(
+      widget.requirements,
+      person,
+      ask: widget.ask,
+      saved: widget.requirementsSaved,
+    );
+    final reasons = <String>[
+      for (final line in score.topReasons)
+        if (line.trim().isNotEmpty) line.trim(),
+    ];
+    final stamp = _swipeStamp(context, dx, dy);
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        RoommateDeckCard(
+          key: ValueKey('roommate-deck-${person.id}'),
+          person: person,
+          percent: score.percent,
+          reasons: reasons,
+          viewerCity: widget.viewerCity,
+          onOpen: () => widget.onOpen(person),
+          onSkip: () => _swiper.swipe(CardSwiperDirection.left),
+          onInterested: () => _swiper.swipe(CardSwiperDirection.right),
+        ),
+        if (stamp != null) Positioned.fill(child: IgnorePointer(child: stamp)),
+      ],
+    );
+  }
+
+  Widget? _swipeStamp(BuildContext context, int dx, int dy) {
+    if (dy < -20 && dy.abs() > dx.abs()) {
+      return _Stamp(
+        label: homiziText(context, 'LATER'),
+        color: HomiziColors.logoOrange,
+        foreground: HomiziColors.ink,
+        alignment: Alignment.topCenter,
+        opacity: (-dy / 100).clamp(0, 1),
+      );
+    }
+    if (dx > 20) {
+      return _Stamp(
+        label: homiziText(context, 'LIKE'),
+        color: HomiziColors.success,
+        foreground: HomiziColors.onSuccess,
+        alignment: Alignment.centerLeft,
+        opacity: (dx / 100).clamp(0, 1),
+      );
+    }
+    if (dx < -20) {
+      return _Stamp(
+        label: homiziText(context, 'NOPE'),
+        color: HomiziColors.error,
+        foreground: HomiziColors.onError,
+        alignment: Alignment.centerRight,
+        opacity: (-dx / 100).clamp(0, 1),
+      );
+    }
+    return null;
   }
 
   Widget _empty(BuildContext context) {
@@ -409,6 +651,44 @@ class _Stamp extends StatelessWidget {
                 ),
               ),
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _UndoButton extends StatelessWidget {
+  const _UndoButton({required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      key: const Key('roommate-undo'),
+      color: HomiziColors.white,
+      shape: const StadiumBorder(),
+      elevation: 3,
+      shadowColor: HomiziColors.shadowStrong,
+      child: InkWell(
+        customBorder: const StadiumBorder(),
+        onTap: onPressed,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.undo_rounded, size: 18, color: HomiziColors.ink),
+              const SizedBox(width: 6),
+              Text(
+                homiziText(context, 'Undo'),
+                style: const TextStyle(
+                  color: HomiziColors.ink,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
           ),
         ),
       ),

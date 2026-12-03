@@ -445,6 +445,11 @@ class FinderController extends Notifier<FinderSnapshot> {
     state = state.copyWith(passed: {...state.passed, id}, index: 0);
   }
 
+  /// Undo of a skip on the deck: the person comes back on top.
+  void unpass(String id) {
+    state = state.copyWith(passed: state.passed.difference({id}), index: 0);
+  }
+
   void markMaybe(String id) {
     state = state.copyWith(maybe: {...state.maybe, id}, index: 0);
   }

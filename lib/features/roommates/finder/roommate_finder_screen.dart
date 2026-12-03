@@ -296,6 +296,8 @@ class _RoommateFinderScreenState extends ConsumerState<RoommateFinderScreen> {
             noPeople: narrowed.isEmpty,
             viewerCity: snapshot.city,
             onSkip: _skip,
+            onUndo: (person) =>
+                ref.read(finderProvider.notifier).unpass(person.id),
             onLater: (person) async {
               ref.read(finderProvider.notifier).markMaybe(person.id);
             },
